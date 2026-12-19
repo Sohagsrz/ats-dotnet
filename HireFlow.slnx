@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="HireFlow.API/HireFlow.API.csproj" />
+  <Project Path="HireFlow.BLL/HireFlow.BLL.csproj" />
+  <Project Path="HireFlow.Common/HireFlow.Common.csproj" />
+  <Project Path="HireFlow.DAL/HireFlow.DAL.csproj" />
+  <Project Path="HireFlow.MVC/HireFlow.MVC.csproj" />
+</Solution>

@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "HireFlow.API\\HireFlow.API.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "HireFlow.MVC\\HireFlow.MVC.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

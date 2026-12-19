@@ -1,0 +1,2 @@
+D:\AhmadZubayer\Dev\Projects\HireFlow\HireFlow.MVC\obj\Debug\net10.0\staticwebassets.build.json
+D:\AhmadZubayer\Dev\Projects\HireFlow\HireFlow.MVC\obj\Debug\net10.0\staticwebassets.build.json

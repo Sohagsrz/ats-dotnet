@@ -1,0 +1,12 @@
+D:\AhmadZubayer\Dev\Projects\HireFlow\HireFlow.Common\bin\Debug\net10.0\HireFlow.Common.deps.json
+D:\AhmadZubayer\Dev\Projects\HireFlow\HireFlow.Common\bin\Debug\net10.0\HireFlow.Common.dll
+D:\AhmadZubayer\Dev\Projects\HireFlow\HireFlow.Common\bin\Debug\net10.0\HireFlow.Common.pdb
+D:\AhmadZubayer\Dev\Projects\HireFlow\HireFlow.Common\obj\Debug\net10.0\HireFlow.Common.GeneratedMSBuildEditorConfig.editorconfig
+D:\AhmadZubayer\Dev\Projects\HireFlow\HireFlow.Common\obj\Debug\net10.0\HireFlow.Common.AssemblyInfoInputs.cache
+D:\AhmadZubayer\Dev\Projects\HireFlow\HireFlow.Common\obj\Debug\net10.0\HireFlow.Common.AssemblyInfo.cs
+D:\AhmadZubayer\Dev\Projects\HireFlow\HireFlow.Common\obj\Debug\net10.0\HireFlow.Common.csproj.CoreCompileInputs.cache
+D:\AhmadZubayer\Dev\Projects\HireFlow\HireFlow.Common\obj\Debug\net10.0\HireFlow.Common.dll
+D:\AhmadZubayer\Dev\Projects\HireFlow\HireFlow.Common\obj\Debug\net10.0\refint\HireFlow.Common.dll
+D:\AhmadZubayer\Dev\Projects\HireFlow\HireFlow.Common\obj\Debug\net10.0\HireFlow.Common.pdb
+D:\AhmadZubayer\Dev\Projects\HireFlow\HireFlow.Common\obj\Debug\net10.0\ref\HireFlow.Common.dll
+D:\AhmadZubayer\Dev\Projects\HireFlow\HireFlow.Common\obj\Debug\net10.0\HireFlow.BA0D940C.Up2Date

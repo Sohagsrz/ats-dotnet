@@ -1,0 +1,15 @@
+D:\AhmadZubayer\Dev\Projects\HireFlow\HireFlow.DAL\bin\Debug\net10.0\HireFlow.DAL.deps.json
+D:\AhmadZubayer\Dev\Projects\HireFlow\HireFlow.DAL\bin\Debug\net10.0\HireFlow.DAL.runtimeconfig.json
+D:\AhmadZubayer\Dev\Projects\HireFlow\HireFlow.DAL\bin\Debug\net10.0\HireFlow.DAL.dll
+D:\AhmadZubayer\Dev\Projects\HireFlow\HireFlow.DAL\bin\Debug\net10.0\HireFlow.DAL.pdb
+D:\AhmadZubayer\Dev\Projects\HireFlow\HireFlow.DAL\obj\Debug\net10.0\HireFlow.DAL.csproj.AssemblyReference.cache
+D:\AhmadZubayer\Dev\Projects\HireFlow\HireFlow.DAL\obj\Debug\net10.0\HireFlow.DAL.GeneratedMSBuildEditorConfig.editorconfig
+D:\AhmadZubayer\Dev\Projects\HireFlow\HireFlow.DAL\obj\Debug\net10.0\HireFlow.DAL.AssemblyInfoInputs.cache
+D:\AhmadZubayer\Dev\Projects\HireFlow\HireFlow.DAL\obj\Debug\net10.0\HireFlow.DAL.AssemblyInfo.cs
+D:\AhmadZubayer\Dev\Projects\HireFlow\HireFlow.DAL\obj\Debug\net10.0\HireFlow.DAL.csproj.CoreCompileInputs.cache
+D:\AhmadZubayer\Dev\Projects\HireFlow\HireFlow.DAL\obj\Debug\net10.0\HireFlow.DAL.dll
+D:\AhmadZubayer\Dev\Projects\HireFlow\HireFlow.DAL\obj\Debug\net10.0\refint\HireFlow.DAL.dll
+D:\AhmadZubayer\Dev\Projects\HireFlow\HireFlow.DAL\obj\Debug\net10.0\HireFlow.DAL.pdb
+D:\AhmadZubayer\Dev\Projects\HireFlow\HireFlow.DAL\obj\Debug\net10.0\HireFlow.DAL.genruntimeconfig.cache
+D:\AhmadZubayer\Dev\Projects\HireFlow\HireFlow.DAL\obj\Debug\net10.0\ref\HireFlow.DAL.dll
+D:\AhmadZubayer\Dev\Projects\HireFlow\HireFlow.DAL\obj\Debug\net10.0\HireFlow.B3611739.Up2Date
