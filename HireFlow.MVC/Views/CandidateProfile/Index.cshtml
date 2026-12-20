@@ -1,0 +1,199 @@
+@model HireFlow.Common.DTOs.CandidateProfileDTO
+
+@{
+    ViewData["Title"] = "Candidate profile";
+}
+
+<h1>@ViewData["Title"]</h1>
+@if (TempData["ProfileMessage"] != null)
+{
+    <p role="status">@TempData["ProfileMessage"]</p>
+}
+
+<form asp-action="Index" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3">
+        <label for="accountName">Full name</label>
+        <input id="accountName" value="@(ViewBag.AccountContact?.FullName)" class="form-control" readonly />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Phone"></label>
+        <input asp-for="Phone" type="tel" class="form-control" required />
+    </div>
+    <div class="mb-3">
+        <label for="accountEmail">Email address</label>
+        <input id="accountEmail" value="@(ViewBag.AccountContact?.Email)" type="email" class="form-control" readonly />
+    </div>
+    <div class="mb-3">
+        <label asp-for="BirthDate"></label>
+        <input asp-for="BirthDate" type="date" class="form-control" required />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Address"></label>
+        <input asp-for="Address" type="text" class="form-control" required />
+    </div>
+    <div class="mb-3">
+        <label asp-for="ExperienceYears"></label>
+        <input asp-for="ExperienceYears" type="number" min="0" max="30" class="form-control" required />
+    </div>
+
+    <fieldset class="mb-3" data-list="Projects" data-limit="3">
+        <legend>Projects</legend>
+        <div data-rows>
+            @for (int i = 0; i < Model.Projects.Count; i++)
+            {
+                <div data-row class="border rounded p-2 mb-2">
+                    <label class="d-block">Project name<input asp-for="Projects[i].Name" type="text" class="form-control" required /></label>
+                    <label class="d-block">Description<input asp-for="Projects[i].Description" type="text" class="form-control" required /></label>
+                    <button type="button" data-remove class="btn btn-link">Remove</button>
+                </div>
+            }
+        </div>
+        <template>
+            <div data-row class="border rounded p-2 mb-2">
+                <label class="d-block">Project name<input name="Projects[0].Name" type="text" class="form-control" required /></label>
+                <label class="d-block">Description<input name="Projects[0].Description" type="text" class="form-control" required /></label>
+                <button type="button" data-remove class="btn btn-link">Remove</button>
+            </div>
+        </template>
+        <button type="button" data-add class="btn btn-outline-secondary">Add project</button>
+    </fieldset>
+
+    <fieldset class="mb-3" data-list="Skills" data-limit="5">
+        <legend>Skills</legend>
+        <div data-rows>
+            @for (int i = 0; i < Model.Skills.Count; i++)
+            {
+                <div data-row class="border rounded p-2 mb-2">
+                    <label class="d-block">Skill ID<input asp-for="Skills[i].SkillId" type="number" class="form-control" required /></label>
+                    <button type="button" data-remove class="btn btn-link">Remove</button>
+                </div>
+            }
+        </div>
+        <template>
+            <div data-row class="border rounded p-2 mb-2">
+                <label class="d-block">Skill ID<input name="Skills[0].SkillId" type="number" class="form-control" required /></label>
+                <button type="button" data-remove class="btn btn-link">Remove</button>
+            </div>
+        </template>
+        <button type="button" data-add class="btn btn-outline-secondary">Add skill</button>
+    </fieldset>
+
+    <fieldset class="mb-3" data-list="Education" data-limit="3">
+        <legend>Education</legend>
+        <div data-rows>
+            @for (int i = 0; i < Model.Education.Count; i++)
+            {
+                <div data-row class="border rounded p-2 mb-2">
+                    <label class="d-block">Degree name<input asp-for="Education[i].DegreeName" type="text" class="form-control" required /></label>
+                    <label class="d-block">Institution<input asp-for="Education[i].Institution" type="text" class="form-control" required /></label>
+                    <label class="d-block">Result<input asp-for="Education[i].Result" type="text" class="form-control" required /></label>
+                    <label class="d-block">Passing year<input asp-for="Education[i].PassingYear" type="number" class="form-control" required /></label>
+                    <label class="d-block">Duration<input asp-for="Education[i].Duration" type="text" class="form-control" required /></label>
+                    <button type="button" data-remove class="btn btn-link">Remove</button>
+                </div>
+            }
+        </div>
+        <template>
+            <div data-row class="border rounded p-2 mb-2">
+                <label class="d-block">Degree name<input name="Education[0].DegreeName" type="text" class="form-control" required /></label>
+                <label class="d-block">Institution<input name="Education[0].Institution" type="text" class="form-control" required /></label>
+                <label class="d-block">Result<input name="Education[0].Result" type="text" class="form-control" required /></label>
+                <label class="d-block">Passing year<input name="Education[0].PassingYear" type="number" class="form-control" required /></label>
+                <label class="d-block">Duration<input name="Education[0].Duration" type="text" class="form-control" required /></label>
+                <button type="button" data-remove class="btn btn-link">Remove</button>
+            </div>
+        </template>
+        <button type="button" data-add class="btn btn-outline-secondary">Add education entry</button>
+    </fieldset>
+
+    <fieldset class="mb-3" data-list="Certifications" data-limit="">
+        <legend>Certifications</legend>
+        <div data-rows>
+            @for (int i = 0; i < Model.Certifications.Count; i++)
+            {
+                <div data-row class="border rounded p-2 mb-2">
+                    <label class="d-block">Certification name<input asp-for="Certifications[i].Name" type="text" class="form-control" required /></label>
+                    <label class="d-block">Provider<input asp-for="Certifications[i].Provider" type="text" class="form-control" required /></label>
+                    <label class="d-block">Verification link (optional)<input asp-for="Certifications[i].VerificationLink" type="url" class="form-control" /></label>
+                    <button type="button" data-remove class="btn btn-link">Remove</button>
+                </div>
+            }
+        </div>
+        <template>
+            <div data-row class="border rounded p-2 mb-2">
+                <label class="d-block">Certification name<input name="Certifications[0].Name" type="text" class="form-control" required /></label>
+                <label class="d-block">Provider<input name="Certifications[0].Provider" type="text" class="form-control" required /></label>
+                <label class="d-block">Verification link (optional)<input name="Certifications[0].VerificationLink" type="url" class="form-control" /></label>
+                <button type="button" data-remove class="btn btn-link">Remove</button>
+            </div>
+        </template>
+        <button type="button" data-add class="btn btn-outline-secondary">Add certification</button>
+    </fieldset>
+
+    <fieldset class="mb-3" data-list="Activities" data-limit="">
+        <legend>Activities</legend>
+        <div data-rows>
+            @for (int i = 0; i < Model.Activities.Count; i++)
+            {
+                <div data-row class="border rounded p-2 mb-2">
+                    <label class="d-block">Activity description (up to 300 words)<input asp-for="Activities[i].Description" type="text" class="form-control" required /></label>
+                    <button type="button" data-remove class="btn btn-link">Remove</button>
+                </div>
+            }
+        </div>
+        <template>
+            <div data-row class="border rounded p-2 mb-2">
+                <label class="d-block">Activity description (up to 300 words)<input name="Activities[0].Description" type="text" class="form-control" required /></label>
+                <button type="button" data-remove class="btn btn-link">Remove</button>
+            </div>
+        </template>
+        <button type="button" data-add class="btn btn-outline-secondary">Add activity</button>
+    </fieldset>
+    <div class="mb-3">
+        <label asp-for="ApplicationStatement"></label>
+        <textarea asp-for="ApplicationStatement" class="form-control" required></textarea>
+        <small>Write 50 to 120 words.</small>
+    </div>
+    <div class="mb-3">
+        <label for="resume">CV (PDF or DOCX, up to 5 MB)</label>
+        @if (!string.IsNullOrEmpty(ViewBag.ResumeName as string))
+        {
+            <p>Current CV: @ViewBag.ResumeName</p>
+        }
+        <input id="resume" name="resume" type="file" accept=".pdf,.docx" class="form-control"
+               required="@(string.IsNullOrEmpty(ViewBag.ResumeName as string))" />
+    </div>
+    <button type="submit" class="btn btn-primary">Save profile</button>
+</form>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll("[data-list]").forEach(list => {
+            const rows = list.querySelector("[data-rows]");
+            const add = list.querySelector("[data-add]");
+            function updateRows() {
+                Array.from(rows.children).forEach((row, index) => {
+                    row.querySelectorAll("input").forEach(input => {
+                        input.name = input.name.replace(/\[\d+\]/, "[" + index + "]");
+                        input.removeAttribute("id");
+                    });
+                    row.querySelector("[data-remove]").disabled =
+                        list.dataset.list === "Projects" && rows.children.length === 1;
+                });
+                add.disabled = !!list.dataset.limit && rows.children.length >= Number(list.dataset.limit);
+            }
+            add.addEventListener("click", () => {
+                rows.append(list.querySelector("template").content.cloneNode(true));
+                updateRows();
+            });
+            rows.addEventListener("click", event => {
+                if (event.target.matches("[data-remove]")) {
+                    event.target.closest("[data-row]").remove();
+                    updateRows();
+                }
+            });
+            updateRows();
+        });
+    </script>
+}
