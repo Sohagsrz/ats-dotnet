@@ -10,4 +10,12 @@
     <ProjectReference Include="..\HireFlow.Common\HireFlow.Common.csproj" />
   </ItemGroup>
 
+  <Target Name="BuildTailwindCss" BeforeTargets="Build" Condition="Exists('$(ProjectDir)package.json')">
+    <Warning Condition="!Exists('$(ProjectDir)node_modules')"
+             Text="Tailwind CSS skipped: node_modules not found in HireFlow.MVC. Run 'npm install' once in HireFlow/HireFlow.MVC to auto-rebuild app.css on build." />
+    <Exec Condition="Exists('$(ProjectDir)node_modules')"
+          Command="npm run css:build"
+          WorkingDirectory="$(ProjectDir)" />
+  </Target>
+
 </Project>
