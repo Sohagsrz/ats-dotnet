@@ -1,7 +1,7 @@
 using HireFlow.DAL.EF;
 using HireFlow.DAL.EF.Models;
 
-namespace HireFlow.BLL.Services.User
+namespace HireFlow.BLL.Repository.User
 {
     public class UserService : IUserService
     {

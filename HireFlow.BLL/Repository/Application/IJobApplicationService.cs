@@ -1,7 +1,7 @@
 using HireFlow.Common.DTOs;
 using System.Collections.Generic;
 
-namespace HireFlow.BLL.Services.Application
+namespace HireFlow.BLL.Repository.Application
 {
     public interface IJobApplicationService
     {

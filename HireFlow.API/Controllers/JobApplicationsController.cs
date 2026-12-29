@@ -1,5 +1,5 @@
-using HireFlow.BLL.Services.Application;
-using HireFlow.BLL.Services.Storage;
+using HireFlow.BLL.Repository.Application;
+using HireFlow.BLL.Repository.Storage;
 using HireFlow.Common.DTOs;
 using Microsoft.AspNetCore.Mvc;
 using System;
@@ -11,13 +11,16 @@ namespace HireFlow.API.Controllers
     public class JobApplicationsController : ControllerBase
     {
         private readonly IJobApplicationService _jobApplicationService;
+        private readonly IApplicantPortalService _applicantPortalService;
         private readonly IFileStorageService _fileStorageService;
 
         public JobApplicationsController(
             IJobApplicationService jobApplicationService,
+            IApplicantPortalService applicantPortalService,
             IFileStorageService fileStorageService)
         {
             _jobApplicationService = jobApplicationService;
+            _applicantPortalService = applicantPortalService;
             _fileStorageService = fileStorageService;
         }
 
@@ -128,6 +131,46 @@ namespace HireFlow.API.Controllers
                 : application.ResumeFileName;
 
             return PhysicalFile(fullPath, "application/pdf", downloadName);
+        }
+
+        [HttpGet("user/{userId}/{applicationId:int}/interviews")]
+        public IActionResult GetInterviews(string userId, int applicationId)
+        {
+            var application = _jobApplicationService.GetById(userId, applicationId);
+            if (application == null)
+                return NotFound();
+
+            return Ok(_applicantPortalService.GetInterviews(userId, applicationId));
+        }
+
+        [HttpGet("user/{userId}/{applicationId:int}/offer")]
+        public IActionResult GetOffer(string userId, int applicationId)
+        {
+            var offer = _applicantPortalService.GetOffer(userId, applicationId);
+            if (offer == null)
+                return NotFound();
+
+            return Ok(offer);
+        }
+
+        [HttpPut("user/{userId}/{applicationId:int}/offer/respond")]
+        public IActionResult RespondToOffer(string userId, int applicationId, [FromBody] OfferResponseDTO dto)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            try
+            {
+                var result = _applicantPortalService.RespondToOffer(userId, applicationId, dto.Accept);
+                if (!result.Success)
+                    return BadRequest(result.ErrorMessage);
+
+                return Ok(result.Data);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, "Internal server error: " + ex.Message);
+            }
         }
     }
 }

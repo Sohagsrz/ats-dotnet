@@ -5,7 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace HireFlow.BLL.Services.Notification
+namespace HireFlow.BLL.Repository.Notification
 {
     public class NotificationService : INotificationService
     {

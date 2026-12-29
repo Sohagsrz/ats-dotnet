@@ -1,7 +1,7 @@
 using HireFlow.Common.DTOs;
 using System.Collections.Generic;
 
-namespace HireFlow.BLL.Services.Notification
+namespace HireFlow.BLL.Repository.Notification
 {
     public interface INotificationService
     {

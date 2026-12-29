@@ -13,10 +13,12 @@ namespace HireFlow.MVC.Controllers
     public class CandidateProfileController : Controller
     {
         private readonly CandidateProfileApiClient _apiClient;
+        private readonly JobBoardApiClient _jobBoardClient;
 
-        public CandidateProfileController(CandidateProfileApiClient apiClient)
+        public CandidateProfileController(CandidateProfileApiClient apiClient, JobBoardApiClient jobBoardClient)
         {
             _apiClient = apiClient;
+            _jobBoardClient = jobBoardClient;
         }
 
         // GET: /candidate-profile
@@ -35,6 +37,7 @@ namespace HireFlow.MVC.Controllers
                 return RedirectToAction(nameof(Create), new { userId = resolvedUserId });
 
             ViewBag.UserId = resolvedUserId;
+            ViewBag.Skills = await _jobBoardClient.GetSkillsAsync();
             return View("CandidateProfileForm", form);
         }
 
@@ -62,6 +65,7 @@ namespace HireFlow.MVC.Controllers
 
             ViewBag.UserId = resolvedUserId;
             ViewBag.Email = form.Email;
+            ViewBag.Skills = await _jobBoardClient.GetSkillsAsync();
             return View(dto);
         }
 
@@ -80,6 +84,7 @@ namespace HireFlow.MVC.Controllers
 
             ViewBag.UserId = resolvedUserId;
             ViewBag.Email = form.Email;
+            ViewBag.Skills = await _jobBoardClient.GetSkillsAsync();
 
             if (form.Id != null)
                 return RedirectToAction(nameof(Edit), new { userId = resolvedUserId });
@@ -136,6 +141,7 @@ namespace HireFlow.MVC.Controllers
             ViewBag.UserId = resolvedUserId;
             ViewBag.Email = profile.Email;
             ViewBag.ProfilePhotoPath = profile.ProfilePhotoPath;
+            ViewBag.Skills = await _jobBoardClient.GetSkillsAsync();
             return View(dto);
         }
 
@@ -155,6 +161,7 @@ namespace HireFlow.MVC.Controllers
             ViewBag.UserId = resolvedUserId;
             ViewBag.Email = existing.Email;
             ViewBag.ProfilePhotoPath = existing.ProfilePhotoPath;
+            ViewBag.Skills = await _jobBoardClient.GetSkillsAsync();
 
             if (dto.SelectedSkillIds.Distinct().Count() != dto.SelectedSkillIds.Count)
                 ModelState.AddModelError(nameof(dto.SelectedSkillIds), "Select each skill only once.");

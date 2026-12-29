@@ -1,0 +1,18 @@
+@{
+    var successMsg = (TempData["ProfileMessage"] ?? TempData["ApplicationMessage"]) as string;
+    var errorMsg = TempData["ApplicationError"] as string;
+}
+
+@if (!string.IsNullOrWhiteSpace(successMsg))
+{
+    <div role="status" class="alert alert-success alert-soft py-2 px-3 text-sm mb-3">
+        <span>@successMsg</span>
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(errorMsg))
+{
+    <div role="alert" class="alert alert-error alert-soft py-2 px-3 text-sm mb-3">
+        <span>@errorMsg</span>
+    </div>
+}

@@ -1,0 +1,66 @@
+@model HireFlow.MVC.Models.JobCardViewModel
+
+@{
+    var job = Model.Job;
+    var visibleSkills = job.RequiredSkills.Take(4).ToList();
+    var extraCount = job.RequiredSkills.Count - visibleSkills.Count;
+}
+
+<article class="card bg-base-100 border border-base-300">
+    <div class="card-body p-3.5 gap-2">
+        <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+                <a asp-controller="Jobs"
+                   asp-action="Details"
+                   asp-route-id="@job.Id"
+                   asp-route-userId="@Model.UserId"
+                   class="text-base font-semibold text-ink hover:underline block truncate">
+                    @job.Title
+                </a>
+                <div class="text-[13px] text-ink-secondary mt-0.5">
+                    @job.DepartmentName &bull; @job.Location &bull; @job.JobType &bull; Due @job.Deadline.ToString("MMM d, yyyy")
+                </div>
+            </div>
+            <span class="badge badge-md badge-soft badge-success font-medium shrink-0">
+                BDT @job.SalaryMin.ToString("N0")–@job.SalaryMax.ToString("N0")
+            </span>
+        </div>
+
+        <p class="text-sm text-ink-secondary m-0 line-clamp-2">@job.Description</p>
+
+        <div class="flex items-center justify-between gap-2 flex-wrap pt-1.5 border-t border-base-200">
+            <div class="flex flex-wrap items-center gap-1.5">
+                @foreach (var skill in visibleSkills)
+                {
+                    <span class="badge badge-sm @(skill.IsMandatory ? "badge-soft badge-primary" : "badge-ghost")">
+                        @skill.SkillName
+                    </span>
+                }
+                @if (extraCount > 0)
+                {
+                    <span class="badge badge-sm badge-ghost">+@extraCount</span>
+                }
+            </div>
+
+            <div class="flex items-center gap-2">
+                <a asp-controller="Jobs"
+                   asp-action="Details"
+                   asp-route-id="@job.Id"
+                   asp-route-userId="@Model.UserId"
+                   class="btn btn-sm btn-ghost">
+                    Details
+                </a>
+                @if (!string.IsNullOrWhiteSpace(Model.UserId))
+                {
+                    <a asp-controller="JobApplication"
+                       asp-action="Apply"
+                       asp-route-jobPostingId="@job.Id"
+                       asp-route-userId="@Model.UserId"
+                       class="btn btn-sm btn-primary">
+                        Apply
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</article>

@@ -1,62 +1,120 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@using HireFlow.MVC.Models
+<!DOCTYPE html>
+<html lang="en" data-theme="hireflow">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - HireFlow.MVC</title>
+    <title>@ViewData["Title"] - HireFlow</title>
     <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        @@layer theme, base, bootstrap, components, utilities;
+        @@import url('@Url.Content("~/lib/bootstrap/dist/css/bootstrap.min.css")') layer(bootstrap);
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/HireFlow.MVC.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">HireFlow.MVC</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    @{
-                        var currentUserId = Context.Request.Query["userId"].FirstOrDefault();
+<body class="hf-body min-h-screen flex flex-col">
+    @{
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+        var currentUserId = Context.Request.Query["userId"].FirstOrDefault() ?? (ViewBag.UserId as string);
+        var isHome = string.Equals(currentController, "Home", StringComparison.OrdinalIgnoreCase);
+        var isJobs = string.Equals(currentController, "Jobs", StringComparison.OrdinalIgnoreCase);
+        var isApps = string.Equals(currentController, "JobApplication", StringComparison.OrdinalIgnoreCase);
+        var isProfile = string.Equals(currentController, "CandidateProfile", StringComparison.OrdinalIgnoreCase);
+    }
+    <header class="hf-navbar sticky top-0 z-40 w-full">
+        <nav class="mx-auto max-w-6xl px-4 h-14 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 min-w-0">
+                <a asp-area="" asp-controller="Home" asp-action="Index" asp-route-userId="@currentUserId"
+                   class="text-lg font-bold main-blue no-underline shrink-0 tracking-tight">
+                    HireFlow
+                </a>
+
+                <form asp-controller="Jobs" asp-action="Browse" method="get" data-hf-skeleton-target="[data-hf-feed]" class="hidden md:flex w-64 lg:w-72 m-0">
+                    @if (!string.IsNullOrWhiteSpace(currentUserId))
+                    {
+                        <input type="hidden" name="userId" value="@currentUserId" />
                     }
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Jobs" asp-action="Browse" asp-route-userId="@currentUserId">Browse Jobs</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="CandidateProfile" asp-action="Index" asp-route-userId="@currentUserId">My Profile</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="JobApplication" asp-action="MyApplications" asp-route-userId="@currentUserId">My Applications</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                    <ul class="navbar-nav">
-                        @await Component.InvokeAsync("NotificationBell")
+                    <input type="text"
+                           name="search"
+                           value="@Context.Request.Query["search"]"
+                           placeholder="Search jobs, skills..."
+                           aria-label="Search jobs"
+                           class="input input-sm bg-base-200 border-base-300 rounded-full px-3.5 w-full text-sm" />
+                </form>
+            </div>
+
+            <div role="tablist" class="tabs tabs-box tabs-sm bg-base-200 p-1">
+                <a role="tab" asp-area="" asp-controller="Home" asp-action="Index" asp-route-userId="@currentUserId"
+                   data-hf-nav-skeleton
+                   class="tab px-3.5 @(isHome ? "tab-active font-semibold" : "")">
+                    Home
+                </a>
+                <a role="tab" asp-area="" asp-controller="Jobs" asp-action="Browse" asp-route-userId="@currentUserId"
+                   data-hf-nav-skeleton
+                   class="tab px-3.5 @(isJobs ? "tab-active font-semibold" : "")">
+                    Jobs
+                </a>
+                <a role="tab" asp-area="" asp-controller="JobApplication" asp-action="MyApplications" asp-route-userId="@currentUserId"
+                   data-hf-nav-skeleton
+                   class="tab px-3.5 @(isApps ? "tab-active font-semibold" : "")">
+                    Applications
+                </a>
+                <a role="tab" asp-area="" asp-controller="CandidateProfile" asp-action="Index" asp-route-userId="@currentUserId"
+                   data-hf-nav-skeleton
+                   class="tab px-3.5 @(isProfile ? "tab-active font-semibold" : "")">
+                    Profile
+                </a>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                @await Component.InvokeAsync("NotificationBell")
+
+                <div class="dropdown dropdown-end">
+                    <div tabindex="0" role="button" class="btn btn-ghost btn-sm gap-2 px-2 font-normal">
+                        @if (!string.IsNullOrWhiteSpace(currentUserId))
+                        {
+                            <img src="@Url.Action("Photo", "CandidateProfile", new { userId = currentUserId })"
+                                 alt="Me"
+                                 class="w-7 h-7 rounded-full object-cover"
+                                 onerror="this.style.display='none';" />
+                        }
+                        <span class="text-sm text-ink">Me &#9662;</span>
+                    </div>
+                    <ul tabindex="0" class="dropdown-content menu menu-sm hf-dropdown-glass rounded-box z-50 mt-1.5 w-56 p-1.5 shadow-sm">
+                        <li><a asp-controller="CandidateProfile" asp-action="Index" asp-route-userId="@currentUserId">My Profile</a></li>
+                        <li><a asp-controller="CandidateProfile" asp-action="Edit" asp-route-userId="@currentUserId">Edit Profile</a></li>
+                        <li><a asp-controller="JobApplication" asp-action="MyApplications" asp-route-userId="@currentUserId">My Applications</a></li>
+                        <li><a asp-controller="Notification" asp-action="Index" asp-route-userId="@currentUserId">Notifications</a></li>
+                        <li class="menu-title pt-2 text-xs">Demo User</li>
+                        <li><a asp-controller="Home" asp-action="Index" asp-route-userId="seed-candidate-1">Tanvir Ahmed (.NET)</a></li>
+                        <li><a asp-controller="Home" asp-action="Index" asp-route-userId="seed-candidate-2">Nusrat Jahan (Full-Stack)</a></li>
+                        <li><a asp-controller="Home" asp-action="Index" asp-route-userId="seed-candidate-3">Farhan Kabir (Fresher)</a></li>
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - HireFlow.MVC - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <main role="main" class="mx-auto w-full max-w-6xl px-3 py-4 flex-1">
+        @RenderBody()
+    </main>
+
+    <template id="hf-skeleton-template">
+        <partial name="Partials/_SkeletonCard" model="@(new SkeletonViewModel { Variant = "list", Count = 2 })" />
+    </template>
+
+    <footer class="py-2.5 text-xs text-ink-muted">
+        <div class="mx-auto max-w-6xl px-3 flex items-center justify-between">
+            <span>&copy; 2026 HireFlow</span>
+            <a asp-area="" asp-controller="Home" asp-action="Privacy" asp-route-userId="@currentUserId" class="text-ink-muted hover:underline">Privacy</a>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

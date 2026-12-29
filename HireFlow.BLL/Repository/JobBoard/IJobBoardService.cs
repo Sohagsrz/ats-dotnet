@@ -1,7 +1,7 @@
 using HireFlow.Common.DTOs;
 using System.Collections.Generic;
 
-namespace HireFlow.BLL.Services.JobBoard
+namespace HireFlow.BLL.Repository.JobBoard
 {
     public interface IJobBoardService
     {

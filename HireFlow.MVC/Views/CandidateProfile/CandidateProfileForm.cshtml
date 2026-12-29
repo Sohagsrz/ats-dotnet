@@ -1,142 +1,182 @@
 @model HireFlow.Common.DTOs.CandidateProfileReadDTO
+@using HireFlow.Common.DTOs
+@using HireFlow.MVC.Models
 
 @{
-    ViewData["Title"] = "Candidate Profile";
+    ViewData["Title"] = "My Profile";
     var userId = ViewBag.UserId as string;
+    var allSkills = ViewBag.Skills as List<SkillReadDTO> ?? new List<SkillReadDTO>();
+    var skillMap = allSkills.ToDictionary(s => s.Id, s => s.Name);
+    var initials = string.Join("", Model.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(s => char.ToUpperInvariant(s[0])));
+    var crumbs = new BreadcrumbViewModel
+    {
+        Items = new List<BreadcrumbItem>
+        {
+            new BreadcrumbItem { Label = "Home", Url = Url.Action("Index", "Home", new { userId }) },
+            new BreadcrumbItem { Label = "My Profile" }
+        }
+    };
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1>@ViewData["Title"]</h1>
-    <a asp-action="Edit" asp-route-userId="@userId" class="btn btn-primary">Edit Profile</a>
-</div>
+<partial name="Partials/_Breadcrumb" model="crumbs" />
 
-@if (TempData["ProfileMessage"] != null)
-{
-    <div class="alert alert-success" role="status">@TempData["ProfileMessage"]</div>
-}
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    <section data-hf-feed class="lg:col-span-8">
+        <partial name="Partials/_AlertBanner" />
 
-<div class="card mb-3">
-    <div class="card-body d-flex gap-4 align-items-start flex-wrap">
-        @if (!string.IsNullOrWhiteSpace(Model.ProfilePhotoPath))
-        {
-            <img src="@Url.Action("Photo", "CandidateProfile", new { userId = userId })"
-                 alt="Profile photo"
-                 class="rounded border"
-                 style="width: 120px; height: 120px; object-fit: cover;" />
-        }
-        <div>
-            <h4 class="mb-1">@Model.FullName</h4>
-            <p class="mb-1 text-muted">@Model.Email</p>
-            <p class="mb-1"><strong>Phone:</strong> @Model.Phone</p>
-            <p class="mb-1"><strong>Date of Birth:</strong> @(Model.BirthDate?.ToString("yyyy-MM-dd") ?? "-")</p>
-            <p class="mb-1"><strong>Address:</strong> @Model.Address</p>
-            <p class="mb-1"><strong>Years of Experience:</strong> @(Model.ExperienceYears?.ToString() ?? "-")</p>
-            @if (Model.UpdatedAt.HasValue)
-            {
-                <p class="mb-0 text-muted"><small>Last updated: @Model.UpdatedAt.Value.ToString("yyyy-MM-dd HH:mm") UTC</small></p>
-            }
-        </div>
-    </div>
-</div>
+        <div class="card bg-base-100 border border-base-300">
+            <div class="card-body divide-y divide-base-200 gap-0 p-4">
+                <div class="flex items-start justify-between gap-3 pb-3">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <img src="@Url.Action("Photo", "CandidateProfile", new { userId = userId })"
+                             alt="@Model.FullName"
+                             class="w-16 h-16 rounded-full object-cover shrink-0 border border-base-300"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+                        <span class="w-16 h-16 rounded-full bg-primary text-primary-content font-semibold text-lg items-center justify-center shrink-0 hidden">@initials</span>
+                        <div class="min-w-0">
+                            <h1>@Model.FullName</h1>
+                            <div class="text-sm text-ink-secondary mt-0.5">
+                                @Model.Email &bull; @Model.Phone &bull; @(Model.ExperienceYears == 0 ? "Fresh Graduate" : $"{Model.ExperienceYears} yrs exp")
+                            </div>
+                            <div class="text-xs text-ink-muted mt-0.5">
+                                @Model.Address
+                                @if (Model.BirthDate.HasValue)
+                                {
+                                    <span> &bull; Born @Model.BirthDate.Value.ToString("MMM d, yyyy")</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <a asp-action="Edit" asp-route-userId="@userId" class="btn btn-sm btn-primary shrink-0">Edit Profile</a>
+                </div>
 
-@if (!string.IsNullOrWhiteSpace(Model.PortfolioUrl) || !string.IsNullOrWhiteSpace(Model.LinkedInUrl) || Model.OtherLinks.Count > 0)
-{
-    <div class="card mb-3">
-        <div class="card-header fw-semibold">Links</div>
-        <div class="card-body">
-            <ul class="mb-0">
-                @if (!string.IsNullOrWhiteSpace(Model.PortfolioUrl))
+                @if (!string.IsNullOrWhiteSpace(Model.PortfolioUrl) || !string.IsNullOrWhiteSpace(Model.LinkedInUrl) || Model.OtherLinks.Count > 0)
                 {
-                    <li><strong>Portfolio:</strong> <a href="@Model.PortfolioUrl" target="_blank" rel="noopener noreferrer">@Model.PortfolioUrl</a></li>
+                    <div class="py-3 space-y-1 text-sm">
+                        @if (!string.IsNullOrWhiteSpace(Model.PortfolioUrl))
+                        {
+                            <div class="flex items-start gap-1.5 flex-wrap">
+                                <span class="text-ink-muted shrink-0">Portfolio:</span>
+                                <a href="@Model.PortfolioUrl" target="_blank" rel="noopener noreferrer" class="link link-hover text-success break-all inline-flex items-center gap-1">
+                                    <span>@Model.PortfolioUrl</span>
+                                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                                        <polyline points="15 3 21 3 21 9" />
+                                        <line x1="10" y1="14" x2="21" y2="3" />
+                                    </svg>
+                                </a>
+                            </div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Model.LinkedInUrl))
+                        {
+                            <div class="flex items-start gap-1.5 flex-wrap">
+                                <span class="text-ink-muted shrink-0">LinkedIn:</span>
+                                <a href="@Model.LinkedInUrl" target="_blank" rel="noopener noreferrer" class="link link-hover text-success break-all inline-flex items-center gap-1">
+                                    <span>@Model.LinkedInUrl</span>
+                                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                                        <polyline points="15 3 21 3 21 9" />
+                                        <line x1="10" y1="14" x2="21" y2="3" />
+                                    </svg>
+                                </a>
+                            </div>
+                        }
+                        @foreach (var link in Model.OtherLinks)
+                        {
+                            <div class="flex items-start gap-1.5 flex-wrap">
+                                <span class="text-ink-muted shrink-0">@link.Name:</span>
+                                <a href="@link.Url" target="_blank" rel="noopener noreferrer" class="link link-hover text-success break-all inline-flex items-center gap-1">
+                                    <span>@link.Url</span>
+                                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                                        <polyline points="15 3 21 3 21 9" />
+                                        <line x1="10" y1="14" x2="21" y2="3" />
+                                    </svg>
+                                </a>
+                            </div>
+                        }
+                    </div>
                 }
-                @if (!string.IsNullOrWhiteSpace(Model.LinkedInUrl))
-                {
-                    <li><strong>LinkedIn:</strong> <a href="@Model.LinkedInUrl" target="_blank" rel="noopener noreferrer">@Model.LinkedInUrl</a></li>
-                }
-                @foreach (var link in Model.OtherLinks)
-                {
-                    <li><strong>@link.Name:</strong> <a href="@link.Url" target="_blank" rel="noopener noreferrer">@link.Url</a></li>
-                }
-            </ul>
-        </div>
-    </div>
-}
 
-<div class="card mb-3">
-    <div class="card-header fw-semibold">Skills</div>
-    <div class="card-body">
-        @if (Model.SelectedSkillIds.Count > 0)
-        {
-            <div class="d-flex flex-wrap gap-2">
-                @foreach (var skillId in Model.SelectedSkillIds)
-                {
-                    <span class="badge bg-secondary">Skill #@skillId</span>
-                }
-            </div>
-        }
-        else
-        {
-            <p class="mb-0 text-muted">No skills added yet.</p>
-        }
-    </div>
-</div>
-
-<div class="card mb-3">
-    <div class="card-header fw-semibold">Projects</div>
-    <div class="card-body">
-        @foreach (var project in Model.Projects)
-        {
-            <div class="mb-2">
-                <h6 class="mb-0">@project.Name</h6>
-                <p class="mb-0 text-muted">@project.Description</p>
-            </div>
-        }
-    </div>
-</div>
-
-<div class="card mb-3">
-    <div class="card-header fw-semibold">Education</div>
-    <div class="card-body">
-        @foreach (var edu in Model.Education)
-        {
-            <div class="mb-2">
-                <h6 class="mb-0">@edu.DegreeName — @edu.Institution</h6>
-                <p class="mb-0 text-muted">Result: @edu.Result | Passing Year: @edu.PassingYear | Duration: @edu.Duration</p>
-            </div>
-        }
-    </div>
-</div>
-
-@if (Model.Certifications.Count > 0)
-{
-    <div class="card mb-3">
-        <div class="card-header fw-semibold">Certifications</div>
-        <div class="card-body">
-            @foreach (var cert in Model.Certifications)
-            {
-                <div class="mb-2">
-                    <h6 class="mb-0">@cert.Name — @cert.Provider</h6>
-                    @if (!string.IsNullOrWhiteSpace(cert.VerificationLink))
+                <div class="py-3">
+                    <h2 class="mb-1.5">Skills</h2>
+                    @if (Model.SelectedSkillIds.Count > 0)
                     {
-                        <a href="@cert.VerificationLink" target="_blank" rel="noopener noreferrer">@cert.VerificationLink</a>
+                        <div class="flex flex-wrap gap-1.5">
+                            @foreach (var skillId in Model.SelectedSkillIds)
+                            {
+                                var label = skillMap.TryGetValue(skillId, out var name) ? name : $"Skill #{skillId}";
+                                <span class="badge badge-sm badge-soft badge-primary">@label</span>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <span class="text-sm text-ink-muted">None added.</span>
                     }
                 </div>
-            }
-        </div>
-    </div>
-}
 
-@if (Model.Activities.Count > 0)
-{
-    <div class="card mb-3">
-        <div class="card-header fw-semibold">Extracurricular Activities</div>
-        <div class="card-body">
-            <ul class="mb-0">
-                @foreach (var activity in Model.Activities)
+                <div class="py-3">
+                    <h2 class="mb-1.5">Projects</h2>
+                    <div class="space-y-2 text-sm">
+                        @foreach (var project in Model.Projects)
+                        {
+                            <div>
+                                <div class="font-semibold text-ink">@project.Name</div>
+                                <p class="m-0 text-ink-secondary">@project.Description</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="py-3">
+                    <h2 class="mb-1.5">Education</h2>
+                    <div class="space-y-2 text-sm">
+                        @foreach (var edu in Model.Education)
+                        {
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <div class="font-semibold text-ink">@edu.DegreeName</div>
+                                    <div class="text-ink-secondary">@edu.Institution &bull; @edu.PassingYear (@edu.Duration)</div>
+                                </div>
+                                <span class="text-sm text-ink-secondary shrink-0">@edu.Result</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                @if (Model.Certifications.Count > 0)
                 {
-                    <li>@activity.Description</li>
+                    <div class="py-3">
+                        <h2 class="mb-1.5">Certifications</h2>
+                        <div class="space-y-1.5 text-sm">
+                            @foreach (var cert in Model.Certifications)
+                            {
+                                <div>
+                                    <strong class="text-ink">@cert.Name</strong> &bull; <span class="text-ink-secondary">@cert.Provider</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
                 }
-            </ul>
+
+                @if (Model.Activities.Count > 0)
+                {
+                    <div class="pt-3">
+                        <h2 class="mb-1.5">Activities</h2>
+                        <ul class="list-disc pl-5 m-0 space-y-1 text-sm text-ink-secondary">
+                            @foreach (var activity in Model.Activities)
+                            {
+                                <li>@activity.Description</li>
+                            }
+                        </ul>
+                    </div>
+                }
+            </div>
         </div>
+    </section>
+
+    <div class="lg:col-span-4">
+        @await Component.InvokeAsync("CandidateSidebar", new { showProfileCard = false })
     </div>
-}
+</div>

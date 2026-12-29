@@ -1,0 +1,81 @@
+@model HireFlow.MVC.Models.ApplicationCardViewModel
+@using HireFlow.Common.Enums
+@using HireFlow.MVC.Models
+
+@{
+    var app = Model.Application;
+    var badgeClass = app.SubmissionStatus switch
+    {
+        CandidateApplicationStatus.Send => "badge-soft badge-success",
+        CandidateApplicationStatus.Withdrawn => "badge-soft badge-error",
+        _ => "badge-soft badge-warning"
+    };
+    var statusLabel = app.SubmissionStatus switch
+    {
+        CandidateApplicationStatus.Send => "Active",
+        CandidateApplicationStatus.Draft => "Draft",
+        CandidateApplicationStatus.Withdrawn => "Withdrawn",
+        _ => "Incomplete"
+    };
+}
+
+<article class="card bg-base-100 border border-base-300">
+    <div class="card-body p-3.5 gap-2">
+        <div class="flex items-start justify-between gap-3">
+            <div>
+                <a asp-controller="JobApplication"
+                   asp-action="Apply"
+                   asp-route-jobPostingId="@app.JobPostingId"
+                   asp-route-userId="@Model.UserId"
+                   class="text-base font-semibold text-ink hover:underline">
+                    @Model.JobTitle
+                </a>
+                <div class="text-[13px] text-ink-secondary mt-0.5">
+                    @Model.DepartmentName &bull; @Model.Location
+                    @if (app.AppliedAt.HasValue)
+                    {
+                        <span> &bull; Applied @app.AppliedAt.Value.ToString("MMM d, yyyy")</span>
+                    }
+                </div>
+            </div>
+            <span class="badge badge-sm @badgeClass font-medium shrink-0">@statusLabel</span>
+        </div>
+
+        @if (app.CurrentStage.HasValue && app.SubmissionStatus == CandidateApplicationStatus.Send)
+        {
+            <partial name="Partials/_StageStepper"
+                     model="@(new StageStepperViewModel { CurrentStage = app.CurrentStage, Compact = false })" />
+        }
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-base-200">
+            <div class="flex flex-wrap items-center gap-2">
+                <a asp-controller="JobApplication"
+                   asp-action="Apply"
+                   asp-route-jobPostingId="@app.JobPostingId"
+                   asp-route-userId="@Model.UserId"
+                   class="btn btn-sm @(app.SubmissionStatus == CandidateApplicationStatus.Draft ? "btn-primary" : "btn-outline")">
+                    @(app.SubmissionStatus == CandidateApplicationStatus.Draft ? "Continue Draft" : "View Details")
+                </a>
+
+                @if (app.Id.HasValue && !string.IsNullOrWhiteSpace(app.ResumeFilePath))
+                {
+                    <partial name="Partials/_CvViewButton"
+                             model="@(new CvViewButtonViewModel { Url = Url.Action("ViewResume", "JobApplication", new { applicationId = app.Id.Value, userId = Model.UserId }) ?? string.Empty, Label = "CV", FileName = app.ResumeFileName, CssClass = "btn btn-sm btn-ghost" })" />
+                }
+            </div>
+
+            @if (app.Id.HasValue && (app.SubmissionStatus == CandidateApplicationStatus.Draft || app.SubmissionStatus == CandidateApplicationStatus.Send))
+            {
+                <form asp-controller="JobApplication"
+                      asp-action="Withdraw"
+                      asp-route-applicationId="@app.Id.Value"
+                      asp-route-userId="@Model.UserId"
+                      method="post"
+                      class="m-0"
+                      onsubmit="return confirm('Withdraw this application? This cannot be undone.');">
+                    <button type="submit" class="btn btn-sm btn-soft btn-error">Withdraw</button>
+                </form>
+            }
+        </div>
+    </div>
+</article>

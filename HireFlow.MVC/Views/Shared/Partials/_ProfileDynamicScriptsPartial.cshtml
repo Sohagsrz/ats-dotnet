@@ -1,0 +1,29 @@
+<script>
+    document.querySelectorAll("[data-list]").forEach(list => {
+        const rows = list.querySelector("[data-rows]");
+        const add = list.querySelector("[data-add]");
+        const minCount = Number(list.dataset.min || 0);
+        function updateRows() {
+            Array.from(rows.children).forEach((row, index) => {
+                row.querySelectorAll("input, select, textarea").forEach(input => {
+                    input.name = input.name.replace(/\[\d+\]/, "[" + index + "]");
+                    input.removeAttribute("id");
+                });
+                const rm = row.querySelector("[data-remove]");
+                if (rm) rm.disabled = minCount > 0 && rows.children.length <= minCount;
+            });
+            add.disabled = !!list.dataset.limit && rows.children.length >= Number(list.dataset.limit);
+        }
+        add.addEventListener("click", () => {
+            rows.append(list.querySelector("template").content.cloneNode(true));
+            updateRows();
+        });
+        rows.addEventListener("click", event => {
+            if (event.target.matches("[data-remove]")) {
+                event.target.closest("[data-row]").remove();
+                updateRows();
+            }
+        });
+        updateRows();
+    });
+</script>

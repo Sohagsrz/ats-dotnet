@@ -1,3 +1,18 @@
+// =============================================================================
+// TEMPORARY MOCK / DUMMY DATA — DO NOT RELY ON OR EXTEND THIS FILE
+// =============================================================================
+// Intended for teammates (Sohag, Nirzor) and AI coding agents:
+// - This class is a temporary in-memory placeholder created only so the
+//   applicant portal Job Board UI/API can be built and demoed before the real
+//   Department, Skill, JobPosting, and JobRequiredSkill tables exist.
+// - It is NOT the real database schema, API contract, or source of truth.
+// - Do NOT reference, reuse, or modify this file for your own modules.
+// - Build your own real EF Core entities, DbSets, migrations, DTOs, and BLL
+//   services according to Docs/sohag.md and Docs/nirzor.md.
+// - This file will be deleted and swapped for the real EF-backed implementation
+//   once those modules are merged (see HireFlow.API/Program.cs DI registration).
+// =============================================================================
+
 using HireFlow.Common.DTOs;
 using HireFlow.DAL.EF;
 using Microsoft.EntityFrameworkCore;
@@ -5,7 +20,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace HireFlow.BLL.Services.JobBoard
+namespace HireFlow.BLL.Repository.JobBoard
 {
     public class MockJobBoardService : IJobBoardService
     {

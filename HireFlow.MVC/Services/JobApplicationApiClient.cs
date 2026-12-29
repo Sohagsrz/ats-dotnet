@@ -97,6 +97,40 @@ namespace HireFlow.MVC.Services
             return (bytes, contentType, fileName);
         }
 
+        public async Task<List<ApplicantInterviewReadDTO>> GetInterviewsAsync(string userId, int applicationId)
+        {
+            var response = await _httpClient.GetAsync($"api/jobapplications/user/{Uri.EscapeDataString(userId)}/{applicationId}/interviews");
+            if (response.StatusCode == HttpStatusCode.NotFound)
+                return new List<ApplicantInterviewReadDTO>();
+
+            response.EnsureSuccessStatusCode();
+            return await response.Content.ReadFromJsonAsync<List<ApplicantInterviewReadDTO>>() ?? new List<ApplicantInterviewReadDTO>();
+        }
+
+        public async Task<ApplicantOfferReadDTO?> GetOfferAsync(string userId, int applicationId)
+        {
+            var response = await _httpClient.GetAsync($"api/jobapplications/user/{Uri.EscapeDataString(userId)}/{applicationId}/offer");
+            if (response.StatusCode == HttpStatusCode.NotFound)
+                return null;
+
+            response.EnsureSuccessStatusCode();
+            return await response.Content.ReadFromJsonAsync<ApplicantOfferReadDTO>();
+        }
+
+        public async Task<(bool Success, string? ErrorMessage)> RespondToOfferAsync(string userId, int applicationId, bool accept)
+        {
+            var payload = new OfferResponseDTO { Accept = accept };
+            var response = await _httpClient.PutAsJsonAsync(
+                $"api/jobapplications/user/{Uri.EscapeDataString(userId)}/{applicationId}/offer/respond",
+                payload);
+
+            if (response.IsSuccessStatusCode)
+                return (true, null);
+
+            var error = await response.Content.ReadAsStringAsync();
+            return (false, string.IsNullOrWhiteSpace(error) ? response.ReasonPhrase : error);
+        }
+
         private static MultipartFormDataContent BuildMultipartForm(int jobPostingId, string? statement, IFormFile? resumeFile)
         {
             var form = new MultipartFormDataContent();

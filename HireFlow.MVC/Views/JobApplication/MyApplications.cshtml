@@ -1,118 +1,64 @@
-@model List<HireFlow.Common.DTOs.JobApplicationReadDTO>
+@model List<HireFlow.MVC.Models.ApplicationCardViewModel>
 @using HireFlow.Common.Enums
+@using HireFlow.MVC.Models
 
 @{
     ViewData["Title"] = "My Applications";
     var userId = ViewBag.UserId as string;
-    var stages = new[]
+    var activeCount = Model.Count(x => x.Application.SubmissionStatus == CandidateApplicationStatus.Send);
+    var draftCount = Model.Count(x => x.Application.SubmissionStatus == CandidateApplicationStatus.Draft);
+    var crumbs = new BreadcrumbViewModel
     {
-        ApplicationStage.Applied,
-        ApplicationStage.Screening,
-        ApplicationStage.Shortlisted,
-        ApplicationStage.InterviewScheduled,
-        ApplicationStage.Evaluated,
-        ApplicationStage.OfferSent
+        Items = new List<BreadcrumbItem>
+        {
+            new BreadcrumbItem { Label = "Home", Url = Url.Action("Index", "Home", new { userId }) },
+            new BreadcrumbItem { Label = "My Applications" }
+        }
     };
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1>@ViewData["Title"]</h1>
-    <a asp-action="Apply" asp-route-jobPostingId="1" asp-route-userId="@userId" class="btn btn-outline-primary btn-sm">Apply to Job #1</a>
-</div>
+<partial name="Partials/_Breadcrumb" model="crumbs" />
 
-@if (TempData["ApplicationMessage"] != null)
-{
-    <div class="alert alert-success" role="status">@TempData["ApplicationMessage"]</div>
-}
-@if (TempData["ApplicationError"] != null)
-{
-    <div class="alert alert-danger" role="alert">@TempData["ApplicationError"]</div>
-}
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    <section class="lg:col-span-8 space-y-3">
+        <partial name="Partials/_AlertBanner" />
 
-@if (Model.Count == 0)
-{
-    <div class="card">
-        <div class="card-body text-muted">You have not started any job applications yet.</div>
-    </div>
-}
-else
-{
-    @foreach (var app in Model)
-    {
-        var statusClass = app.SubmissionStatus switch
-        {
-            CandidateApplicationStatus.Send => "bg-success",
-            CandidateApplicationStatus.Draft => "bg-warning text-dark",
-            CandidateApplicationStatus.Withdrawn => "bg-secondary",
-            _ => "bg-light text-dark"
-        };
-
-        <div class="card mb-3">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <span class="fw-semibold">Job Posting #@app.JobPostingId</span>
-                <span class="badge @statusClass">@app.SubmissionStatus</span>
-            </div>
-            <div class="card-body">
-                @if (app.CurrentStage.HasValue)
+        <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+                <h1>My Applications</h1>
+                <span class="badge badge-sm badge-ghost">@Model.Count total</span>
+                @if (activeCount > 0)
                 {
-                    var isRejected = app.CurrentStage.Value == ApplicationStage.Rejected;
-                    var isHired = app.CurrentStage.Value == ApplicationStage.Hired;
-                    var currentIndex = Array.IndexOf(stages, app.CurrentStage.Value);
-                    var percent = isHired ? 100 : (isRejected ? 100 : (currentIndex >= 0 ? (int)((currentIndex + 1) * 100.0 / stages.Length) : 0));
-
-                    <div class="mb-3">
-                        <div class="d-flex justify-content-between small mb-1">
-                            <span>Stage: <strong>@app.CurrentStage.Value</strong></span>
-                            @if (app.AppliedAt.HasValue)
-                            {
-                                <span class="text-muted">Applied: @app.AppliedAt.Value.ToString("yyyy-MM-dd")</span>
-                            }
-                        </div>
-                        <div class="progress" style="height: 10px;">
-                            <div class="progress-bar @(isRejected ? "bg-danger" : isHired ? "bg-success" : "bg-primary")"
-                                 role="progressbar"
-                                 style="width: @percent%"
-                                 aria-valuenow="@percent" aria-valuemin="0" aria-valuemax="100"></div>
-                        </div>
-                    </div>
+                    <span class="badge badge-sm badge-soft badge-success">@activeCount active</span>
                 }
-
-                @if (!string.IsNullOrWhiteSpace(app.ApplicationStatement))
+                @if (draftCount > 0)
                 {
-                    <p class="mb-2 text-muted">@app.ApplicationStatement</p>
+                    <span class="badge badge-sm badge-soft badge-warning">@draftCount draft</span>
                 }
-
-                <div class="d-flex flex-wrap gap-2 align-items-center">
-                    <a asp-action="Apply"
-                       asp-route-jobPostingId="@app.JobPostingId"
-                       asp-route-userId="@userId"
-                       class="btn btn-sm @(app.SubmissionStatus == CandidateApplicationStatus.Draft ? "btn-primary" : "btn-outline-primary")">
-                        @(app.SubmissionStatus == CandidateApplicationStatus.Draft ? "Continue Draft" : "View Application")
-                    </a>
-
-                    @if (app.Id.HasValue && !string.IsNullOrWhiteSpace(app.ResumeFilePath))
-                    {
-                        <a asp-action="DownloadResume"
-                           asp-route-applicationId="@app.Id.Value"
-                           asp-route-userId="@userId"
-                           class="btn btn-sm btn-outline-secondary">
-                            Download CV
-                        </a>
-                    }
-
-                    @if (app.Id.HasValue && (app.SubmissionStatus == CandidateApplicationStatus.Draft || app.SubmissionStatus == CandidateApplicationStatus.Send))
-                    {
-                        <form asp-action="Withdraw"
-                              asp-route-applicationId="@app.Id.Value"
-                              asp-route-userId="@userId"
-                              method="post"
-                              class="d-inline"
-                              onsubmit="return confirm('Withdraw this application? This cannot be undone.');">
-                            <button type="submit" class="btn btn-sm btn-outline-danger">Withdraw</button>
-                        </form>
-                    }
-                </div>
             </div>
+            <a asp-controller="Jobs" asp-action="Browse" asp-route-userId="@userId" class="btn btn-sm btn-primary">
+                Browse Jobs
+            </a>
         </div>
-    }
-}
+
+        <div data-hf-feed class="space-y-3">
+            @if (Model.Count == 0)
+            {
+                <div class="card bg-base-100 border border-base-300">
+                    <div class="card-body p-4 text-sm text-ink-secondary">No applications yet.</div>
+                </div>
+            }
+            else
+            {
+                @foreach (var card in Model)
+                {
+                    <partial name="Partials/_ApplicationCard" model="card" />
+                }
+            }
+        </div>
+    </section>
+
+    <div class="lg:col-span-4">
+        @await Component.InvokeAsync("CandidateSidebar")
+    </div>
+</div>

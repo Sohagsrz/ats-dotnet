@@ -1,6 +1,6 @@
-﻿using HireFlow.Common.DTOs;
+using HireFlow.Common.DTOs;
 
-namespace HireFlow.BLL.Services.Candidate
+namespace HireFlow.BLL.Repository.Candidate
 {
     public interface ICandidateProfileService
     {

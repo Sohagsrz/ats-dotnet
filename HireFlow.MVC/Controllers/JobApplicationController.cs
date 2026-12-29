@@ -1,6 +1,10 @@
 using HireFlow.Common.DTOs;
+using HireFlow.Common.Enums;
+using HireFlow.MVC.Models;
 using HireFlow.MVC.Services;
 using Microsoft.AspNetCore.Mvc;
+using System.Collections.Generic;
+using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
 
@@ -11,13 +15,16 @@ namespace HireFlow.MVC.Controllers
     {
         private readonly JobApplicationApiClient _apiClient;
         private readonly CandidateProfileApiClient _profileApiClient;
+        private readonly JobBoardApiClient _jobBoardClient;
 
         public JobApplicationController(
             JobApplicationApiClient apiClient,
-            CandidateProfileApiClient profileApiClient)
+            CandidateProfileApiClient profileApiClient,
+            JobBoardApiClient jobBoardClient)
         {
             _apiClient = apiClient;
             _profileApiClient = profileApiClient;
+            _jobBoardClient = jobBoardClient;
         }
 
         [HttpGet("")]
@@ -35,8 +42,24 @@ namespace HireFlow.MVC.Controllers
                 return RedirectToAction("Create", "CandidateProfile", new { userId = resolvedUserId });
 
             var applications = await _apiClient.GetAllByUserIdAsync(resolvedUserId);
+            var jobs = await _jobBoardClient.BrowseAsync(null, null, null, null, null);
+            var jobMap = jobs.ToDictionary(j => j.Id);
+
+            var cards = applications.Select(a =>
+            {
+                jobMap.TryGetValue(a.JobPostingId, out var job);
+                return new ApplicationCardViewModel
+                {
+                    Application = a,
+                    JobTitle = job?.Title ?? $"Job Posting #{a.JobPostingId}",
+                    DepartmentName = job?.DepartmentName ?? "Engineering",
+                    Location = job != null ? $"{job.Location}, Bangladesh" : "Bangladesh",
+                    UserId = resolvedUserId
+                };
+            }).ToList();
+
             ViewBag.UserId = resolvedUserId;
-            return View(applications);
+            return View(cards);
         }
 
         [HttpGet("apply/{jobPostingId:int}")]
@@ -51,6 +74,12 @@ namespace HireFlow.MVC.Controllers
                 return RedirectToAction("Create", "CandidateProfile", new { userId = resolvedUserId });
 
             ViewBag.UserId = resolvedUserId;
+            ViewBag.Job = await _jobBoardClient.GetByIdAsync(jobPostingId);
+            if (application.Id.HasValue && application.SubmissionStatus == CandidateApplicationStatus.Send)
+            {
+                ViewBag.Interviews = await _apiClient.GetInterviewsAsync(resolvedUserId, application.Id.Value);
+                ViewBag.Offer = await _apiClient.GetOfferAsync(resolvedUserId, application.Id.Value);
+            }
             return View("JobApplicationForm", application);
         }
 
@@ -143,6 +172,21 @@ namespace HireFlow.MVC.Controllers
             return RedirectToAction(nameof(MyApplications), new { userId = resolvedUserId });
         }
 
+        [HttpGet("{applicationId:int}/resume/view")]
+        public async Task<IActionResult> ViewResume(int applicationId, string? userId)
+        {
+            var resolvedUserId = GetCurrentUserId(userId);
+            if (string.IsNullOrWhiteSpace(resolvedUserId))
+                return NotFound();
+
+            var resume = await _apiClient.GetResumeAsync(resolvedUserId, applicationId);
+            if (resume == null)
+                return NotFound();
+
+            Response.Headers.ContentDisposition = $"inline; filename=\"{resume.Value.FileName}\"";
+            return File(resume.Value.Bytes, "application/pdf");
+        }
+
         [HttpGet("{applicationId:int}/resume")]
         public async Task<IActionResult> DownloadResume(int applicationId, string? userId)
         {
@@ -155,6 +199,23 @@ namespace HireFlow.MVC.Controllers
                 return NotFound();
 
             return File(resume.Value.Bytes, resume.Value.ContentType, resume.Value.FileName);
+        }
+
+        [HttpPost("{applicationId:int}/offer/respond")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RespondToOffer(int applicationId, int jobPostingId, bool accept, string? userId)
+        {
+            var resolvedUserId = GetCurrentUserId(userId);
+            if (string.IsNullOrWhiteSpace(resolvedUserId))
+                return RedirectToAction("Login", "Account");
+
+            var (success, errorMessage) = await _apiClient.RespondToOfferAsync(resolvedUserId, applicationId, accept);
+            if (!success)
+                TempData["ApplicationError"] = errorMessage ?? "Unable to process offer response.";
+            else
+                TempData["ApplicationMessage"] = accept ? "Job offer accepted!" : "Job offer declined.";
+
+            return RedirectToAction(nameof(Apply), new { jobPostingId = jobPostingId, userId = resolvedUserId });
         }
 
         private string? GetCurrentUserId(string? userId)

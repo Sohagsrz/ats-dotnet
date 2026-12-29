@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Http;
 
-namespace HireFlow.BLL.Services.Storage
+namespace HireFlow.BLL.Repository.Storage
 {
     public interface IFileStorageService
     {

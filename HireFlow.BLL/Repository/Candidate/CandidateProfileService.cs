@@ -1,12 +1,12 @@
-﻿using AutoMapper;
-using HireFlow.BLL.Services.Storage;
-using HireFlow.BLL.Services.User;
+using AutoMapper;
+using HireFlow.BLL.Repository.Storage;
+using HireFlow.BLL.Repository.User;
 using HireFlow.Common.DTOs;
 using HireFlow.DAL.EF;
 using HireFlow.DAL.EF.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace HireFlow.BLL.Services.Candidate
+namespace HireFlow.BLL.Repository.Candidate
 {
     public class CandidateProfileService : ICandidateProfileService
     {

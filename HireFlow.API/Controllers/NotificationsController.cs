@@ -1,4 +1,4 @@
-using HireFlow.BLL.Services.Notification;
+using HireFlow.BLL.Repository.Notification;
 using HireFlow.Common.DTOs;
 using Microsoft.AspNetCore.Mvc;
 using System;

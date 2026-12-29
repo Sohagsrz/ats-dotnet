@@ -1,12 +1,12 @@
 using AutoMapper;
-using HireFlow.BLL.Services.Notification;
-using HireFlow.BLL.Services.Storage;
+using HireFlow.BLL.Repository.Notification;
+using HireFlow.BLL.Repository.Storage;
 using HireFlow.Common.DTOs;
 using HireFlow.Common.Enums;
 using HireFlow.DAL.EF;
 using HireFlow.DAL.EF.Models;
 
-namespace HireFlow.BLL.Services.Application
+namespace HireFlow.BLL.Repository.Application
 {
     public class JobApplicationService : IJobApplicationService
     {

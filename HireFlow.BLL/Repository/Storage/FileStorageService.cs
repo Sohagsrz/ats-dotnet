@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http;
 using System;
 using System.IO;
 
-namespace HireFlow.BLL.Services.Storage
+namespace HireFlow.BLL.Repository.Storage
 {
     public class FileStorageService : IFileStorageService
     {

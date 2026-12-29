@@ -1,0 +1,86 @@
+/*
+ * HireFlow Shared Theme Tokens (for Applicant, Recruiter, Hiring Manager & Admin UIs)
+ * Configures both DaisyUI v5 semantic tokens and HireFlow CSS variables.
+ * Do not hardcode hex colors in Razor views.
+ */
+
+:root,
+[data-theme="hireflow"] {
+  color-scheme: light;
+
+  /* Core HireFlow Palette (LinkedIn-inspired neutral light grey canvas) */
+  --hf-bg-canvas: #F4F2EE;
+  --hf-bg-surface: #FFFFFF;
+  --hf-bg-surface-glass: rgba(255, 255, 255, 0.94);
+  --hf-bg-navbar-glass: rgba(255, 255, 255, 0.94);
+  --hf-bg-subtle: #F8F7F4;
+  --hf-border-card: #DFDDD8;
+  --hf-border-subtle: #EAE8E4;
+  --hf-border-input: #C8C6C2;
+
+  --hf-text-primary: #191919;
+  --hf-text-secondary: #5E5E5E;
+  --hf-text-muted: #767676;
+  --hf-text-on-brand: #FFFFFF;
+
+  --hf-primary: #0A66C2;
+  --hf-primary-hover: #084E96;
+  --hf-primary-soft: #E6F0FA;
+
+  --hf-success: #15803D;
+  --hf-success-hover: #166534;
+  --hf-success-soft: #E6F5EC;
+
+  --hf-danger: #C81E1E;
+  --hf-danger-hover: #991B1B;
+  --hf-danger-soft: #FDECEC;
+
+  --hf-warning: #B45309;
+  --hf-warning-soft: #FEF3C7;
+
+  /* DaisyUI v5 Theme Tokens */
+  --color-base-100: var(--hf-bg-surface);
+  --color-base-200: var(--hf-bg-subtle);
+  --color-base-300: var(--hf-border-card);
+  --color-base-content: var(--hf-text-primary);
+
+  --color-primary: var(--hf-primary);
+  --color-primary-content: var(--hf-text-on-brand);
+  --color-secondary: #475569;
+  --color-secondary-content: #FFFFFF;
+  --color-accent: var(--hf-primary);
+  --color-accent-content: var(--hf-text-on-brand);
+  --color-neutral: #1F2937;
+  --color-neutral-content: #F9FAFB;
+
+  --color-info: var(--hf-primary);
+  --color-info-content: var(--hf-text-on-brand);
+  --color-success: var(--hf-success);
+  --color-success-content: var(--hf-text-on-brand);
+  --color-warning: var(--hf-warning);
+  --color-warning-content: var(--hf-text-on-brand);
+  --color-error: var(--hf-danger);
+  --color-error-content: var(--hf-text-on-brand);
+
+  --radius-selector: 0.375rem;
+  --radius-field: 0.375rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-sans: "Google Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --color-main-blue: var(--hf-primary);
+  --color-brand: var(--hf-primary);
+  --color-brand-soft: var(--hf-primary-soft);
+  --color-canvas: var(--hf-bg-canvas);
+  --color-surface: var(--hf-bg-surface);
+  --color-subtle: var(--hf-bg-subtle);
+  --color-ink: var(--hf-text-primary);
+  --color-ink-secondary: var(--hf-text-secondary);
+  --color-ink-muted: var(--hf-text-muted);
+}
