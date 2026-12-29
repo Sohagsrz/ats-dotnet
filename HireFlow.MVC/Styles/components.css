@@ -37,12 +37,151 @@
 
   /* Prevent Bootstrap reboot from adding list padding/margins or underline inside DaisyUI components */
   .timeline,
+  .steps,
   .breadcrumbs > ul,
   .breadcrumbs > ol,
   .menu {
     list-style: none;
     margin: 0;
     padding-left: 0;
+  }
+
+  /* Clean DaisyUI-themed horizontal & vertical steps (immune to Bootstrap/layer conflicts) */
+  .hf-steps-horizontal {
+    display: flex;
+    width: 100%;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .hf-steps-horizontal .hf-step {
+    position: relative;
+    flex: 1 1 0%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    min-width: 0;
+  }
+
+  .hf-steps-horizontal .hf-step::before {
+    content: "";
+    position: absolute;
+    top: 11px;
+    right: 50%;
+    width: 100%;
+    height: 3px;
+    background-color: var(--color-base-300);
+    z-index: 0;
+  }
+
+  .hf-steps-horizontal .hf-step:first-child::before {
+    display: none;
+  }
+
+  .hf-steps-horizontal .hf-step.step-success::before,
+  .hf-steps-horizontal .hf-step.step-primary::before {
+    background-color: var(--color-success);
+  }
+
+  .hf-steps-horizontal .hf-step-dot {
+    position: relative;
+    z-index: 1;
+    width: 24px;
+    height: 24px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    background-color: var(--color-base-100);
+    border: 2px solid var(--color-base-300);
+    color: var(--hf-text-muted);
+    margin-bottom: 6px;
+  }
+
+  .hf-steps-horizontal .hf-step-label {
+    font-size: 0.75rem;
+    line-height: 1.25;
+    padding: 0 2px;
+    word-break: break-word;
+  }
+
+  .hf-steps-vertical {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .hf-steps-vertical .hf-step {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding-bottom: 12px;
+  }
+
+  .hf-steps-vertical .hf-step:last-child {
+    padding-bottom: 0;
+  }
+
+  .hf-steps-vertical .hf-step::before {
+    content: "";
+    position: absolute;
+    left: 10px;
+    top: 20px;
+    bottom: 0;
+    width: 2px;
+    background-color: var(--color-base-300);
+    z-index: 0;
+  }
+
+  .hf-steps-vertical .hf-step:last-child::before {
+    display: none;
+  }
+
+  .hf-steps-vertical .hf-step.step-success::before {
+    background-color: var(--color-success);
+  }
+
+  .hf-steps-vertical .hf-step-dot {
+    position: relative;
+    z-index: 1;
+    width: 22px;
+    height: 22px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 0.68rem;
+    font-weight: 700;
+    background-color: var(--color-base-100);
+    border: 2px solid var(--color-base-300);
+    color: var(--hf-text-muted);
+  }
+
+  .hf-steps-vertical .hf-step-label {
+    font-size: 0.8125rem;
+    line-height: 22px;
+  }
+
+  .hf-step.step-success .hf-step-dot {
+    background-color: var(--color-success);
+    border-color: var(--color-success);
+    color: var(--color-success-content);
+  }
+
+  .hf-step.step-primary .hf-step-dot {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-primary-content);
+    box-shadow: 0 0 0 3px var(--hf-primary-soft);
   }
 
   .timeline hr {
@@ -91,18 +230,105 @@
 .main-blue { color: var(--hf-primary) !important; }
 .bg-main-blue { background-color: var(--hf-primary) !important; }
 
+/* Reusable glossy frosted glass utility (navbar, dropdowns, slide-over sidebar) */
+.glossy-blur {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.60) 100%
+  ) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 8px 24px -8px rgba(15, 23, 42, 0.16);
+}
+
 .hf-navbar {
-  background: var(--hf-bg-navbar-glass);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border-bottom: 1px solid var(--hf-border-card);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 1px solid rgba(210, 208, 203, 0.85);
 }
 
 .hf-dropdown-glass {
-  background: var(--hf-bg-surface-glass) !important;
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  border: 1px solid var(--hf-border-card);
-  box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.12);
+  border-radius: var(--radius-box);
+}
+
+/* Reusable right-side slide-over drawer */
+.hf-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(15, 23, 42, 0.16);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hf-drawer-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.hf-drawer-panel {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 70;
+  width: min(390px, calc(100vw - 24px));
+  display: flex;
+  flex-direction: column;
+  border-radius: 1rem;
+  transform: translateX(calc(100% + 24px));
+  transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+.hf-drawer-panel.is-open {
+  transform: translateX(0);
+}
+
+/* Confirmation dialog backdrop (avoids Bootstrap .modal-backdrop solid black conflict) */
+#hf-confirm-modal {
+  background: transparent;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+#hf-confirm-modal::backdrop {
+  background: rgba(15, 23, 42, 0.16);
+  backdrop-filter: blur(3px);
+}
+
+#hf-confirm-modal .hf-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: transparent;
+}
+
+#hf-confirm-modal .hf-confirm-backdrop button {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+
+#hf-confirm-modal[open] .hf-confirm-box {
+  animation: hfModalSlideDown 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes hfModalSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }

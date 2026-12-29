@@ -1,7 +1,71 @@
 @model HireFlow.MVC.ViewComponents.NotificationBellViewModel
 
-<div class="dropdown dropdown-end">
-    <div tabindex="0" role="button" aria-label="Notifications" class="btn btn-ghost btn-sm btn-circle">
+@if (Model.RenderDrawerOnly)
+{
+    <div id="hf-notification-drawer-backdrop" class="hf-drawer-backdrop" data-hf-drawer-close="hf-notification-drawer"></div>
+    <aside id="hf-notification-drawer" class="hf-drawer-panel glossy-blur" aria-label="Notifications" aria-hidden="true">
+        <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-base-300">
+            <div class="flex items-center gap-2">
+                <h2 class="text-base font-semibold text-ink m-0">Notifications</h2>
+                @if (Model.UnreadCount > 0)
+                {
+                    <span class="badge badge-sm badge-soft badge-error">@Model.UnreadCount unread</span>
+                }
+            </div>
+            <div class="flex items-center gap-1.5">
+                @if (!string.IsNullOrWhiteSpace(Model.UserId) && Model.UnreadCount > 0)
+                {
+                    <form asp-controller="Notification" asp-action="MarkAllAsRead" asp-route-userId="@Model.UserId" method="post" class="m-0">
+                        <button type="submit" class="btn btn-xs btn-outline">Mark all read</button>
+                    </form>
+                }
+                <button type="button" class="btn btn-ghost btn-xs btn-circle" data-hf-drawer-close="hf-notification-drawer" aria-label="Close notifications">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 6 6 18" />
+                        <path d="m6 6 12 12" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto px-4 py-3">
+            @if (string.IsNullOrWhiteSpace(Model.UserId))
+            {
+                <div class="text-sm text-ink-secondary">Sign in to view your notifications.</div>
+            }
+            else if (Model.Recent.Count == 0)
+            {
+                <div class="text-sm text-ink-secondary">You're all caught up. No notifications yet.</div>
+            }
+            else
+            {
+                <div class="divide-y divide-base-200">
+                    @foreach (var item in Model.Recent)
+                    {
+                        <div class="py-3 first:pt-0 last:pb-0 flex items-start justify-between gap-2.5">
+                            <div class="min-w-0">
+                                <div class="text-sm leading-snug @(!item.IsRead ? "font-semibold text-ink" : "text-ink-secondary")">@item.Message</div>
+                                <div class="text-xs text-ink-muted mt-0.5">@item.CreatedAt.ToString("MMM d, yyyy HH:mm") UTC</div>
+                            </div>
+                            @if (!item.IsRead)
+                            {
+                                <form asp-controller="Notification" asp-action="MarkAsRead" asp-route-notificationId="@item.Id" asp-route-userId="@Model.UserId" method="post" class="m-0 shrink-0">
+                                    <button type="submit" class="btn btn-xs btn-outline">Mark as read</button>
+                                </form>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </aside>
+}
+else
+{
+    <button type="button"
+            aria-label="Notifications"
+            data-hf-drawer-open="hf-notification-drawer"
+            class="btn btn-ghost btn-sm btn-circle">
         <div class="indicator">
             <svg class="w-5 h-5 text-ink-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
@@ -14,38 +78,5 @@
                 </span>
             }
         </div>
-    </div>
-    <div tabindex="0" class="dropdown-content hf-dropdown-glass rounded-box z-50 mt-1.5 w-80 p-3 shadow-sm">
-        <div class="flex items-center justify-between pb-2 mb-1.5 border-b border-base-300">
-            <span class="text-sm font-semibold text-ink">Notifications</span>
-            @if (Model.UnreadCount > 0)
-            {
-                <span class="badge badge-sm badge-soft badge-error">@Model.UnreadCount new</span>
-            }
-        </div>
-        @if (string.IsNullOrWhiteSpace(Model.UserId))
-        {
-            <div class="py-2 text-sm text-ink-secondary">Select a demo user from "Me" to view notifications.</div>
-        }
-        else if (Model.Recent.Count == 0)
-        {
-            <div class="py-2 text-sm text-ink-secondary">No notifications.</div>
-        }
-        else
-        {
-            <div class="divide-y divide-base-200 max-h-64 overflow-y-auto">
-                @foreach (var item in Model.Recent)
-                {
-                    <div class="py-2 text-[13px] @(!item.IsRead ? "font-medium text-ink" : "text-ink-secondary")">
-                        <div class="leading-snug">@item.Message</div>
-                        <div class="text-xs text-ink-muted mt-0.5">@item.CreatedAt.ToString("MMM d, HH:mm")</div>
-                    </div>
-                }
-            </div>
-            <div class="pt-2 mt-1.5 text-center border-t border-base-300">
-                <a asp-controller="Notification" asp-action="Index" asp-route-userId="@Model.UserId"
-                   class="text-xs font-medium main-blue hover:underline">View all notifications</a>
-            </div>
-        }
-    </div>
-</div>
+    </button>
+}

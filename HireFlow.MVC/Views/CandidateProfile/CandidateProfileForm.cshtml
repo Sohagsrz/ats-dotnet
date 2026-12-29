@@ -22,8 +22,6 @@
 
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
     <section data-hf-feed class="lg:col-span-8">
-        <partial name="Partials/_AlertBanner" />
-
         <div class="card bg-base-100 border border-base-300">
             <div class="card-body divide-y divide-base-200 gap-0 p-4">
                 <div class="flex items-start justify-between gap-3 pb-3">
@@ -177,6 +175,6 @@
     </section>
 
     <div class="lg:col-span-4">
-        @await Component.InvokeAsync("CandidateSidebar", new { showProfileCard = false })
+        @await Component.InvokeAsync("CandidateSidebar", new { showProfileCard = false, showCompletionCard = true })
     </div>
 </div>

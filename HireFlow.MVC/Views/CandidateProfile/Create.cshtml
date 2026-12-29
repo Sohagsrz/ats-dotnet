@@ -45,7 +45,8 @@
                 </div>
                 <div class="col-md-4 mb-2">
                     <label asp-for="BirthDate" class="form-label"></label>
-                    <input asp-for="BirthDate" type="date" class="form-control" />
+                    <partial name="Partials/_DatePicker"
+                             model="@(new DatePickerViewModel { Id = "BirthDate", Name = "BirthDate", Value = Model.BirthDate?.ToString("yyyy-MM-dd"), Placeholder = "Select birth date" })" />
                     <span asp-validation-for="BirthDate" class="text-danger"></span>
                 </div>
                 <div class="col-md-4 mb-2">

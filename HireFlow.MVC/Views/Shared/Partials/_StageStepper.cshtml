@@ -32,95 +32,39 @@
             }
         }
     }
+
+    var directionClass = Model.Compact ? "hf-steps-vertical" : "hf-steps-horizontal";
 }
 
 @if (current.HasValue)
 {
-    <div>
-        @if (Model.Compact)
-        {
-            <ul class="timeline timeline-vertical timeline-compact">
-                @for (int i = 0; i < steps.Length; i++)
-                {
-                    var isCompleted = isHired || activeIdx > i;
-                    var isCurrent = !isHired && !isRejected && activeIdx == i;
-                    var prevDone = isHired || activeIdx >= i;
-                    var nextDone = isHired || activeIdx > i;
+    <div class="w-full py-1">
+        <ul class="@directionClass">
+            @for (int i = 0; i < steps.Length; i++)
+            {
+                var isCompleted = isHired || activeIdx > i;
+                var isCurrent = !isHired && !isRejected && activeIdx == i;
+                var stepClass = isCompleted ? "hf-step step-success" : isCurrent ? "hf-step step-primary" : "hf-step";
 
-                    <li>
-                        @if (i > 0)
+                <li class="@stepClass">
+                    <span class="hf-step-dot" aria-hidden="true">
+                        @if (isCompleted)
                         {
-                            <hr class="@(prevDone ? "bg-success" : "bg-base-300")" />
+                            <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0l-3.5-3.5a1 1 0 1 1 1.4-1.4l2.8 2.8 6.8-6.8a1 1 0 0 1 1.4 0z" clip-rule="evenodd" />
+                            </svg>
                         }
-                        <div class="timeline-middle">
-                            @if (isCompleted)
-                            {
-                                <svg class="w-4 h-4 text-success" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                    <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm3.7-9.3a1 1 0 0 0-1.4-1.4L9 10.6 7.7 9.3a1 1 0 0 0-1.4 1.4l2 2a1 1 0 0 0 1.4 0l4-4z" clip-rule="evenodd" />
-                                </svg>
-                            }
-                            else if (isCurrent)
-                            {
-                                <span class="w-3.5 h-3.5 rounded-full bg-primary inline-block"></span>
-                            }
-                            else
-                            {
-                                <span class="w-3 h-3 rounded-full bg-base-300 inline-block"></span>
-                            }
-                        </div>
-                        <div class="timeline-end py-1 pl-2 text-xs leading-tight @(isCurrent ? "font-semibold main-blue" : isCompleted ? "text-ink" : "text-ink-muted")">
-                            @steps[i].Label
-                        </div>
-                        @if (i < steps.Length - 1)
+                        else if (isCurrent)
                         {
-                            <hr class="@(nextDone ? "bg-success" : "bg-base-300")" />
+                            <span class="w-2 h-2 rounded-full bg-base-100"></span>
                         }
-                    </li>
-                }
-            </ul>
-        }
-        else
-        {
-            <ul class="timeline timeline-horizontal w-full overflow-x-auto py-0.5">
-                @for (int i = 0; i < steps.Length; i++)
-                {
-                    var isCompleted = isHired || activeIdx > i;
-                    var isCurrent = !isHired && !isRejected && activeIdx == i;
-                    var prevDone = isHired || activeIdx >= i;
-                    var nextDone = isHired || activeIdx > i;
-
-                    <li class="flex-1">
-                        @if (i > 0)
-                        {
-                            <hr class="@(prevDone ? "bg-success" : "bg-base-300")" />
-                        }
-                        <div class="timeline-middle">
-                            @if (isCompleted)
-                            {
-                                <svg class="w-5 h-5 text-success" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                    <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm3.7-9.3a1 1 0 0 0-1.4-1.4L9 10.6 7.7 9.3a1 1 0 0 0-1.4 1.4l2 2a1 1 0 0 0 1.4 0l4-4z" clip-rule="evenodd" />
-                                </svg>
-                            }
-                            else if (isCurrent)
-                            {
-                                <span class="w-4 h-4 rounded-full bg-primary inline-block"></span>
-                            }
-                            else
-                            {
-                                <span class="w-3.5 h-3.5 rounded-full bg-base-300 inline-block"></span>
-                            }
-                        </div>
-                        <div class="timeline-end mt-1 text-xs leading-tight @(isCurrent ? "font-semibold main-blue" : isCompleted ? "text-ink" : "text-ink-muted")">
-                            @steps[i].Label
-                        </div>
-                        @if (i < steps.Length - 1)
-                        {
-                            <hr class="@(nextDone ? "bg-success" : "bg-base-300")" />
-                        }
-                    </li>
-                }
-            </ul>
-        }
+                    </span>
+                    <span class="hf-step-label @(isCurrent ? "main-blue font-semibold" : isCompleted ? "text-ink font-medium" : "text-ink-muted")">
+                        @steps[i].Label
+                    </span>
+                </li>
+            }
+        </ul>
 
         @if (isHired)
         {

@@ -26,7 +26,7 @@
         var isApps = string.Equals(currentController, "JobApplication", StringComparison.OrdinalIgnoreCase);
         var isProfile = string.Equals(currentController, "CandidateProfile", StringComparison.OrdinalIgnoreCase);
     }
-    <header class="hf-navbar sticky top-0 z-40 w-full">
+    <header class="hf-navbar glossy-blur sticky top-0 z-40 w-full">
         <nav class="mx-auto max-w-6xl px-4 h-14 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3.5 min-w-0">
                 <a asp-area="" asp-controller="Home" asp-action="Index" asp-route-userId="@currentUserId"
@@ -85,15 +85,9 @@
                         }
                         <span class="text-sm text-ink">Me &#9662;</span>
                     </div>
-                    <ul tabindex="0" class="dropdown-content menu menu-sm hf-dropdown-glass rounded-box z-50 mt-1.5 w-56 p-1.5 shadow-sm">
+                    <ul tabindex="0" class="dropdown-content menu menu-sm glossy-blur rounded-box z-50 mt-1.5 w-48 p-1.5 shadow-sm">
                         <li><a asp-controller="CandidateProfile" asp-action="Index" asp-route-userId="@currentUserId">My Profile</a></li>
-                        <li><a asp-controller="CandidateProfile" asp-action="Edit" asp-route-userId="@currentUserId">Edit Profile</a></li>
-                        <li><a asp-controller="JobApplication" asp-action="MyApplications" asp-route-userId="@currentUserId">My Applications</a></li>
-                        <li><a asp-controller="Notification" asp-action="Index" asp-route-userId="@currentUserId">Notifications</a></li>
-                        <li class="menu-title pt-2 text-xs">Demo User</li>
-                        <li><a asp-controller="Home" asp-action="Index" asp-route-userId="seed-candidate-1">Tanvir Ahmed (.NET)</a></li>
-                        <li><a asp-controller="Home" asp-action="Index" asp-route-userId="seed-candidate-2">Nusrat Jahan (Full-Stack)</a></li>
-                        <li><a asp-controller="Home" asp-action="Index" asp-route-userId="seed-candidate-3">Farhan Kabir (Fresher)</a></li>
+                        <li><a asp-controller="Account" asp-action="Logout" class="text-error">Log out</a></li>
                     </ul>
                 </div>
             </div>
@@ -108,6 +102,10 @@
         <partial name="Partials/_SkeletonCard" model="@(new SkeletonViewModel { Variant = "list", Count = 2 })" />
     </template>
 
+    @await Component.InvokeAsync("NotificationBell", new { renderDrawerOnly = true })
+    <partial name="Partials/_AlertBanner" />
+    <partial name="Partials/_ConfirmModal" />
+
     <footer class="py-2.5 text-xs text-ink-muted">
         <div class="mx-auto max-w-6xl px-3 flex items-center justify-between">
             <span>&copy; 2026 HireFlow</span>
@@ -117,6 +115,7 @@
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module" src="https://unpkg.com/cally"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

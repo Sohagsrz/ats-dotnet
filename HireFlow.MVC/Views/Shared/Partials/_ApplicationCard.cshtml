@@ -72,7 +72,9 @@
                       asp-route-userId="@Model.UserId"
                       method="post"
                       class="m-0"
-                      onsubmit="return confirm('Withdraw this application? This cannot be undone.');">
+                      data-hf-confirm-modal="Withdraw this application? This cannot be undone."
+                      data-hf-confirm-title="Withdraw Application"
+                      data-hf-confirm-label="Withdraw">
                     <button type="submit" class="btn btn-sm btn-soft btn-error">Withdraw</button>
                 </form>
             }

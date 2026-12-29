@@ -43,11 +43,56 @@ namespace HireFlow.MVC.Models
         public string? UserId { get; set; }
     }
 
+    public class ProfileCompletionViewModel
+    {
+        public int Percentage { get; set; }
+        public List<string> MissingItems { get; set; } = new List<string>();
+        public bool IsComplete => Percentage >= 100;
+
+        public static ProfileCompletionViewModel FromProfile(CandidateProfileReadDTO? profile)
+        {
+            var result = new ProfileCompletionViewModel();
+            if (profile == null || profile.Id == null)
+            {
+                result.MissingItems.Add("Profile not created");
+                return result;
+            }
+
+            var checks = new (bool Done, string Label)[]
+            {
+                (!string.IsNullOrWhiteSpace(profile.FullName), "Full name"),
+                (!string.IsNullOrWhiteSpace(profile.Phone), "Phone"),
+                (profile.BirthDate.HasValue, "Date of birth"),
+                (!string.IsNullOrWhiteSpace(profile.Address), "Address"),
+                (profile.ExperienceYears.HasValue, "Experience"),
+                (!string.IsNullOrWhiteSpace(profile.ProfilePhotoPath), "Profile photo"),
+                (profile.SelectedSkillIds.Count > 0, "Skills"),
+                (profile.Projects.Count > 0, "Projects"),
+                (profile.Education.Count > 0, "Education"),
+                (!string.IsNullOrWhiteSpace(profile.PortfolioUrl) || !string.IsNullOrWhiteSpace(profile.LinkedInUrl) || profile.OtherLinks.Count > 0, "Links")
+            };
+
+            int completed = 0;
+            foreach (var check in checks)
+            {
+                if (check.Done)
+                    completed++;
+                else
+                    result.MissingItems.Add(check.Label);
+            }
+
+            result.Percentage = (int)System.Math.Round((double)completed / checks.Length * 100);
+            return result;
+        }
+    }
+
     public class SidebarViewModel
     {
         public string? UserId { get; set; }
         public bool IsLoadingOrOffline { get; set; }
         public bool ShowProfileCard { get; set; } = true;
+        public bool ShowCompletionCard { get; set; } = false;
+        public ProfileCompletionViewModel ProfileCompletion { get; set; } = new ProfileCompletionViewModel();
         public CandidateProfileReadDTO? Profile { get; set; }
         public List<string> SkillNames { get; set; } = new List<string>();
         public List<ApplicationCardViewModel> ActiveApplications { get; set; } = new List<ApplicationCardViewModel>();
@@ -65,6 +110,14 @@ namespace HireFlow.MVC.Models
     {
         public string TargetIso { get; set; } = string.Empty;
         public string Label { get; set; } = "Starts in";
+    }
+
+    public class DatePickerViewModel
+    {
+        public string Name { get; set; } = string.Empty;
+        public string Id { get; set; } = string.Empty;
+        public string? Value { get; set; }
+        public string Placeholder { get; set; } = "Pick a date";
     }
 
     public class HomeFeedViewModel

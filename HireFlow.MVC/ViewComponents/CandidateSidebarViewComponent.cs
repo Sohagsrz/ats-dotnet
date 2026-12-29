@@ -25,13 +25,18 @@ namespace HireFlow.MVC.ViewComponents
             _appClient = appClient;
         }
 
-        public async Task<IViewComponentResult> InvokeAsync(bool showProfileCard = true)
+        public async Task<IViewComponentResult> InvokeAsync(bool showProfileCard = true, bool showCompletionCard = false)
         {
             var userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier)
                 ?? HttpContext.Request.Query["userId"].FirstOrDefault()
                 ?? (ViewBag.UserId as string);
 
-            var vm = new SidebarViewModel { UserId = userId, ShowProfileCard = showProfileCard };
+            var vm = new SidebarViewModel
+            {
+                UserId = userId,
+                ShowProfileCard = showProfileCard,
+                ShowCompletionCard = showCompletionCard
+            };
             if (string.IsNullOrWhiteSpace(userId))
                 return View(vm);
 
@@ -43,6 +48,7 @@ namespace HireFlow.MVC.ViewComponents
                 var apps = await _appClient.GetAllByUserIdAsync(userId);
 
                 vm.Profile = profile;
+                vm.ProfileCompletion = ProfileCompletionViewModel.FromProfile(profile);
                 if (profile != null && profile.SelectedSkillIds.Count > 0)
                 {
                     var skillMap = skills.ToDictionary(s => s.Id, s => s.Name);
