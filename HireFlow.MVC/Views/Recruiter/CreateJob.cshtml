@@ -1,0 +1,97 @@
+@model HireFlow.Common.DTO.JobPosting.CreateJobPosting
+@using HireFlow.Common.Enums
+@{
+    ViewData["Title"] = "Create Job Posting";
+    var skills = new Dictionary<int, string>
+    {
+        { 1, "C#" }, { 2, ".NET" }, { 3, "SQL Server" }, { 4, "ASP.NET Core" },
+        { 5, "JavaScript" }, { 6, "React" }, { 7, "Python" }, { 8, "Azure" }
+    };
+}
+
+<h2 class="fw-bold mb-3">Create Job Posting</h2>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <form asp-action="CreateJob" method="post">
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label asp-for="Title" class="form-label fw-semibold"></label>
+                    <input asp-for="Title" class="form-control" />
+                    <span asp-validation-for="Title" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="DepartmentId" class="form-label fw-semibold">Department</label>
+                    <select asp-for="DepartmentId" class="form-select">
+                        <option value="1">1 - Engineering</option>
+                        <option value="2">2 - Data &amp; AI</option>
+                        <option value="3">3 - Product</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="HiringManagerId" class="form-label fw-semibold">Hiring Manager</label>
+                    <select asp-for="HiringManagerId" class="form-select">
+                        <option value="">-- Unassigned --</option>
+                        <option value="2">2 - Jannatul (Hiring Manager)</option>
+                        <option value="3">3 - Sohag (Hiring Manager)</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Location" class="form-label fw-semibold"></label>
+                    <input asp-for="Location" class="form-control" />
+                    <span asp-validation-for="Location" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="JobType" class="form-label fw-semibold"></label>
+                    <select asp-for="JobType" asp-items="Html.GetEnumSelectList<JobType>()" class="form-select"></select>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="SalaryMin" class="form-label fw-semibold"></label>
+                    <input asp-for="SalaryMin" class="form-control" type="number" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="SalaryMax" class="form-label fw-semibold"></label>
+                    <input asp-for="SalaryMax" class="form-control" type="number" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="Deadline" class="form-label fw-semibold"></label>
+                    <input asp-for="Deadline" class="form-control" type="date" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="Status" class="form-label fw-semibold"></label>
+                    <select asp-for="Status" asp-items="Html.GetEnumSelectList<JobStatus>()" class="form-select"></select>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Required Skills (Multi-select)</label>
+                    <div class="d-flex flex-wrap gap-3 border rounded p-3 bg-light">
+                        @foreach (var s in skills)
+                        {
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="RequiredSkillIds" value="@s.Key" id="skill_@s.Key" />
+                                <label class="form-check-label" for="skill_@s.Key">@s.Value</label>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label fw-semibold"></label>
+                    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Description" class="text-danger small"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Requirements" class="form-label fw-semibold"></label>
+                    <textarea asp-for="Requirements" class="form-control" rows="2"></textarea>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Save Job Posting</button>
+                <a asp-action="Jobs" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

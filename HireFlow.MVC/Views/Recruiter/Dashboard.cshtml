@@ -1,0 +1,91 @@
+@model HireFlow.Common.DTO.Pipeline.DashboardDTO
+@using HireFlow.Common.DTO.JobPosting
+@{
+    ViewData["Title"] = "Recruiter Dashboard";
+    var recentJobs = ViewBag.RecentJobs as List<JobPostingDTO> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0">Recruiter Dashboard</h2>
+        <p class="text-muted mb-0">Active jobs, new applications, pending screening, and quick actions</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="CreateJob" class="btn btn-primary">+ Create Job Posting</a>
+        <a asp-action="Pipeline" class="btn btn-outline-dark">Open Pipeline</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm bg-primary text-white">
+            <div class="card-body">
+                <div class="small text-uppercase opacity-75">Active Jobs</div>
+                <div class="display-6 fw-bold">@Model.ActiveJobsCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm bg-info text-dark">
+            <div class="card-body">
+                <div class="small text-uppercase opacity-75">New Applications</div>
+                <div class="display-6 fw-bold">@Model.NewApplicationsCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm bg-warning text-dark">
+            <div class="card-body">
+                <div class="small text-uppercase opacity-75">Pending Screening</div>
+                <div class="display-6 fw-bold">@Model.PendingScreeningCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm bg-success text-white">
+            <div class="card-body">
+                <div class="small text-uppercase opacity-75">Shortlisted</div>
+                <div class="display-6 fw-bold">@Model.ShortlistedCount</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-semibold">Recent Job Postings</h5>
+        <a asp-action="Jobs" class="btn btn-sm btn-outline-primary">View All Jobs</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Id</th>
+                    <th>Title</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th class="text-end">Quick Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var job in recentJobs)
+                {
+                    <tr>
+                        <td>@job.Id</td>
+                        <td class="fw-semibold">@job.Title</td>
+                        <td>@job.Location</td>
+                        <td><span class="badge bg-primary">@job.Status</span></td>
+                        <td class="text-end">
+                            <a asp-action="Applicants" asp-route-id="@job.Id" class="btn btn-sm btn-outline-dark">Applicants</a>
+                            <a asp-action="EditJob" asp-route-id="@job.Id" class="btn btn-sm btn-outline-info">Edit</a>
+                        </td>
+                    </tr>
+                }
+                @if (!recentJobs.Any())
+                {
+                    <tr><td colspan="5" class="text-center text-muted py-3">No job postings yet. Click "+ Create Job Posting" to start.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

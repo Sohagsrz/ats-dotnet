@@ -1,0 +1,86 @@
+@model List<HireFlow.Common.DTO.Pipeline.ApplicantDTO>
+@using HireFlow.Common.DTO.JobPosting
+@using HireFlow.Common.Enums
+@{
+    ViewData["Title"] = "Recruitment Pipeline";
+    var jobs = ViewBag.Jobs as List<JobPostingDTO> ?? new();
+    var selectedJobId = ViewBag.SelectedJobId as int?;
+    var stages = new[]
+    {
+        (Stage: ApplicationStage.Applied, Title: "Applied", HeaderClass: "bg-info text-dark"),
+        (Stage: ApplicationStage.Screening, Title: "Screening", HeaderClass: "bg-warning text-dark"),
+        (Stage: ApplicationStage.Shortlisted, Title: "Shortlisted", HeaderClass: "bg-success text-white"),
+        (Stage: ApplicationStage.Rejected, Title: "Rejected", HeaderClass: "bg-danger text-white")
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0">Recruitment Pipeline</h2>
+        <p class="text-muted mb-0">Move candidates across screening and shortlisting stages</p>
+    </div>
+    <form method="get" class="d-flex gap-2">
+        <select name="jobId" class="form-select" onchange="this.form.submit()">
+            <option value="">All Job Postings</option>
+            @foreach (var j in jobs)
+            {
+                <option value="@j.Id" selected="@(selectedJobId == j.Id)">@j.Title</option>
+            }
+        </select>
+    </form>
+</div>
+
+<div class="row g-3">
+    @foreach (var col in stages)
+    {
+        var items = Model.Where(m => m.Stage == col.Stage).ToList();
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header @col.HeaderClass d-flex justify-content-between align-items-center fw-semibold">
+                    <span>@col.Title</span>
+                    <span class="badge bg-light text-dark">@items.Count</span>
+                </div>
+                <div class="card-body bg-light p-2 d-flex flex-column gap-2">
+                    @foreach (var c in items)
+                    {
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body p-3">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="fw-bold">@c.ApplicantName</div>
+                                    <span class="badge bg-dark">@c.MatchPercentage%</span>
+                                </div>
+                                <div class="small text-muted mb-1">Job #@c.JobPostingId</div>
+                                <div class="small mb-2">@c.ExperienceYears yrs • @c.Skills</div>
+                                @if (!string.IsNullOrWhiteSpace(c.ScreeningNotes))
+                                {
+                                    <div class="small fst-italic text-secondary mb-2">"@c.ScreeningNotes"</div>
+                                }
+                                <form asp-action="UpdateStage" method="post" class="d-flex flex-wrap gap-1">
+                                    <input type="hidden" name="applicationId" value="@c.Id" />
+                                    <input type="hidden" name="jobId" value="@selectedJobId" />
+                                    <input type="hidden" name="returnTo" value="Pipeline" />
+                                    @if (col.Stage != ApplicationStage.Screening)
+                                    {
+                                        <button type="submit" name="newStage" value="@ApplicationStage.Screening" class="btn btn-outline-warning btn-sm">Screen</button>
+                                    }
+                                    @if (col.Stage != ApplicationStage.Shortlisted)
+                                    {
+                                        <button type="submit" name="newStage" value="@ApplicationStage.Shortlisted" class="btn btn-outline-success btn-sm">Shortlist</button>
+                                    }
+                                    @if (col.Stage != ApplicationStage.Rejected)
+                                    {
+                                        <button type="submit" name="newStage" value="@ApplicationStage.Rejected" class="btn btn-outline-danger btn-sm">Reject</button>
+                                    }
+                                </form>
+                            </div>
+                        </div>
+                    }
+                    @if (!items.Any())
+                    {
+                        <div class="text-center text-muted small py-4">No candidates</div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
