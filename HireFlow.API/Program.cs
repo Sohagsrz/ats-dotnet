@@ -1,8 +1,19 @@
-using HireFlow.BLL.Services;
-using Microsoft.EntityFrameworkCore;
+using HireFlow.BLL.Mapping;
+using HireFlow.BLL.Services.Candidate;
+using HireFlow.BLL.Services.Storage;
+using HireFlow.BLL.Services.User;
+using HireFlow.Common.Configuration;
 using HireFlow.DAL.EF;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var storageConfigPath = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "filestorage.json"));
+builder.Configuration.AddJsonFile(storageConfigPath, optional: false, reloadOnChange: true);
+
+var fileSettings = builder.Configuration.GetSection("FileStorage").Get<FileStorageSettings>()
+    ?? throw new InvalidOperationException("FileStorage configuration section is missing in filestorage.json.");
+fileSettings.BaseRootPath = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, fileSettings.BaseRootPath));
 
 // Add services to the container.
 // Database Configuration
@@ -13,10 +24,11 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
-builder.Services.AddScoped<CandidateProfileService>();
-builder.Services.AddSingleton(new ResumeStorage(
-    builder.Configuration["ResumeStoragePath"] ?? Path.GetFullPath(Path.Combine(
-        builder.Environment.ContentRootPath, "..", "HireFlow.API", "wwwroot", "uploads", "resumes"))));
+builder.Services.AddAutoMapper(_ => { }, typeof(CandidateMappingProfile));
+builder.Services.AddSingleton(fileSettings);
+builder.Services.AddScoped<IFileStorageService, FileStorageService>();
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<ICandidateProfileService, CandidateProfileService>();
 
 var app = builder.Build();
 
@@ -27,6 +39,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
 
 app.UseAuthorization();
 

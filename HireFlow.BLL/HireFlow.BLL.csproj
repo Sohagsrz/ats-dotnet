@@ -11,4 +11,12 @@
     <ProjectReference Include="..\HireFlow.DAL\HireFlow.DAL.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="17.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Services\User\" />
+  </ItemGroup>
+
 </Project>

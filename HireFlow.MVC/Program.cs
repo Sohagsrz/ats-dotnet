@@ -1,17 +1,25 @@
-using HireFlow.BLL.Services;
-using Microsoft.EntityFrameworkCore;
-using HireFlow.DAL.EF;
+using HireFlow.Common.Configuration;
+using HireFlow.MVC.Services;
+
 var builder = WebApplication.CreateBuilder(args);
+
+// Lightweight rules config so [ConfiguredFile] validates file size/extensions in MVC forms without disk I/O
+var storageConfigPath = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "filestorage.json"));
+builder.Configuration.AddJsonFile(storageConfigPath, optional: false, reloadOnChange: true);
+
+var fileSettings = builder.Configuration.GetSection("FileStorage").Get<FileStorageSettings>()
+    ?? throw new InvalidOperationException("FileStorage configuration section is missing in filestorage.json.");
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddSingleton(fileSettings);
 
-builder.Services.AddScoped<CandidateProfileService>();
-builder.Services.AddSingleton(new ResumeStorage(
-    builder.Configuration["ResumeStoragePath"] ?? Path.GetFullPath(Path.Combine(
-        builder.Environment.ContentRootPath, "..", "HireFlow.API", "wwwroot", "uploads", "resumes"))));
+builder.Services.AddHttpClient<CandidateProfileApiClient>(client =>
+{
+    var baseUrl = builder.Configuration["ApiSettings:BaseUrl"]
+        ?? throw new InvalidOperationException("ApiSettings:BaseUrl is missing in appsettings.json.");
+    client.BaseAddress = new Uri(baseUrl);
+});
 
 var app = builder.Build();
 
@@ -19,11 +27,11 @@ var app = builder.Build();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthorization();
@@ -34,6 +42,5 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-
 
 app.Run();
