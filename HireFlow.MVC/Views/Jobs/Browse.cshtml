@@ -1,0 +1,99 @@
+@model List<HireFlow.Common.DTOs.JobPostingReadDTO>
+@using HireFlow.Common.DTOs
+
+@{
+    ViewData["Title"] = "Browse Jobs";
+    var userId = ViewBag.UserId as string;
+    var departments = ViewBag.Departments as List<DepartmentReadDTO> ?? new List<DepartmentReadDTO>();
+    var skills = ViewBag.Skills as List<SkillReadDTO> ?? new List<SkillReadDTO>();
+    var locations = new[] { "Dhaka", "Chattogram", "Remote" };
+    var jobTypes = new[] { "Full-Time", "Internship" };
+}
+
+<h1 class="mb-3">@ViewData["Title"]</h1>
+
+<form asp-action="Browse" method="get" class="card card-body mb-4">
+    @if (!string.IsNullOrWhiteSpace(userId))
+    {
+        <input type="hidden" name="userId" value="@userId" />
+    }
+    <div class="row g-2">
+        <div class="col-md-3">
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Search title or keyword..." />
+        </div>
+        <div class="col-md-2">
+            <select name="departmentId" class="form-select">
+                <option value="">All Departments</option>
+                @foreach (var dept in departments)
+                {
+                    <option value="@dept.Id" selected="@(ViewBag.DepartmentId as int? == dept.Id)">@dept.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="location" class="form-select">
+                <option value="">All Locations</option>
+                @foreach (var loc in locations)
+                {
+                    <option value="@loc" selected="@(ViewBag.Location as string == loc)">@loc</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="jobType" class="form-select">
+                <option value="">All Types</option>
+                @foreach (var type in jobTypes)
+                {
+                    <option value="@type" selected="@(ViewBag.JobType as string == type)">@type</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="skillId" class="form-select">
+                <option value="">All Skills</option>
+                @foreach (var skill in skills)
+                {
+                    <option value="@skill.Id" selected="@(ViewBag.SkillId as int? == skill.Id)">@skill.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-1 d-grid">
+            <button type="submit" class="btn btn-primary">Filter</button>
+        </div>
+    </div>
+</form>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-light border">No job postings matched your filters.</div>
+}
+else
+{
+    @foreach (var job in Model)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start flex-wrap">
+                    <div>
+                        <h5 class="mb-1">@job.Title</h5>
+                        <p class="text-muted mb-2">@job.DepartmentName &bull; @job.Location &bull; <span class="badge bg-info text-dark">@job.JobType</span></p>
+                    </div>
+                    <div class="text-md-end">
+                        <div class="fw-semibold">BDT @job.SalaryMin.ToString("N0") – @job.SalaryMax.ToString("N0")</div>
+                        <small class="text-muted">Deadline: @job.Deadline.ToString("yyyy-MM-dd")</small>
+                    </div>
+                </div>
+                <p class="mb-2">@job.Description</p>
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div class="d-flex flex-wrap gap-1">
+                        @foreach (var skill in job.RequiredSkills)
+                        {
+                            <span class="badge @(skill.IsMandatory ? "bg-secondary" : "bg-light text-dark border")">@skill.SkillName</span>
+                        }
+                    </div>
+                    <a asp-action="Details" asp-route-id="@job.Id" asp-route-userId="@userId" class="btn btn-outline-primary btn-sm">View Details</a>
+                </div>
+            </div>
+        </div>
+    }
+}

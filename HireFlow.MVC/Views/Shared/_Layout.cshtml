@@ -19,16 +19,28 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    @{
+                        var currentUserId = Context.Request.Query["userId"].FirstOrDefault();
+                    }
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="CandidateProfile" asp-action="Index">My Profile</a>
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Jobs" asp-action="Browse" asp-route-userId="@currentUserId">Browse Jobs</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="CandidateProfile" asp-action="Index" asp-route-userId="@currentUserId">My Profile</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="JobApplication" asp-action="MyApplications" asp-route-userId="@currentUserId">My Applications</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
+                    </ul>
+                    <ul class="navbar-nav">
+                        @await Component.InvokeAsync("NotificationBell")
                     </ul>
                 </div>
             </div>

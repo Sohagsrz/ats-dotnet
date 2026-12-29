@@ -1,0 +1,33 @@
+@model HireFlow.MVC.ViewComponents.NotificationBellViewModel
+
+@if (!string.IsNullOrWhiteSpace(Model.UserId))
+{
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle text-dark position-relative" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Notifications
+            @if (Model.UnreadCount > 0)
+            {
+                <span class="badge rounded-pill bg-danger ms-1">@Model.UnreadCount</span>
+            }
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end p-2" style="min-width: 320px;">
+            @if (Model.Recent.Count == 0)
+            {
+                <li class="dropdown-item-text text-muted small">No notifications.</li>
+            }
+            else
+            {
+                @foreach (var item in Model.Recent)
+                {
+                    <li class="border-bottom py-1 px-2 @(item.IsRead ? "text-muted" : "fw-semibold")">
+                        <div class="small">@item.Message</div>
+                        <div class="text-muted" style="font-size: 0.75rem;">@item.CreatedAt.ToString("yyyy-MM-dd HH:mm")</div>
+                    </li>
+                }
+            }
+            <li class="pt-2 text-center">
+                <a asp-controller="Notification" asp-action="Index" asp-route-userId="@Model.UserId" class="small">View all notifications</a>
+            </li>
+        </ul>
+    </li>
+}

@@ -1,0 +1,89 @@
+@model HireFlow.Common.DTOs.JobPostingReadDTO
+@using HireFlow.Common.DTOs
+@using HireFlow.Common.Enums
+
+@{
+    ViewData["Title"] = Model.Title;
+    var userId = ViewBag.UserId as string;
+    var gap = ViewBag.SkillGap as SkillGapReadDTO;
+    var application = ViewBag.Application as JobApplicationReadDTO;
+}
+
+<div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+    <div>
+        <h1 class="mb-1">@Model.Title</h1>
+        <p class="text-muted mb-0">@Model.DepartmentName &bull; @Model.Location &bull; <span class="badge bg-info text-dark">@Model.JobType</span></p>
+    </div>
+    <a asp-action="Browse" asp-route-userId="@userId" class="btn btn-outline-secondary">Back to Jobs</a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <p class="mb-2"><strong>Salary Range:</strong> BDT @Model.SalaryMin.ToString("N0") – @Model.SalaryMax.ToString("N0") / month</p>
+        <p class="mb-3"><strong>Application Deadline:</strong> @Model.Deadline.ToString("yyyy-MM-dd")</p>
+
+        <h5>Description</h5>
+        <p>@Model.Description</p>
+
+        <h5>Requirements</h5>
+        <p>@Model.Requirements</p>
+
+        <h5>Required Skills</h5>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            @foreach (var skill in Model.RequiredSkills)
+            {
+                <span class="badge @(skill.IsMandatory ? "bg-dark" : "bg-light text-dark border")">
+                    @skill.SkillName @(skill.IsMandatory ? "(Required)" : "(Nice to have)")
+                </span>
+            }
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(userId))
+        {
+            var buttonText = application?.SubmissionStatus switch
+            {
+                CandidateApplicationStatus.Draft => "Continue Draft Application",
+                CandidateApplicationStatus.Send => "View Submitted Application",
+                CandidateApplicationStatus.Withdrawn => "View Withdrawn Application",
+                _ => "Apply Now"
+            };
+            <a asp-controller="JobApplication" asp-action="Apply" asp-route-jobPostingId="@Model.Id" asp-route-userId="@userId" class="btn btn-primary">
+                @buttonText
+            </a>
+        }
+    </div>
+</div>
+
+@if (gap != null && gap.HasCandidateProfile)
+{
+    <div class="card mb-3">
+        <div class="card-header fw-semibold">Your Skill Match (@gap.MatchPercentage%)</div>
+        <div class="card-body">
+            <div class="progress mb-3" style="height: 10px;">
+                <div class="progress-bar bg-success" role="progressbar" style="width: @gap.MatchPercentage%"></div>
+            </div>
+            <div class="mb-2">
+                <strong>Matched Skills:</strong>
+                @if (gap.MatchedSkills.Count == 0)
+                {
+                    <span class="text-muted">None yet</span>
+                }
+                @foreach (var s in gap.MatchedSkills)
+                {
+                    <span class="badge bg-success ms-1">@s.SkillName</span>
+                }
+            </div>
+            <div>
+                <strong>Missing Skills:</strong>
+                @if (gap.MissingSkills.Count == 0)
+                {
+                    <span class="text-success">You match all listed skills!</span>
+                }
+                @foreach (var s in gap.MissingSkills)
+                {
+                    <span class="badge @(s.IsMandatory ? "bg-danger" : "bg-warning text-dark") ms-1">@s.SkillName</span>
+                }
+            </div>
+        </div>
+    </div>
+}

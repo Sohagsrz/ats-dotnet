@@ -575,6 +575,152 @@ namespace HireFlow.DAL.Migrations
                         });
                 });
 
+            modelBuilder.Entity("HireFlow.DAL.EF.Models.JobApplication", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ApplicationStatement")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime?>("AppliedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CandidateProfileId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CurrentStage")
+                        .HasColumnType("int");
+
+                    b.Property<int>("JobPostingId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RecruiterNotes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("ResumeFileName")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("ResumeFilePath")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("SubmissionStatus")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CandidateProfileId");
+
+                    b.HasIndex("JobPostingId", "CandidateProfileId")
+                        .IsUnique();
+
+                    b.ToTable("JobApplications");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            ApplicationStatement = "I am excited to apply for the Software Engineer (.NET) role. Over the past three years building ASP.NET Core Web APIs and SQL Server applications in Dhaka, I have focused on writing clean, maintainable backend services. Delivering parcel-tracking and SME billing platforms taught me how to design reliable APIs, optimize database queries, and collaborate effectively with product teams. I am eager to bring that experience to your engineering team and contribute from day one.",
+                            AppliedAt = new DateTime(2026, 12, 20, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CandidateProfileId = 1,
+                            CurrentStage = 2,
+                            JobPostingId = 1,
+                            RecruiterNotes = "Strong ASP.NET Core and SQL Server background. Shortlisted for technical interview.",
+                            ResumeFileName = "cv_1_20261220_000000.pdf",
+                            ResumeFilePath = "/uploads/resumes/cv_1_20261220_000000.pdf",
+                            SubmissionStatus = 2,
+                            UpdatedAt = new DateTime(2026, 12, 20, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 2,
+                            ApplicationStatement = "Draft statement for the Full-Stack Developer position.",
+                            CandidateProfileId = 2,
+                            JobPostingId = 2,
+                            SubmissionStatus = 1,
+                            UpdatedAt = new DateTime(2026, 12, 20, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 3,
+                            ApplicationStatement = "As a recent Software Engineering graduate from BRAC University, I want to launch my career with your team. During my studies, I built an ASP.NET Core MVC campus shuttle manager and volunteered at inter-university hackathons, which strengthened my problem-solving and teamwork skills. I am comfortable with C#, Entity Framework Core, and REST APIs, and I learn new tools quickly. Joining this role would let me contribute energetically while growing under experienced engineers.",
+                            AppliedAt = new DateTime(2026, 12, 20, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CandidateProfileId = 3,
+                            CurrentStage = 0,
+                            JobPostingId = 1,
+                            ResumeFileName = "cv_3_20261220_000000.pdf",
+                            ResumeFilePath = "/uploads/resumes/cv_3_20261220_000000.pdf",
+                            SubmissionStatus = 2,
+                            UpdatedAt = new DateTime(2026, 12, 20, 0, 0, 0, 0, DateTimeKind.Utc)
+                        });
+                });
+
+            modelBuilder.Entity("HireFlow.DAL.EF.Models.Notification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Notifications");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 12, 20, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsRead = false,
+                            Message = "Your application for Job #1 has been shortlisted.",
+                            UserId = "seed-candidate-1"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2026, 12, 20, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsRead = false,
+                            Message = "Your draft application for Job #2 is waiting to be submitted.",
+                            UserId = "seed-candidate-2"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTime(2026, 12, 20, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsRead = true,
+                            Message = "Your application for Job #1 has been received.",
+                            UserId = "seed-candidate-3"
+                        });
+                });
+
             modelBuilder.Entity("HireFlow.DAL.EF.Models.CandidateActivity", b =>
                 {
                     b.HasOne("HireFlow.DAL.EF.Models.CandidateProfile", null)
@@ -640,6 +786,28 @@ namespace HireFlow.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("CandidateProfile");
+                });
+
+            modelBuilder.Entity("HireFlow.DAL.EF.Models.JobApplication", b =>
+                {
+                    b.HasOne("HireFlow.DAL.EF.Models.CandidateProfile", "CandidateProfile")
+                        .WithMany()
+                        .HasForeignKey("CandidateProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CandidateProfile");
+                });
+
+            modelBuilder.Entity("HireFlow.DAL.EF.Models.Notification", b =>
+                {
+                    b.HasOne("HireFlow.DAL.EF.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("HireFlow.DAL.EF.Models.CandidateProfile", b =>

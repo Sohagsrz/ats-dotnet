@@ -14,6 +14,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<CandidateCertification> CandidateCertifications { get; set; }
     public DbSet<CandidateActivity> CandidateActivities { get; set; }
     public DbSet<CandidateLink> CandidateLinks { get; set; }
+    public DbSet<JobApplication> JobApplications { get; set; }
+    public DbSet<Notification> Notifications { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -29,6 +31,20 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
         modelBuilder.Entity<CandidateSkill>()
             .HasKey(skill => new { skill.CandidateProfileId, skill.SkillId });
+
+        modelBuilder.Entity<JobApplication>()
+            .HasOne(a => a.CandidateProfile)
+            .WithMany()
+            .HasForeignKey(a => a.CandidateProfileId);
+
+        modelBuilder.Entity<JobApplication>()
+            .HasIndex(a => new { a.JobPostingId, a.CandidateProfileId })
+            .IsUnique();
+
+        modelBuilder.Entity<Notification>()
+            .HasOne(n => n.User)
+            .WithMany()
+            .HasForeignKey(n => n.UserId);
 
         CandidateDataSeeder.Seed(modelBuilder);
     }

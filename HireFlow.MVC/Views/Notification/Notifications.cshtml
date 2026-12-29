@@ -1,0 +1,41 @@
+@model List<HireFlow.Common.DTOs.NotificationReadDTO>
+
+@{
+    ViewData["Title"] = "Notifications";
+    var userId = ViewBag.UserId as string;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>@ViewData["Title"]</h1>
+    @if (Model.Any(x => !x.IsRead))
+    {
+        <form asp-action="MarkAllAsRead" asp-route-userId="@userId" method="post">
+            <button type="submit" class="btn btn-outline-primary btn-sm">Mark all as read</button>
+        </form>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="card"><div class="card-body text-muted">No notifications yet.</div></div>
+}
+else
+{
+    <div class="list-group">
+        @foreach (var item in Model)
+        {
+            <div class="list-group-item d-flex justify-content-between align-items-center @(!item.IsRead ? "list-group-item-light fw-semibold" : "")">
+                <div>
+                    <div>@item.Message</div>
+                    <small class="text-muted fw-normal">@item.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC</small>
+                </div>
+                @if (!item.IsRead)
+                {
+                    <form asp-action="MarkAsRead" asp-route-notificationId="@item.Id" asp-route-userId="@userId" method="post">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">Mark read</button>
+                    </form>
+                }
+            </div>
+        }
+    </div>
+}

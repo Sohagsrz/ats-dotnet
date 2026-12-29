@@ -1,5 +1,8 @@
 using HireFlow.BLL.Mapping;
+using HireFlow.BLL.Services.Application;
 using HireFlow.BLL.Services.Candidate;
+using HireFlow.BLL.Services.JobBoard;
+using HireFlow.BLL.Services.Notification;
 using HireFlow.BLL.Services.Storage;
 using HireFlow.BLL.Services.User;
 using HireFlow.Common.Configuration;
@@ -29,6 +32,9 @@ builder.Services.AddSingleton(fileSettings);
 builder.Services.AddScoped<IFileStorageService, FileStorageService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ICandidateProfileService, CandidateProfileService>();
+builder.Services.AddScoped<IJobApplicationService, JobApplicationService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<IJobBoardService, MockJobBoardService>();
 
 var app = builder.Build();
 

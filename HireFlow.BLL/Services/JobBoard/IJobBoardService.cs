@@ -1,0 +1,14 @@
+using HireFlow.Common.DTOs;
+using System.Collections.Generic;
+
+namespace HireFlow.BLL.Services.JobBoard
+{
+    public interface IJobBoardService
+    {
+        List<JobPostingReadDTO> Browse(string? search, int? departmentId, string? location, string? jobType, int? skillId);
+        JobPostingReadDTO? GetById(int id);
+        List<DepartmentReadDTO> GetDepartments();
+        List<SkillReadDTO> GetSkills();
+        SkillGapReadDTO? GetSkillGap(int jobPostingId, string userId);
+    }
+}

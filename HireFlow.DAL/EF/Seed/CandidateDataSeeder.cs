@@ -1,3 +1,4 @@
+using HireFlow.Common.Enums;
 using HireFlow.DAL.EF.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -239,6 +240,76 @@ namespace HireFlow.DAL.EF.Seed
                     Id = 3,
                     CandidateProfileId = 3,
                     Description = "Volunteer coordinator for the Dhaka University Inter-University Hackathon 2025."
+                }
+            );
+
+            modelBuilder.Entity<JobApplication>().HasData(
+                new JobApplication
+                {
+                    Id = 1,
+                    JobPostingId = 1,
+                    CandidateProfileId = 1,
+                    SubmissionStatus = CandidateApplicationStatus.Send,
+                    CurrentStage = ApplicationStage.Shortlisted,
+                    ApplicationStatement = "I am excited to apply for the Software Engineer (.NET) role. Over the past three years building ASP.NET Core Web APIs and SQL Server applications in Dhaka, I have focused on writing clean, maintainable backend services. Delivering parcel-tracking and SME billing platforms taught me how to design reliable APIs, optimize database queries, and collaborate effectively with product teams. I am eager to bring that experience to your engineering team and contribute from day one.",
+                    ResumeFilePath = "/uploads/resumes/cv_1_20261220_000000.pdf",
+                    ResumeFileName = "cv_1_20261220_000000.pdf",
+                    RecruiterNotes = "Strong ASP.NET Core and SQL Server background. Shortlisted for technical interview.",
+                    AppliedAt = SeedDate,
+                    UpdatedAt = SeedDate
+                },
+                new JobApplication
+                {
+                    Id = 2,
+                    JobPostingId = 2,
+                    CandidateProfileId = 2,
+                    SubmissionStatus = CandidateApplicationStatus.Draft,
+                    CurrentStage = null,
+                    ApplicationStatement = "Draft statement for the Full-Stack Developer position.",
+                    ResumeFilePath = null,
+                    ResumeFileName = null,
+                    AppliedAt = null,
+                    UpdatedAt = SeedDate
+                },
+                new JobApplication
+                {
+                    Id = 3,
+                    JobPostingId = 1,
+                    CandidateProfileId = 3,
+                    SubmissionStatus = CandidateApplicationStatus.Send,
+                    CurrentStage = ApplicationStage.Applied,
+                    ApplicationStatement = "As a recent Software Engineering graduate from BRAC University, I want to launch my career with your team. During my studies, I built an ASP.NET Core MVC campus shuttle manager and volunteered at inter-university hackathons, which strengthened my problem-solving and teamwork skills. I am comfortable with C#, Entity Framework Core, and REST APIs, and I learn new tools quickly. Joining this role would let me contribute energetically while growing under experienced engineers.",
+                    ResumeFilePath = "/uploads/resumes/cv_3_20261220_000000.pdf",
+                    ResumeFileName = "cv_3_20261220_000000.pdf",
+                    AppliedAt = SeedDate,
+                    UpdatedAt = SeedDate
+                }
+            );
+
+            modelBuilder.Entity<Notification>().HasData(
+                new Notification
+                {
+                    Id = 1,
+                    UserId = "seed-candidate-1",
+                    Message = "Your application for Job #1 has been shortlisted.",
+                    IsRead = false,
+                    CreatedAt = SeedDate
+                },
+                new Notification
+                {
+                    Id = 2,
+                    UserId = "seed-candidate-2",
+                    Message = "Your draft application for Job #2 is waiting to be submitted.",
+                    IsRead = false,
+                    CreatedAt = SeedDate
+                },
+                new Notification
+                {
+                    Id = 3,
+                    UserId = "seed-candidate-3",
+                    Message = "Your application for Job #1 has been received.",
+                    IsRead = true,
+                    CreatedAt = SeedDate
                 }
             );
         }
