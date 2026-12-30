@@ -1,0 +1,31 @@
+@model HireFlow.MVC.Models.SidebarViewModel
+
+<div class="card bg-base-100 border border-base-300" id="hf-profile-summary-card">
+    <div class="card-body p-3.5 gap-2">
+        <h3 class="text-[15px] font-semibold text-ink">Create profile summary</h3>
+
+        @if (Model.Profile != null && Model.Profile.IsSummaryGenerated && !string.IsNullOrWhiteSpace(Model.Profile.ProfileSummary))
+        {
+            <p class="text-sm text-ink-secondary m-0 leading-snug">@Model.Profile.ProfileSummary</p>
+        }
+        else
+        {
+            <form id="hf-generate-summary-form"
+                  action="@Url.Action("CreateProfileSummary", "ApplicantAI", new { userId = Model.UserId })"
+                  method="post"
+                  class="m-0">
+                @Html.AntiForgeryToken()
+                <button type="submit" id="hf-generate-summary-btn" class="btn btn-sm btn-ai-violet w-full">
+                    Generate
+                </button>
+            </form>
+
+            <div id="hf-summary-skeleton" class="hidden space-y-1.5 pt-1" aria-busy="true">
+                <div class="skeleton h-4 w-full"></div>
+                <div class="skeleton h-4 w-2/3"></div>
+            </div>
+
+            <p id="hf-summary-result" class="hidden text-sm m-0 leading-snug"></p>
+        }
+    </div>
+</div>

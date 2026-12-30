@@ -78,6 +78,11 @@ namespace HireFlow.DAL.EF.Models
         [MaxLength(4, ErrorMessage = "You can add up to 4 additional links.")]
         public List<CandidateLink> OtherLinks { get; set; } = new List<CandidateLink>();
 
+        [StringLength(200)]
+        public string? ProfileSummary { get; set; }
+
+        public DateTime? SummaryGeneratedAt { get; set; }
+
         [Display(Name = "Last updated")]
         public DateTime UpdatedAt { get; set; }
     }

@@ -14,6 +14,7 @@
         }
         @if (Model.ShowCompletionCard)
         {
+            <partial name="Partials/_SidebarProfileSummaryCard" model="Model" />
             <partial name="Partials/_SidebarProfileCompletionCard" model="Model.ProfileCompletion" />
         }
         <partial name="Partials/_SidebarApplicationProgressCard" model="Model.ActiveApplications" />

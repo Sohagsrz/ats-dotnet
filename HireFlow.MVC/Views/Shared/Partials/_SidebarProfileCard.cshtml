@@ -35,6 +35,12 @@
                            class="text-base font-semibold text-ink hover:underline block truncate">
                             @Model.Profile.FullName
                         </a>
+                        @if (!string.IsNullOrWhiteSpace(Model.Profile.ProfileSummary))
+                        {
+                            <div class="text-xs font-medium text-ink leading-snug mt-0.5">
+                                @Model.Profile.ProfileSummary
+                            </div>
+                        }
                         <div class="text-[13px] text-ink-secondary truncate">
                             @(Model.Profile.ExperienceYears == 0 ? "Fresher" : $"{Model.Profile.ExperienceYears} yrs exp")
                         </div>

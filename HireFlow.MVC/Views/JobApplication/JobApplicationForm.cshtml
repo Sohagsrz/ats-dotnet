@@ -113,6 +113,13 @@
                                     class="btn btn-outline-primary btn-sm">
                                 Save as Draft
                             </button>
+                            <button type="button"
+                                    id="hf-analyze-fit-btn"
+                                    data-hf-analyze-url="@Url.Action("CheckSkillFit", "ApplicantAI", new { userId = userId })"
+                                    disabled="@(!isProfileComplete)"
+                                    class="btn btn-ai-violet btn-sm">
+                                Analyze Fit
+                            </button>
                             <button type="submit"
                                     formaction="@Url.Action("Send", "JobApplication", new { userId = userId })"
                                     disabled="@(!isProfileComplete)"

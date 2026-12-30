@@ -37,6 +37,10 @@ namespace HireFlow.Common.DTOs
 
         public string ProfilePhotoPath { get; set; } = string.Empty;
 
+        public string? ProfileSummary { get; set; }
+
+        public bool IsSummaryGenerated { get; set; }
+
         public DateTime? UpdatedAt { get; set; }
     }
 }

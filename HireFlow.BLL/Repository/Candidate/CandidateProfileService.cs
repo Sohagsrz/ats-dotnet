@@ -207,6 +207,8 @@ namespace HireFlow.BLL.Repository.Candidate
                 }
             }
 
+            // Reset so the candidate can generate one fresh AI summary after each profile update
+            data.SummaryGeneratedAt = null;
             user.FullName = dto.FullName;
             data.UpdatedAt = DateTime.UtcNow;
 

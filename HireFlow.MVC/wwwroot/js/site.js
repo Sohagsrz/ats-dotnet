@@ -152,10 +152,30 @@ document.addEventListener("DOMContentLoaded", () => {
         if (backdrop) backdrop.classList.remove("is-open");
     };
 
+    const setDrawerMode = mode => {
+        const notifView = document.getElementById("hf-drawer-notifications-view");
+        const aiView = document.getElementById("hf-drawer-ai-fit-view");
+        if (!notifView || !aiView) return;
+
+        if (mode === "ai-fit") {
+            notifView.classList.add("hidden");
+            aiView.classList.remove("hidden");
+            aiView.classList.add("flex");
+        } else {
+            aiView.classList.add("hidden");
+            aiView.classList.remove("flex");
+            notifView.classList.remove("hidden");
+        }
+    };
+
     document.addEventListener("click", event => {
         const opener = event.target.closest("[data-hf-drawer-open]");
         if (opener) {
-            openDrawer(opener.getAttribute("data-hf-drawer-open"));
+            const targetId = opener.getAttribute("data-hf-drawer-open");
+            if (targetId === "hf-notification-drawer") {
+                setDrawerMode("notifications");
+            }
+            openDrawer(targetId);
             return;
         }
         const closer = event.target.closest("[data-hf-drawer-close]");
@@ -163,6 +183,140 @@ document.addEventListener("DOMContentLoaded", () => {
             closeDrawer(closer.getAttribute("data-hf-drawer-close"));
         }
     });
+
+    // AI Profile Summary generation (My Profile sidebar)
+    const summaryForm = document.getElementById("hf-generate-summary-form");
+    if (summaryForm) {
+        summaryForm.addEventListener("submit", async event => {
+            event.preventDefault();
+            const btn = document.getElementById("hf-generate-summary-btn");
+            const skeleton = document.getElementById("hf-summary-skeleton");
+            const resultEl = document.getElementById("hf-summary-result");
+
+            if (btn) btn.classList.add("hidden");
+            if (resultEl) resultEl.classList.add("hidden");
+            if (skeleton) skeleton.classList.remove("hidden");
+
+            try {
+                const response = await fetch(summaryForm.action, {
+                    method: "POST",
+                    body: new FormData(summaryForm),
+                    credentials: "same-origin"
+                });
+                const payload = await response.json();
+
+                if (skeleton) skeleton.classList.add("hidden");
+
+                if (payload.success && payload.summary) {
+                    summaryForm.remove();
+                    if (resultEl) {
+                        resultEl.textContent = payload.summary;
+                        resultEl.className = "text-sm text-ink-secondary m-0 leading-snug";
+                    }
+                } else {
+                    if (btn) btn.classList.remove("hidden");
+                    if (resultEl) {
+                        resultEl.textContent = payload.message || "Complete your profile to generate summary";
+                        resultEl.className = "text-xs text-error m-0 pt-1";
+                    }
+                }
+            } catch {
+                if (skeleton) skeleton.classList.add("hidden");
+                if (btn) btn.classList.remove("hidden");
+                if (resultEl) {
+                    resultEl.textContent = "Unable to generate summary right now.";
+                    resultEl.className = "text-xs text-error m-0 pt-1";
+                }
+            }
+        });
+    }
+
+    // AI Job Application Skill Fit Analysis (opens frosted-glass notification drawer)
+    const analyzeBtn = document.getElementById("hf-analyze-fit-btn");
+    if (analyzeBtn) {
+        analyzeBtn.addEventListener("click", async () => {
+            const form = analyzeBtn.closest("form");
+            const url = analyzeBtn.getAttribute("data-hf-analyze-url");
+            if (!form || !url) return;
+
+            const skeleton = document.getElementById("hf-ai-fit-skeleton");
+            const errorBox = document.getElementById("hf-ai-fit-error");
+            const contentBox = document.getElementById("hf-ai-fit-content");
+
+            setDrawerMode("ai-fit");
+            if (skeleton) skeleton.classList.remove("hidden");
+            if (errorBox) errorBox.classList.add("hidden");
+            if (contentBox) contentBox.classList.add("hidden");
+            openDrawer("hf-notification-drawer");
+
+            const renderList = (id, items) => {
+                const ul = document.getElementById(id);
+                if (!ul) return;
+                ul.innerHTML = "";
+                const list = Array.isArray(items) && items.length > 0 ? items : ["None noted."];
+                list.forEach(text => {
+                    const li = document.createElement("li");
+                    li.textContent = text;
+                    ul.appendChild(li);
+                });
+            };
+
+            try {
+                const response = await fetch(url, {
+                    method: "POST",
+                    body: new FormData(form),
+                    credentials: "same-origin"
+                });
+                const payload = await response.json();
+                if (skeleton) skeleton.classList.add("hidden");
+
+                if (!response.ok || !payload.success || !payload.data) {
+                    const msg = (payload.errors && payload.errors.join(" ")) || "Check all required application fields and CV.";
+                    if (errorBox) {
+                        errorBox.textContent = msg;
+                        errorBox.classList.remove("hidden");
+                    }
+                    return;
+                }
+
+                const pct = Math.max(0, Math.min(100, Number(payload.data.fitPercentage) || 0));
+                const circumference = 263.89;
+                const ring = document.getElementById("hf-ai-fit-ring");
+                const pctText = document.getElementById("hf-ai-fit-percent");
+
+                if (pctText) pctText.textContent = `${pct}%`;
+                if (contentBox) contentBox.classList.remove("hidden");
+                if (ring) {
+                    ring.style.strokeDashoffset = String(circumference);
+                    requestAnimationFrame(() => {
+                        ring.style.strokeDashoffset = String(circumference - (pct / 100) * circumference);
+                    });
+                }
+
+                const profile = payload.data.profile || {};
+                const cover = payload.data.coverLetter || {};
+                const cv = payload.data.cv || {};
+
+                renderList("hf-ai-profile-good", profile.goodFitPoints);
+                renderList("hf-ai-profile-gaps", profile.gapPoints);
+                renderList("hf-ai-profile-improvements", profile.improvementPoints);
+
+                renderList("hf-ai-cover-good", cover.goodFitPoints);
+                renderList("hf-ai-cover-gaps", cover.gapPoints);
+                renderList("hf-ai-cover-improvements", cover.improvementPoints);
+
+                renderList("hf-ai-cv-good", cv.goodFitPoints);
+                renderList("hf-ai-cv-gaps", cv.gapPoints);
+                renderList("hf-ai-cv-improvements", cv.improvementPoints);
+            } catch {
+                if (skeleton) skeleton.classList.add("hidden");
+                if (errorBox) {
+                    errorBox.textContent = "Unable to analyze skill fit right now.";
+                    errorBox.classList.remove("hidden");
+                }
+            }
+        });
+    }
 
     document.addEventListener("keydown", event => {
         if (event.key === "Escape") {

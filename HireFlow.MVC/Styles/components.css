@@ -230,6 +230,25 @@
 .main-blue { color: var(--hf-primary) !important; }
 .bg-main-blue { background-color: var(--hf-primary) !important; }
 
+.btn-ai-violet {
+  --btn-fg: var(--hf-ai-violet);
+  color: var(--hf-ai-violet) !important;
+}
+
+.btn-ai-violet:hover:not(:disabled) {
+  --btn-fg: var(--hf-ai-violet-hover);
+  color: var(--hf-ai-violet-hover) !important;
+}
+
+.btn-ai-violet:disabled {
+  color: var(--hf-ai-violet) !important;
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.text-ai-violet { color: var(--hf-ai-violet) !important; }
+.stroke-ai-violet { stroke: var(--hf-ai-violet); }
+
 /* Reusable glossy frosted glass utility (navbar, dropdowns, slide-over sidebar) */
 .glossy-blur {
   background: linear-gradient(

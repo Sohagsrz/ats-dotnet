@@ -38,6 +38,10 @@
   --hf-warning: #B45309;
   --hf-warning-soft: #FEF3C7;
 
+  --hf-ai-violet: #6D28D9;
+  --hf-ai-violet-hover: #5B21B6;
+  --hf-ai-violet-soft: #F3E8FF;
+
   /* DaisyUI v5 Theme Tokens */
   --color-base-100: var(--hf-bg-surface);
   --color-base-200: var(--hf-bg-subtle);

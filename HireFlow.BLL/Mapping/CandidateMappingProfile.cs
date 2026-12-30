@@ -9,7 +9,9 @@ namespace HireFlow.BLL.Mapping
         public CandidateMappingProfile()
         {
             // Entity -> ReadDTO (for GET)
-            CreateMap<CandidateProfile, CandidateProfileReadDTO>();
+            CreateMap<CandidateProfile, CandidateProfileReadDTO>()
+                .ForMember(dest => dest.IsSummaryGenerated,
+                    opt => opt.MapFrom(src => !string.IsNullOrWhiteSpace(src.ProfileSummary) && src.SummaryGeneratedAt.HasValue));
 
             // CreateDTO / UpdateDTO -> Entity (protecting system-managed photo path)
             CreateMap<CandidateProfileCreateDTO, CandidateProfile>()
