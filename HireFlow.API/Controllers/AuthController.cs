@@ -18,7 +18,7 @@ public class AuthController : ControllerBase
 
     [HttpPost("login")]
     [AllowAnonymous]
-    public IActionResult Login([FromBody] LoginRequestDTO request)
+    public ActionResult<AuthResponseDTO> Login(LoginRequestDTO request)
     {
         var response = _authService.Login(request);
         if (!response.Success)
@@ -31,7 +31,7 @@ public class AuthController : ControllerBase
 
     [HttpPost("register")]
     [AllowAnonymous]
-    public IActionResult Register([FromBody] RegisterRequestDTO request)
+    public ActionResult<AuthResponseDTO> Register(RegisterRequestDTO request)
     {
         var response = _authService.Register(request);
         if (!response.Success)

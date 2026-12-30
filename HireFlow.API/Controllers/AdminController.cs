@@ -33,13 +33,13 @@ public class AdminController : ControllerBase
         User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "admin";
 
     [HttpGet("users")]
-    public IActionResult GetUsers()
+    public ActionResult<List<UserSummaryDTO>> GetUsers()
     {
         return Ok(_adminService.GetUsers());
     }
 
     [HttpPost("users")]
-    public IActionResult CreateUser([FromBody] CreateUserRequestDTO request)
+    public ActionResult<UserSummaryDTO> CreateUser(CreateUserRequestDTO request)
     {
         var user = _adminService.CreateUser(request, ActorUserId);
         if (!string.IsNullOrEmpty(user.Error))
@@ -58,7 +58,7 @@ public class AdminController : ControllerBase
     }
 
     [HttpPatch("users/{id}/role")]
-    public IActionResult UpdateUserRole(string id, [FromBody] UpdateUserRoleDTO request)
+    public IActionResult UpdateUserRole(string id, UpdateUserRoleDTO request)
     {
         if (!_adminService.UpdateUserRole(id, request.Role, ActorUserId))
             return BadRequest(new { message = "Unable to update user role." });
@@ -67,19 +67,19 @@ public class AdminController : ControllerBase
     }
 
     [HttpGet("departments")]
-    public IActionResult GetDepartments()
+    public ActionResult<List<DepartmentDTO>> GetDepartments()
     {
         return Ok(_adminService.GetDepartments());
     }
 
     [HttpPost("departments")]
-    public IActionResult CreateDepartment([FromBody] DepartmentUpsertDTO dto)
+    public ActionResult<DepartmentDTO> CreateDepartment(DepartmentUpsertDTO dto)
     {
         return Ok(_adminService.CreateDepartment(dto, ActorUserId));
     }
 
     [HttpPut("departments/{id:int}")]
-    public IActionResult UpdateDepartment(int id, [FromBody] DepartmentUpsertDTO dto)
+    public IActionResult UpdateDepartment(int id, DepartmentUpsertDTO dto)
     {
         return _adminService.UpdateDepartment(id, dto, ActorUserId)
             ? Ok(new { message = "Department updated." })
@@ -95,19 +95,19 @@ public class AdminController : ControllerBase
     }
 
     [HttpGet("skills")]
-    public IActionResult GetSkills()
+    public ActionResult<List<SkillDTO>> GetSkills()
     {
         return Ok(_adminService.GetSkills());
     }
 
     [HttpPost("skills")]
-    public IActionResult CreateSkill([FromBody] SkillUpsertDTO dto)
+    public ActionResult<SkillDTO> CreateSkill(SkillUpsertDTO dto)
     {
         return Ok(_adminService.CreateSkill(dto, ActorUserId));
     }
 
     [HttpPut("skills/{id:int}")]
-    public IActionResult UpdateSkill(int id, [FromBody] SkillUpsertDTO dto)
+    public IActionResult UpdateSkill(int id, SkillUpsertDTO dto)
     {
         return _adminService.UpdateSkill(id, dto, ActorUserId)
             ? Ok(new { message = "Skill updated." })
@@ -123,7 +123,7 @@ public class AdminController : ControllerBase
     }
 
     [HttpGet("analytics")]
-    public IActionResult GetAnalytics()
+    public ActionResult<AdminAnalyticsDTO> GetAnalytics()
     {
         return Ok(_adminService.GetAnalytics());
     }
@@ -138,32 +138,32 @@ public class AdminController : ControllerBase
     }
 
     [HttpGet("audit-logs")]
-    public IActionResult GetAuditLogs([FromQuery] int take = 100)
+    public ActionResult<List<AuditLogDTO>> GetAuditLogs(int take = 100)
     {
         return Ok(_auditLogService.GetRecent(take));
     }
 
     [HttpPost("audit-logs")]
-    public IActionResult CreateAuditLog([FromBody] AuditLogCreateDTO dto)
+    public IActionResult CreateAuditLog(AuditLogCreateDTO dto)
     {
         _auditLogService.Log(dto.UserId, dto.Action, dto.EntityName, dto.EntityId, dto.Details);
         return Ok(new { message = "Audit log recorded." });
     }
 
     [HttpPost("ai/generate")]
-    public IActionResult GenerateAI([FromBody] AIRequestDTO request)
+    public ActionResult<AIResponseDTO> GenerateAI(AIRequestDTO request)
     {
         return Ok(_aiService.GenerateText(request));
     }
 
     [HttpGet("settings")]
-    public IActionResult GetSettings()
+    public ActionResult<List<SystemSettingDTO>> GetSettings()
     {
         return Ok(_adminService.GetSettings());
     }
 
     [HttpPost("settings")]
-    public IActionResult UpsertSetting([FromBody] SystemSettingUpsertDTO dto)
+    public ActionResult<SystemSettingDTO> UpsertSetting(SystemSettingUpsertDTO dto)
     {
         return Ok(_adminService.UpsertSetting(dto, ActorUserId));
     }
