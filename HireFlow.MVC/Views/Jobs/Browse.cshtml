@@ -1,12 +1,16 @@
 @model List<HireFlow.Common.DTOs.JobPostingReadDTO>
 @using HireFlow.Common.DTOs
+@using HireFlow.Common.Enums
 @using HireFlow.MVC.Models
+@using System.Linq
 
 @{
     ViewData["Title"] = "Jobs";
     var userId = ViewBag.UserId as string;
     var departments = ViewBag.Departments as List<DepartmentReadDTO> ?? new List<DepartmentReadDTO>();
-    var skills = ViewBag.Skills as List<SkillReadDTO> ?? new List<SkillReadDTO>();
+    var skills = (ViewBag.Skills as List<SkillReadDTO> is { Count: > 0 } sList)
+        ? sList
+        : SkillCatalog.GetAll();
     var locations = new[] { "Dhaka", "Chattogram", "Remote" };
     var jobTypes = new[] { "Full-Time", "Internship" };
     var crumbs = new BreadcrumbViewModel
@@ -55,9 +59,14 @@
                     </select>
                     <select name="skillId" class="select select-sm bg-base-100 border-base-300 w-full">
                         <option value="">Skill</option>
-                        @foreach (var skill in skills)
+                        @foreach (var grp in skills.GroupBy(s => s.Category))
                         {
-                            <option value="@skill.Id" selected="@(ViewBag.SkillId as int? == skill.Id)">@skill.Name</option>
+                            <optgroup label="@grp.Key">
+                                @foreach (var skill in grp)
+                                {
+                                    <option value="@skill.Id" selected="@(ViewBag.SkillId as int? == skill.Id)">@skill.Name</option>
+                                }
+                            </optgroup>
                         }
                     </select>
                     <div class="flex gap-1.5">

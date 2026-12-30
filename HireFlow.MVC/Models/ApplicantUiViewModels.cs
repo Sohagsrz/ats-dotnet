@@ -127,4 +127,14 @@ namespace HireFlow.MVC.Models
         public List<JobCardViewModel> RecommendedJobs { get; set; } = new List<JobCardViewModel>();
         public List<NotificationReadDTO> RecentNotifications { get; set; } = new List<NotificationReadDTO>();
     }
+
+    public class SkillSelectorViewModel
+    {
+        public string Id { get; set; } = "skill-selector";
+        public string InputName { get; set; } = "SelectedSkillIds";
+        public List<SkillReadDTO> Skills { get; set; } = new List<SkillReadDTO>();
+        public List<int> SelectedIds { get; set; } = new List<int>();
+        public int? MaxItems { get; set; }
+        public string Placeholder { get; set; } = "Search and select skills...";
+    }
 }
