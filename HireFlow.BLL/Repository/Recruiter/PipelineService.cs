@@ -1,0 +1,246 @@
+using HireFlow.BLL.Repository.Notification;
+using HireFlow.Common.DTO.Pipeline;
+using HireFlow.Common.Enums;
+using HireFlow.DAL.EF;
+using HireFlow.DAL.EF.Models;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace HireFlow.BLL.Repository.Recruiter
+{
+    public class PipelineService : IPipelineService
+    {
+        private readonly AppDbContext dbContext;
+        private readonly INotificationService notificationService;
+
+        private static readonly Dictionary<int, string> KnownSkills = new Dictionary<int, string>
+        {
+            { 1, "C#" },
+            { 2, "ASP.NET Core" },
+            { 3, "SQL Server" },
+            { 4, "Entity Framework Core" },
+            { 5, "JavaScript" },
+            { 6, "React" }
+        };
+
+        public PipelineService(AppDbContext dbContext, INotificationService notificationService)
+        {
+            this.dbContext = dbContext;
+            this.notificationService = notificationService;
+        }
+
+        public DashboardDTO GetDashboard()
+        {
+            var activeJobs = this.dbContext.JobPostings.Count(j => j.Status == 1);
+            var sentApps = this.dbContext.JobApplications
+                .Where(a => a.SubmissionStatus == CandidateApplicationStatus.Send)
+                .ToList();
+
+            return new DashboardDTO
+            {
+                ActiveJobsCount = activeJobs,
+                NewApplicationsCount = sentApps.Count(a => a.CurrentStage == ApplicationStage.Applied),
+                PendingScreeningCount = sentApps.Count(a => a.CurrentStage == ApplicationStage.Screening),
+                ShortlistedCount = sentApps.Count(a => a.CurrentStage == ApplicationStage.Shortlisted)
+            };
+        }
+
+        public List<ApplicantDTO> GetApplicantsForJob(
+            int jobPostingId,
+            string? skill = null,
+            int? minExperience = null,
+            int? stage = null,
+            string? search = null)
+        {
+            var job = this.dbContext.JobPostings
+                .Include(j => j.RequiredSkills)
+                .FirstOrDefault(j => j.Id == jobPostingId);
+
+            if (job == null)
+                return new List<ApplicantDTO>();
+
+            var apps = this.dbContext.JobApplications
+                .Include(a => a.CandidateProfile)
+                    .ThenInclude(p => p.User)
+                .Include(a => a.CandidateProfile)
+                    .ThenInclude(p => p.Skills)
+                .Include(a => a.CandidateProfile)
+                    .ThenInclude(p => p.Education)
+                .Where(a => a.JobPostingId == jobPostingId && a.SubmissionStatus == CandidateApplicationStatus.Send)
+                .ToList();
+
+            var list = apps.Select(a => MapToApplicantDto(a, job)).ToList();
+
+            if (!string.IsNullOrWhiteSpace(skill))
+                list = list.Where(a => a.Skills.Contains(skill, StringComparison.OrdinalIgnoreCase)).ToList();
+
+            if (minExperience.HasValue)
+                list = list.Where(a => a.ExperienceYears >= minExperience.Value).ToList();
+
+            if (stage.HasValue)
+                list = list.Where(a => (int)a.Stage == stage.Value).ToList();
+
+            if (!string.IsNullOrWhiteSpace(search))
+                list = list.Where(a =>
+                    a.ApplicantName.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                    a.ApplicantEmail.Contains(search, StringComparison.OrdinalIgnoreCase)).ToList();
+
+            return list.OrderByDescending(a => a.MatchPercentage).ThenByDescending(a => a.AppliedAt).ToList();
+        }
+
+        public List<ApplicantDTO> GetAllApplicants(int? jobId = null)
+        {
+            var jobs = this.dbContext.JobPostings
+                .Include(j => j.RequiredSkills)
+                .ToDictionary(j => j.Id);
+
+            var query = this.dbContext.JobApplications
+                .Include(a => a.CandidateProfile)
+                    .ThenInclude(p => p.User)
+                .Include(a => a.CandidateProfile)
+                    .ThenInclude(p => p.Skills)
+                .Include(a => a.CandidateProfile)
+                    .ThenInclude(p => p.Education)
+                .Where(a => a.SubmissionStatus == CandidateApplicationStatus.Send);
+
+            if (jobId.HasValue)
+                query = query.Where(a => a.JobPostingId == jobId.Value);
+
+            var apps = query.OrderByDescending(a => a.AppliedAt).ToList();
+            return apps.Select(a =>
+            {
+                jobs.TryGetValue(a.JobPostingId, out var job);
+                return MapToApplicantDto(a, job);
+            }).ToList();
+        }
+
+        public ApplicantDTO? GetApplicantById(int id)
+        {
+            var app = this.dbContext.JobApplications
+                .Include(a => a.CandidateProfile)
+                    .ThenInclude(p => p.User)
+                .Include(a => a.CandidateProfile)
+                    .ThenInclude(p => p.Skills)
+                .Include(a => a.CandidateProfile)
+                    .ThenInclude(p => p.Education)
+                .FirstOrDefault(a => a.Id == id && a.SubmissionStatus == CandidateApplicationStatus.Send);
+
+            if (app == null)
+                return null;
+
+            var job = this.dbContext.JobPostings
+                .Include(j => j.RequiredSkills)
+                .FirstOrDefault(j => j.Id == app.JobPostingId);
+
+            return MapToApplicantDto(app, job);
+        }
+
+        public (string? ResumeFilePath, string? ResumeFileName) GetResumeInfo(int applicationId)
+        {
+            var app = this.dbContext.JobApplications
+                .FirstOrDefault(a => a.Id == applicationId && a.SubmissionStatus == CandidateApplicationStatus.Send);
+
+            if (app == null)
+                return (null, null);
+
+            return (app.ResumeFilePath, app.ResumeFileName);
+        }
+
+        public bool UpdateStage(int id, ApplicationStage newStage, string? screeningNotes)
+        {
+            var app = this.dbContext.JobApplications
+                .Include(a => a.CandidateProfile)
+                .FirstOrDefault(a => a.Id == id && a.SubmissionStatus == CandidateApplicationStatus.Send);
+
+            if (app == null)
+                return false;
+
+            app.CurrentStage = newStage;
+            if (!string.IsNullOrWhiteSpace(screeningNotes))
+                app.RecruiterNotes = screeningNotes.Trim();
+            app.UpdatedAt = DateTime.UtcNow;
+
+            this.dbContext.SaveChanges();
+
+            var jobTitle = this.dbContext.JobPostings
+                .Where(j => j.Id == app.JobPostingId)
+                .Select(j => j.Title)
+                .FirstOrDefault() ?? $"Job #{app.JobPostingId}";
+
+            if (app.CandidateProfile != null && !string.IsNullOrWhiteSpace(app.CandidateProfile.UserId))
+            {
+                this.notificationService.Create(
+                    app.CandidateProfile.UserId,
+                    $"Your application for {jobTitle} has been updated to {newStage}.");
+            }
+
+            return true;
+        }
+
+        public ApplicantDTO? AnalyzeWithAI(int id)
+        {
+            return GetApplicantById(id);
+        }
+
+        private static ApplicantDTO MapToApplicantDto(JobApplication app, JobPosting? job)
+        {
+            var profile = app.CandidateProfile;
+            var candidateSkillIds = profile?.Skills?.Select(s => s.SkillId).ToHashSet() ?? new HashSet<int>();
+            var candidateSkillNames = candidateSkillIds
+                .Where(id => KnownSkills.ContainsKey(id))
+                .Select(id => KnownSkills[id])
+                .ToList();
+
+            var educationText = profile?.Education?.FirstOrDefault() is { } edu
+                ? $"{edu.DegreeName} ({edu.Institution})"
+                : string.Empty;
+
+            var matchPercentage = CalculateMatchPercentage(candidateSkillIds, app.ApplicationStatement, job);
+
+            return new ApplicantDTO
+            {
+                Id = app.Id,
+                JobPostingId = app.JobPostingId,
+                JobTitle = job?.Title ?? $"Job #{app.JobPostingId}",
+                UserId = profile?.UserId ?? string.Empty,
+                ApplicantName = profile?.User?.FullName ?? "Candidate",
+                ApplicantEmail = profile?.User?.Email ?? string.Empty,
+                ExperienceYears = profile?.ExperienceYears ?? 0,
+                Skills = string.Join(", ", candidateSkillNames),
+                Education = educationText,
+                ResumeFileName = app.ResumeFileName ?? string.Empty,
+                HasResume = !string.IsNullOrWhiteSpace(app.ResumeFilePath),
+                Stage = app.CurrentStage ?? ApplicationStage.Applied,
+                MatchPercentage = matchPercentage,
+                ScreeningNotes = app.RecruiterNotes ?? string.Empty,
+                AppliedAt = app.AppliedAt ?? app.UpdatedAt
+            };
+        }
+
+        private static int CalculateMatchPercentage(HashSet<int> candidateSkillIds, string? statement, JobPosting? job)
+        {
+            var requiredSkillIds = job?.RequiredSkills?.Select(r => r.SkillId).Distinct().ToList() ?? new List<int>();
+            if (requiredSkillIds.Count == 0)
+                return candidateSkillIds.Count > 0 ? 75 : 25;
+
+            var text = statement ?? string.Empty;
+            int matched = 0;
+            foreach (var reqId in requiredSkillIds)
+            {
+                if (candidateSkillIds.Contains(reqId))
+                {
+                    matched++;
+                }
+                else if (KnownSkills.TryGetValue(reqId, out var name) &&
+                         text.Contains(name, StringComparison.OrdinalIgnoreCase))
+                {
+                    matched++;
+                }
+            }
+
+            return (int)Math.Round((double)matched / requiredSkillIds.Count * 100);
+        }
+    }
+}

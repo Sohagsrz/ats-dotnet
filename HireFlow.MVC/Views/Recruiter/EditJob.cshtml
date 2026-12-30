@@ -1,0 +1,123 @@
+@model HireFlow.Common.DTO.JobPosting.UpdateJobPosting
+@using HireFlow.Common.DTOs
+@using HireFlow.Common.Enums
+@using HireFlow.MVC.Models
+
+@{
+    ViewData["Title"] = "Edit Job Posting";
+    var jobId = (int)(ViewBag.JobId ?? 0);
+    var departments = ViewBag.Departments as List<DepartmentReadDTO> ?? new List<DepartmentReadDTO>();
+    var skills = ViewBag.Skills as List<SkillReadDTO> ?? new List<SkillReadDTO>();
+    var crumbs = new BreadcrumbViewModel
+    {
+        Items = new List<BreadcrumbItem>
+        {
+            new BreadcrumbItem { Label = "Home", Url = Url.Action("Index", "Home") },
+            new BreadcrumbItem { Label = "Recruiter", Url = Url.Action("Dashboard", "Recruiter") },
+            new BreadcrumbItem { Label = "Jobs", Url = Url.Action("Jobs", "Recruiter") },
+            new BreadcrumbItem { Label = "Edit" }
+        }
+    };
+}
+
+<partial name="Partials/_Breadcrumb" model="crumbs" />
+
+<div class="card bg-base-100 border border-base-300 max-w-4xl">
+    <div class="card-body p-4">
+        <div class="flex items-center justify-between mb-3">
+            <h1>@ViewData["Title"]</h1>
+            <a asp-action="Jobs" class="btn btn-sm btn-outline">Cancel</a>
+        </div>
+
+        <form asp-action="EditJob" asp-route-id="@jobId" method="post" class="hf-default-form">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+            <div class="row">
+                <div class="col-md-8 mb-2">
+                    <label asp-for="Title" class="form-label"></label>
+                    <input asp-for="Title" class="form-control" />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 mb-2">
+                    <label asp-for="Location" class="form-label"></label>
+                    <input asp-for="Location" class="form-control" />
+                    <span asp-validation-for="Location" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-2">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" rows="3" class="form-control"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="mb-2">
+                <label asp-for="Requirements" class="form-label"></label>
+                <textarea asp-for="Requirements" rows="3" class="form-control"></textarea>
+                <span asp-validation-for="Requirements" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-2">
+                    <label asp-for="DepartmentId" class="form-label">Department</label>
+                    <select asp-for="DepartmentId" class="form-select">
+                        @foreach (var d in departments)
+                        {
+                            <option value="@d.Id">@d.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4 mb-2">
+                    <label asp-for="JobType" class="form-label">Job Type</label>
+                    <select asp-for="JobType" asp-items="Html.GetEnumSelectList<JobType>()" class="form-select"></select>
+                </div>
+                <div class="col-md-4 mb-2">
+                    <label asp-for="Status" class="form-label"></label>
+                    <select asp-for="Status" asp-items="Html.GetEnumSelectList<JobStatus>()" class="form-select"></select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-2">
+                    <label asp-for="SalaryMin" class="form-label">Min Salary (BDT)</label>
+                    <input asp-for="SalaryMin" type="number" class="form-control" />
+                </div>
+                <div class="col-md-4 mb-2">
+                    <label asp-for="SalaryMax" class="form-label">Max Salary (BDT)</label>
+                    <input asp-for="SalaryMax" type="number" class="form-control" />
+                </div>
+                <div class="col-md-4 mb-2">
+                    <label asp-for="Deadline" class="form-label"></label>
+                    <partial name="Partials/_DatePicker"
+                             model="@(new DatePickerViewModel { Id = "Deadline", Name = "Deadline", Value = Model.Deadline?.ToString("yyyy-MM-dd"), Placeholder = "Select deadline" })" />
+                </div>
+            </div>
+
+            <input type="hidden" asp-for="HiringManagerId" />
+
+            <fieldset class="mb-3">
+                <legend>Required Skills</legend>
+                <div class="flex flex-wrap gap-3">
+                    @foreach (var s in skills)
+                    {
+                        var isChecked = Model.RequiredSkillIds.Contains(s.Id);
+                        <label class="inline-flex items-center gap-1.5 text-sm cursor-pointer">
+                            <input type="checkbox" name="RequiredSkillIds" value="@s.Id" checked="@isChecked" class="checkbox checkbox-sm checkbox-primary" />
+                            <span>@s.Name</span>
+                        </label>
+                    }
+                </div>
+            </fieldset>
+
+            <div class="flex items-center gap-2">
+                <button type="submit" class="btn btn-sm btn-primary">Save Changes</button>
+                <a asp-action="Jobs" class="btn btn-sm btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

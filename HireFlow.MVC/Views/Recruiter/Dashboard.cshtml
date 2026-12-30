@@ -1,0 +1,122 @@
+@model HireFlow.Common.DTO.Pipeline.DashboardDTO
+@using HireFlow.Common.DTO.JobPosting
+@using HireFlow.Common.DTOs
+@using HireFlow.Common.Enums
+@using HireFlow.MVC.Models
+
+@{
+    ViewData["Title"] = "Recruiter Dashboard";
+    var recentJobs = ViewBag.RecentJobs as List<JobPostingDTO> ?? new List<JobPostingDTO>();
+    var departments = ViewBag.Departments as List<DepartmentReadDTO> ?? new List<DepartmentReadDTO>();
+    var deptMap = departments.ToDictionary(d => d.Id, d => d.Name);
+    var crumbs = new BreadcrumbViewModel
+    {
+        Items = new List<BreadcrumbItem>
+        {
+            new BreadcrumbItem { Label = "Home", Url = Url.Action("Index", "Home") },
+            new BreadcrumbItem { Label = "Recruiter Dashboard" }
+        }
+    };
+}
+
+<partial name="Partials/_Breadcrumb" model="crumbs" />
+
+<div class="space-y-4">
+    <div class="flex items-center justify-between gap-3 flex-wrap">
+        <div>
+            <h1>Recruiter Dashboard</h1>
+            <p class="text-sm text-ink-secondary m-0 mt-0.5">Manage job postings, review applicants, and move candidates through the pipeline.</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <a asp-action="Pipeline" class="btn btn-sm btn-outline">View Pipeline</a>
+            <a asp-action="Jobs" class="btn btn-sm btn-outline">All Jobs</a>
+            <a asp-action="CreateJob" class="btn btn-sm btn-primary">+ Create Job</a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="card bg-base-100 border border-base-300">
+            <div class="card-body p-4 gap-1">
+                <span class="text-xs text-ink-muted font-medium">Active Jobs</span>
+                <span class="text-2xl font-bold text-ink">@Model.ActiveJobsCount</span>
+            </div>
+        </div>
+        <div class="card bg-base-100 border border-base-300">
+            <div class="card-body p-4 gap-1">
+                <span class="text-xs text-ink-muted font-medium">New Applications</span>
+                <span class="text-2xl font-bold main-blue">@Model.NewApplicationsCount</span>
+            </div>
+        </div>
+        <div class="card bg-base-100 border border-base-300">
+            <div class="card-body p-4 gap-1">
+                <span class="text-xs text-ink-muted font-medium">Pending Screening</span>
+                <span class="text-2xl font-bold text-warning">@Model.PendingScreeningCount</span>
+            </div>
+        </div>
+        <div class="card bg-base-100 border border-base-300">
+            <div class="card-body p-4 gap-1">
+                <span class="text-xs text-ink-muted font-medium">Shortlisted</span>
+                <span class="text-2xl font-bold text-success">@Model.ShortlistedCount</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card bg-base-100 border border-base-300">
+        <div class="card-body p-4 gap-3">
+            <div class="flex items-center justify-between">
+                <h2>Recent Job Postings</h2>
+                <a asp-action="Jobs" class="link link-hover text-sm main-blue">View all</a>
+            </div>
+
+            @if (recentJobs.Count == 0)
+            {
+                <p class="text-sm text-ink-secondary m-0">No job postings found.</p>
+            }
+            else
+            {
+                <div class="overflow-x-auto">
+                    <table class="table table-sm w-full">
+                        <thead>
+                            <tr class="text-xs text-ink-muted border-base-200">
+                                <th>Title</th>
+                                <th>Department</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                                <th>Deadline</th>
+                                <th class="text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var job in recentJobs)
+                            {
+                                var badgeClass = job.Status switch
+                                {
+                                    JobStatus.Active => "badge-soft badge-success",
+                                    JobStatus.Closed => "badge-soft badge-warning",
+                                    JobStatus.Archived => "badge-ghost",
+                                    _ => "badge-soft badge-primary"
+                                };
+                                var deptName = deptMap.TryGetValue(job.DepartmentId, out var dn) ? dn : $"Dept #{job.DepartmentId}";
+                                <tr class="border-base-200">
+                                    <td>
+                                        <a asp-action="JobDetails" asp-route-id="@job.Id" class="font-semibold text-ink hover:underline">@job.Title</a>
+                                    </td>
+                                    <td class="text-sm text-ink-secondary">@deptName</td>
+                                    <td class="text-sm text-ink-secondary">@job.Location</td>
+                                    <td><span class="badge badge-sm @badgeClass">@job.Status</span></td>
+                                    <td class="text-xs text-ink-muted">@(job.Deadline?.ToString("MMM d, yyyy") ?? "-")</td>
+                                    <td class="text-right">
+                                        <div class="inline-flex items-center gap-1">
+                                            <a asp-action="Applicants" asp-route-id="@job.Id" class="btn btn-xs btn-primary">Applicants</a>
+                                            <a asp-action="EditJob" asp-route-id="@job.Id" class="btn btn-xs btn-outline">Edit</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

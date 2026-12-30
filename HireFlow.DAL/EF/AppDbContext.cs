@@ -15,6 +15,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<CandidateActivity> CandidateActivities { get; set; }
     public DbSet<CandidateLink> CandidateLinks { get; set; }
     public DbSet<JobApplication> JobApplications { get; set; }
+    public DbSet<JobPosting> JobPostings { get; set; }
+    public DbSet<JobRequiredSkill> JobRequiredSkills { get; set; }
     public DbSet<Notification> Notifications { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -32,6 +34,18 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         modelBuilder.Entity<CandidateSkill>()
             .HasKey(skill => new { skill.CandidateProfileId, skill.SkillId });
 
+        modelBuilder.Entity<JobPosting>()
+            .HasMany(j => j.RequiredSkills)
+            .WithOne(r => r.JobPosting)
+            .HasForeignKey(r => r.JobPostingId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<JobApplication>()
+            .HasOne<JobPosting>()
+            .WithMany(j => j.Applications)
+            .HasForeignKey(a => a.JobPostingId)
+            .OnDelete(DeleteBehavior.Cascade);
+
         modelBuilder.Entity<JobApplication>()
             .HasOne(a => a.CandidateProfile)
             .WithMany()
@@ -46,6 +60,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             .WithMany()
             .HasForeignKey(n => n.UserId);
 
+        RecruiterDataSeeder.Seed(modelBuilder);
         CandidateDataSeeder.Seed(modelBuilder);
     }
 }

@@ -1,0 +1,95 @@
+@model HireFlow.Common.DTO.JobPosting.JobPostingDTO
+@using HireFlow.Common.DTOs
+@using HireFlow.Common.Enums
+@using HireFlow.MVC.Models
+
+@{
+    ViewData["Title"] = Model.Title;
+    var departments = ViewBag.Departments as List<DepartmentReadDTO> ?? new List<DepartmentReadDTO>();
+    var skills = ViewBag.Skills as List<SkillReadDTO> ?? new List<SkillReadDTO>();
+    var deptName = departments.FirstOrDefault(d => d.Id == Model.DepartmentId)?.Name ?? $"Dept #{Model.DepartmentId}";
+    var skillMap = skills.ToDictionary(s => s.Id, s => s.Name);
+    var badgeClass = Model.Status switch
+    {
+        JobStatus.Active => "badge-soft badge-success",
+        JobStatus.Closed => "badge-soft badge-warning",
+        JobStatus.Archived => "badge-ghost",
+        _ => "badge-soft badge-primary"
+    };
+    var crumbs = new BreadcrumbViewModel
+    {
+        Items = new List<BreadcrumbItem>
+        {
+            new BreadcrumbItem { Label = "Home", Url = Url.Action("Index", "Home") },
+            new BreadcrumbItem { Label = "Recruiter", Url = Url.Action("Dashboard", "Recruiter") },
+            new BreadcrumbItem { Label = "Jobs", Url = Url.Action("Jobs", "Recruiter") },
+            new BreadcrumbItem { Label = Model.Title }
+        }
+    };
+}
+
+<partial name="Partials/_Breadcrumb" model="crumbs" />
+
+<div class="card bg-base-100 border border-base-300 max-w-4xl">
+    <div class="card-body p-4 gap-3">
+        <div class="flex items-start justify-between gap-3 flex-wrap pb-2.5 border-b border-base-200">
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1>@Model.Title</h1>
+                    <span class="badge badge-sm @badgeClass">@Model.Status</span>
+                </div>
+                <div class="text-sm text-ink-secondary mt-0.5">
+                    @deptName &bull; @Model.Location &bull; @Model.JobType
+                    @if (Model.Deadline.HasValue)
+                    {
+                        <span> &bull; Deadline @Model.Deadline.Value.ToString("MMM d, yyyy")</span>
+                    }
+                </div>
+            </div>
+            @if (Model.SalaryMin.HasValue || Model.SalaryMax.HasValue)
+            {
+                <span class="badge badge-md badge-soft badge-success font-medium">
+                    BDT @((Model.SalaryMin ?? 0).ToString("N0"))–@((Model.SalaryMax ?? 0).ToString("N0"))/mo
+                </span>
+            }
+        </div>
+
+        <div class="space-y-3 text-sm">
+            <div>
+                <h2 class="mb-1">Description</h2>
+                <p class="m-0 text-ink-secondary leading-relaxed">@Model.Description</p>
+            </div>
+
+            <div>
+                <h2 class="mb-1">Requirements</h2>
+                <p class="m-0 text-ink-secondary leading-relaxed">@Model.Requirements</p>
+            </div>
+
+            <div>
+                <h2 class="mb-1.5">Required Skills</h2>
+                @if (Model.RequiredSkillIds.Count > 0)
+                {
+                    <div class="flex flex-wrap gap-1.5">
+                        @foreach (var skillId in Model.RequiredSkillIds)
+                        {
+                            var label = skillMap.TryGetValue(skillId, out var name) ? name : $"Skill #{skillId}";
+                            <span class="badge badge-sm badge-soft badge-primary">@label</span>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <span class="text-ink-muted">No required skills specified.</span>
+                }
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 flex-wrap pt-2.5 border-t border-base-200">
+            <a asp-action="Jobs" class="btn btn-sm btn-ghost">&larr; Back to Jobs</a>
+            <div class="flex items-center gap-2">
+                <a asp-action="EditJob" asp-route-id="@Model.Id" class="btn btn-sm btn-outline">Edit Job</a>
+                <a asp-action="Applicants" asp-route-id="@Model.Id" class="btn btn-sm btn-primary">View Applicants</a>
+            </div>
+        </div>
+    </div>
+</div>

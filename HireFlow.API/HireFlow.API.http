@@ -1,6 +1,87 @@
 @HireFlow.API_HostAddress = http://localhost:5174
 
-GET {{HireFlow.API_HostAddress}}/weatherforecast/
+### 1. Recruiter Dashboard
+GET {{HireFlow.API_HostAddress}}/api/Pipeline/dashboard
 Accept: application/json
 
+### 2. Get All Job Postings
+GET {{HireFlow.API_HostAddress}}/api/JobPosting
+Accept: application/json
+
+### 3. Get Single Job Posting
+GET {{HireFlow.API_HostAddress}}/api/JobPosting/1
+Accept: application/json
+
+### 4. Create Job Posting
+POST {{HireFlow.API_HostAddress}}/api/JobPosting
+Content-Type: application/json
+
+{
+  "title": "Senior .NET Developer",
+  "description": "Build ASP.NET Core Web APIs.",
+  "requirements": "C#, .NET, SQL Server",
+  "departmentId": 1,
+  "recruiterId": 1,
+  "hiringManagerId": 2,
+  "salaryMin": 70000,
+  "salaryMax": 110000,
+  "location": "Dhaka",
+  "jobType": 0,
+  "status": 1,
+  "requiredSkillIds": [1, 2, 3]
+}
+
+### 5. Update Job Posting
+PUT {{HireFlow.API_HostAddress}}/api/JobPosting/1
+Content-Type: application/json
+
+{
+  "title": "Senior .NET Developer (Updated)",
+  "description": "Build ASP.NET Core Web APIs and MVC UI.",
+  "requirements": "C#, .NET, SQL Server, ASP.NET Core",
+  "departmentId": 1,
+  "recruiterId": 1,
+  "hiringManagerId": 2,
+  "salaryMin": 80000,
+  "salaryMax": 120000,
+  "location": "Remote",
+  "jobType": 4,
+  "status": 1,
+  "requiredSkillIds": [1, 2, 3, 4]
+}
+
+### 6. Close & Archive Job Posting
+PATCH {{HireFlow.API_HostAddress}}/api/JobPosting/1/close
+
 ###
+PATCH {{HireFlow.API_HostAddress}}/api/JobPosting/1/archive
+
+### 7. Add Applicant (Auto AI Resume Parsing & Match %)
+POST {{HireFlow.API_HostAddress}}/api/Pipeline/applicants
+Content-Type: application/json
+
+{
+  "jobPostingId": 1,
+  "applicantName": "Ayesha Siddiqua",
+  "applicantEmail": "ayesha@example.com",
+  "experienceYears": 4,
+  "education": "B.Sc. in CS",
+  "resumeFileName": "ayesha_resume.txt",
+  "resumeText": "4 years experience in C#, .NET, SQL Server, and ASP.NET Core."
+}
+
+### 8. Get Applicants for Job (with filters)
+GET {{HireFlow.API_HostAddress}}/api/Pipeline/job/1/applicants?minExperience=2
+Accept: application/json
+
+### 9. Move Stage (Applied -> Screening -> Shortlisted)
+PUT {{HireFlow.API_HostAddress}}/api/Pipeline/applicants/1/stage
+Content-Type: application/json
+
+{
+  "newStage": 2,
+  "screeningNotes": "Shortlisted for Hiring Manager interview."
+}
+
+### 10. Download Resume
+GET {{HireFlow.API_HostAddress}}/api/Pipeline/applicants/1/resume

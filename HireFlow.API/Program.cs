@@ -4,6 +4,7 @@ using HireFlow.BLL.Repository.Application;
 using HireFlow.BLL.Repository.Candidate;
 using HireFlow.BLL.Repository.JobBoard;
 using HireFlow.BLL.Repository.Notification;
+using HireFlow.BLL.Repository.Recruiter;
 using HireFlow.BLL.Repository.Storage;
 using HireFlow.BLL.Repository.User;
 using HireFlow.Common.Configuration;
@@ -39,7 +40,9 @@ builder.Services.AddScoped<INotificationService, NotificationService>();
 var geminiSettings = builder.Configuration.GetSection("Gemini").Get<GeminiSettings>() ?? new GeminiSettings();
 builder.Services.AddSingleton(geminiSettings);
 builder.Services.AddHttpClient<IApplicantAIService, ApplicantAIService>();
-builder.Services.AddScoped<IJobBoardService, MockJobBoardService>();
+builder.Services.AddScoped<IJobBoardService, JobBoardService>();
+builder.Services.AddScoped<IJobService, JobService>();
+builder.Services.AddScoped<IPipelineService, PipelineService>();
 
 var app = builder.Build();
 

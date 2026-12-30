@@ -672,6 +672,246 @@ namespace HireFlow.DAL.Migrations
                         });
                 });
 
+            modelBuilder.Entity("HireFlow.DAL.EF.Models.JobPosting", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("Deadline")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DepartmentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int?>("HiringManagerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("JobType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("RecruiterId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Requirements")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<decimal?>("SalaryMax")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("SalaryMin")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("JobPostings");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Deadline = new DateTime(2027, 2, 15, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DepartmentId = 1,
+                            Description = "Build and scale high-throughput ASP.NET Core Web APIs for fintech and logistics partners across Bangladesh.",
+                            HiringManagerId = 2,
+                            JobType = 0,
+                            Location = "Dhaka",
+                            RecruiterId = 1,
+                            Requirements = "2+ years of experience with C#, ASP.NET Core, Entity Framework Core, and SQL Server. Strong understanding of 3-tier architecture and RESTful API design.",
+                            SalaryMax = 110000m,
+                            SalaryMin = 75000m,
+                            Status = 1,
+                            Title = "Software Engineer (.NET)"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2026, 12, 19, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Deadline = new DateTime(2027, 2, 28, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DepartmentId = 2,
+                            Description = "Develop customer-facing portals and internal dashboards connecting React frontends with ASP.NET Core APIs.",
+                            HiringManagerId = 2,
+                            JobType = 0,
+                            Location = "Chattogram",
+                            RecruiterId = 1,
+                            Requirements = "1-3 years of experience with ASP.NET Core, modern JavaScript, and React. Experience building responsive web UIs.",
+                            SalaryMax = 90000m,
+                            SalaryMin = 60000m,
+                            Status = 1,
+                            Title = "Full-Stack Developer (ASP.NET Core & React)"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTime(2026, 12, 22, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Deadline = new DateTime(2027, 3, 10, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DepartmentId = 1,
+                            Description = "Join our Dhaka engineering squad to build internal microservices, write clean EF Core queries, and ship new API endpoints.",
+                            HiringManagerId = 2,
+                            JobType = 0,
+                            Location = "Dhaka",
+                            RecruiterId = 1,
+                            Requirements = "B.Sc. in CSE/SE (fresh graduates welcome). Solid fundamentals in C#, ASP.NET Core MVC/API, and relational databases.",
+                            SalaryMax = 55000m,
+                            SalaryMin = 40000m,
+                            Status = 1,
+                            Title = "Junior Backend Engineer (.NET)"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedAt = new DateTime(2026, 12, 25, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Deadline = new DateTime(2027, 1, 31, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DepartmentId = 3,
+                            Description = "3-month paid remote internship working alongside senior engineers on .NET data pipelines and internal tools.",
+                            HiringManagerId = 2,
+                            JobType = 3,
+                            Location = "Remote",
+                            RecruiterId = 1,
+                            Requirements = "Final-year CSE/SE student or recent graduate familiar with C# and SQL Server.",
+                            SalaryMax = 25000m,
+                            SalaryMin = 15000m,
+                            Status = 1,
+                            Title = "Software Engineering Intern"
+                        });
+                });
+
+            modelBuilder.Entity("HireFlow.DAL.EF.Models.JobRequiredSkill", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsMandatory")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("JobPostingId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SkillId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JobPostingId");
+
+                    b.ToTable("JobRequiredSkills");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            IsMandatory = true,
+                            JobPostingId = 1,
+                            SkillId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            IsMandatory = true,
+                            JobPostingId = 1,
+                            SkillId = 2
+                        },
+                        new
+                        {
+                            Id = 3,
+                            IsMandatory = true,
+                            JobPostingId = 1,
+                            SkillId = 3
+                        },
+                        new
+                        {
+                            Id = 4,
+                            IsMandatory = false,
+                            JobPostingId = 1,
+                            SkillId = 4
+                        },
+                        new
+                        {
+                            Id = 5,
+                            IsMandatory = true,
+                            JobPostingId = 2,
+                            SkillId = 2
+                        },
+                        new
+                        {
+                            Id = 6,
+                            IsMandatory = true,
+                            JobPostingId = 2,
+                            SkillId = 5
+                        },
+                        new
+                        {
+                            Id = 7,
+                            IsMandatory = true,
+                            JobPostingId = 2,
+                            SkillId = 6
+                        },
+                        new
+                        {
+                            Id = 8,
+                            IsMandatory = true,
+                            JobPostingId = 3,
+                            SkillId = 1
+                        },
+                        new
+                        {
+                            Id = 9,
+                            IsMandatory = true,
+                            JobPostingId = 3,
+                            SkillId = 2
+                        },
+                        new
+                        {
+                            Id = 10,
+                            IsMandatory = false,
+                            JobPostingId = 3,
+                            SkillId = 3
+                        },
+                        new
+                        {
+                            Id = 11,
+                            IsMandatory = true,
+                            JobPostingId = 4,
+                            SkillId = 1
+                        },
+                        new
+                        {
+                            Id = 12,
+                            IsMandatory = false,
+                            JobPostingId = 4,
+                            SkillId = 3
+                        });
+                });
+
             modelBuilder.Entity("HireFlow.DAL.EF.Models.Notification", b =>
                 {
                     b.Property<int>("Id")
@@ -803,7 +1043,24 @@ namespace HireFlow.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("HireFlow.DAL.EF.Models.JobPosting", null)
+                        .WithMany("Applications")
+                        .HasForeignKey("JobPostingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("CandidateProfile");
+                });
+
+            modelBuilder.Entity("HireFlow.DAL.EF.Models.JobRequiredSkill", b =>
+                {
+                    b.HasOne("HireFlow.DAL.EF.Models.JobPosting", "JobPosting")
+                        .WithMany("RequiredSkills")
+                        .HasForeignKey("JobPostingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("JobPosting");
                 });
 
             modelBuilder.Entity("HireFlow.DAL.EF.Models.Notification", b =>
@@ -830,6 +1087,13 @@ namespace HireFlow.DAL.Migrations
                     b.Navigation("Projects");
 
                     b.Navigation("Skills");
+                });
+
+            modelBuilder.Entity("HireFlow.DAL.EF.Models.JobPosting", b =>
+                {
+                    b.Navigation("Applications");
+
+                    b.Navigation("RequiredSkills");
                 });
 #pragma warning restore 612, 618
         }
