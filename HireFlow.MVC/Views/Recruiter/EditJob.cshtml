@@ -1,4 +1,4 @@
-@model HireFlow.Common.DTO.JobPosting.UpdateJobPosting
+@model HireFlow.Common.DTOs.UpdateJobPosting
 @using HireFlow.Common.DTOs
 @using HireFlow.Common.Enums
 @using HireFlow.MVC.Models
@@ -81,22 +81,28 @@
             </div>
 
             <div class="row">
-                <div class="col-md-4 mb-2">
+                <div class="col-md-3 mb-2">
                     <label asp-for="SalaryMin" class="form-label">Min Salary (BDT)</label>
                     <input asp-for="SalaryMin" type="number" class="form-control" />
                 </div>
-                <div class="col-md-4 mb-2">
+                <div class="col-md-3 mb-2">
                     <label asp-for="SalaryMax" class="form-label">Max Salary (BDT)</label>
                     <input asp-for="SalaryMax" type="number" class="form-control" />
                 </div>
-                <div class="col-md-4 mb-2">
+                <div class="col-md-3 mb-2">
                     <label asp-for="Deadline" class="form-label"></label>
                     <partial name="Partials/_DatePicker"
                              model="@(new DatePickerViewModel { Id = "Deadline", Name = "Deadline", Value = Model.Deadline?.ToString("yyyy-MM-dd"), Placeholder = "Select deadline" })" />
                 </div>
+                <div class="col-md-3 mb-2">
+                    <label asp-for="HiringManagerId" class="form-label">Hiring Manager</label>
+                    <select asp-for="HiringManagerId" class="form-select">
+                        <option value="">-- Unassigned --</option>
+                        <option value="2">Jannatul (Hiring Manager)</option>
+                        <option value="3">Sohag (Hiring Manager)</option>
+                    </select>
+                </div>
             </div>
-
-            <input type="hidden" asp-for="HiringManagerId" />
 
             <fieldset class="mb-3">
                 <legend>Required Skills</legend>

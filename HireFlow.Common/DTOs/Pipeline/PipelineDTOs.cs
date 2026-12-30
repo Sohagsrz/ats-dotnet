@@ -1,7 +1,7 @@
 using HireFlow.Common.Enums;
 using System;
 
-namespace HireFlow.Common.DTO.Pipeline
+namespace HireFlow.Common.DTOs
 {
     public class ApplicantDTO
     {

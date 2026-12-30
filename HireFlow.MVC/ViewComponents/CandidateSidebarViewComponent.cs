@@ -65,7 +65,12 @@ namespace HireFlow.MVC.ViewComponents
 
                 foreach (var app in visibleApps)
                 {
-                    jobMap.TryGetValue(app.JobPostingId, out var job);
+                    if (!jobMap.TryGetValue(app.JobPostingId, out var job))
+                    {
+                        job = await _jobClient.GetByIdAsync(app.JobPostingId);
+                        if (job != null)
+                            jobMap[app.JobPostingId] = job;
+                    }
                     string? note = null;
 
                     if (app.Id.HasValue && app.SubmissionStatus == CandidateApplicationStatus.Send)

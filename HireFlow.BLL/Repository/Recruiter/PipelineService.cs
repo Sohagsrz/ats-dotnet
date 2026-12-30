@@ -1,12 +1,15 @@
 using HireFlow.BLL.Repository.Notification;
-using HireFlow.Common.DTO.Pipeline;
+using HireFlow.BLL.Repository.Storage;
+using HireFlow.Common.DTOs;
 using HireFlow.Common.Enums;
+using HireFlow.Common.Utilities;
 using HireFlow.DAL.EF;
 using HireFlow.DAL.EF.Models;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace HireFlow.BLL.Repository.Recruiter
 {
@@ -14,13 +17,18 @@ namespace HireFlow.BLL.Repository.Recruiter
     {
         private readonly AppDbContext dbContext;
         private readonly INotificationService notificationService;
+        private readonly IFileStorageService? fileStorageService;
 
         private static readonly IReadOnlyDictionary<int, string> KnownSkills = SkillCatalog.GetNameMap();
 
-        public PipelineService(AppDbContext dbContext, INotificationService notificationService)
+        public PipelineService(
+            AppDbContext dbContext,
+            INotificationService notificationService,
+            IFileStorageService? fileStorageService = null)
         {
             this.dbContext = dbContext;
             this.notificationService = notificationService;
+            this.fileStorageService = fileStorageService;
         }
 
         public DashboardDTO GetDashboard()
@@ -176,20 +184,34 @@ namespace HireFlow.BLL.Repository.Recruiter
             return GetApplicantById(id);
         }
 
-        private static ApplicantDTO MapToApplicantDto(JobApplication app, JobPosting? job)
+        private ApplicantDTO MapToApplicantDto(JobApplication app, JobPosting? job)
         {
             var profile = app.CandidateProfile;
             var candidateSkillIds = profile?.Skills?.Select(s => s.SkillId).ToHashSet() ?? new HashSet<int>();
+            var resumeText = ExtractResumeText(app.ResumeFilePath);
+            var combinedText = string.Join(" ", new[] { app.ApplicationStatement, resumeText }.Where(s => !string.IsNullOrWhiteSpace(s)));
+
             var candidateSkillNames = candidateSkillIds
                 .Where(id => KnownSkills.ContainsKey(id))
                 .Select(id => KnownSkills[id])
                 .ToList();
 
+            if (!string.IsNullOrWhiteSpace(resumeText))
+            {
+                foreach (var kvp in KnownSkills)
+                {
+                    if (!candidateSkillIds.Contains(kvp.Key) && ContainsSkill(resumeText, kvp.Value))
+                    {
+                        candidateSkillNames.Add(kvp.Value);
+                    }
+                }
+            }
+
             var educationText = profile?.Education?.FirstOrDefault() is { } edu
                 ? $"{edu.DegreeName} ({edu.Institution})"
                 : string.Empty;
 
-            var matchPercentage = CalculateMatchPercentage(candidateSkillIds, app.ApplicationStatement, job);
+            var matchPercentage = CalculateMatchPercentage(candidateSkillIds, combinedText, job);
 
             return new ApplicantDTO
             {
@@ -200,7 +222,7 @@ namespace HireFlow.BLL.Repository.Recruiter
                 ApplicantName = profile?.User?.FullName ?? "Candidate",
                 ApplicantEmail = profile?.User?.Email ?? string.Empty,
                 ExperienceYears = profile?.ExperienceYears ?? 0,
-                Skills = string.Join(", ", candidateSkillNames),
+                Skills = string.Join(", ", candidateSkillNames.Distinct(StringComparer.OrdinalIgnoreCase)),
                 Education = educationText,
                 ResumeFileName = app.ResumeFileName ?? string.Empty,
                 HasResume = !string.IsNullOrWhiteSpace(app.ResumeFilePath),
@@ -211,13 +233,43 @@ namespace HireFlow.BLL.Repository.Recruiter
             };
         }
 
-        private static int CalculateMatchPercentage(HashSet<int> candidateSkillIds, string? statement, JobPosting? job)
+        private string ExtractResumeText(string? resumeFilePath)
+        {
+            if (this.fileStorageService == null || string.IsNullOrWhiteSpace(resumeFilePath))
+                return string.Empty;
+
+            try
+            {
+                var physicalPath = this.fileStorageService.GetPhysicalPath(resumeFilePath);
+                return CVTextExtractor.ExtractText(physicalPath);
+            }
+            catch
+            {
+                return string.Empty;
+            }
+        }
+
+        private static bool ContainsSkill(string text, string skillName)
+        {
+            if (string.IsNullOrWhiteSpace(text) || string.IsNullOrWhiteSpace(skillName))
+                return false;
+
+            if (skillName.Length <= 2)
+            {
+                var pattern = $@"(?<![A-Za-z0-9]){Regex.Escape(skillName)}(?![A-Za-z0-9])";
+                return Regex.IsMatch(text, pattern, RegexOptions.IgnoreCase);
+            }
+
+            return text.Contains(skillName, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static int CalculateMatchPercentage(HashSet<int> candidateSkillIds, string? text, JobPosting? job)
         {
             var requiredSkillIds = job?.RequiredSkills?.Select(r => r.SkillId).Distinct().ToList() ?? new List<int>();
             if (requiredSkillIds.Count == 0)
                 return candidateSkillIds.Count > 0 ? 75 : 25;
 
-            var text = statement ?? string.Empty;
+            var safeText = text ?? string.Empty;
             int matched = 0;
             foreach (var reqId in requiredSkillIds)
             {
@@ -226,7 +278,7 @@ namespace HireFlow.BLL.Repository.Recruiter
                     matched++;
                 }
                 else if (KnownSkills.TryGetValue(reqId, out var name) &&
-                         text.Contains(name, StringComparison.OrdinalIgnoreCase))
+                         ContainsSkill(safeText, name))
                 {
                     matched++;
                 }

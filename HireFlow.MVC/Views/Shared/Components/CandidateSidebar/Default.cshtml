@@ -8,7 +8,7 @@
     }
     else
     {
-        @if (Model.ShowProfileCard)
+        @if (Model.ShowProfileCard && !string.IsNullOrWhiteSpace(Model.UserId))
         {
             <partial name="Partials/_SidebarProfileCard" model="Model" />
         }

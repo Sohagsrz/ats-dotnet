@@ -152,7 +152,7 @@ namespace HireFlow.BLL.Repository.Application
                 this.dbContext.SaveChanges();
             }
 
-            this.notificationService.Create(userId, $"Your application for Job #{dto.JobPostingId} has been submitted.");
+            this.notificationService.Create(userId, $"Your draft application for Job #{dto.JobPostingId} has been saved.");
 
             return (true, null, this.mapper.Map<JobApplicationReadDTO>(data));
         }
