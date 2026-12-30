@@ -21,7 +21,6 @@
     <ProjectReference Include="..\HireFlow.BLL\HireFlow.BLL.csproj" />
     <ProjectReference Include="..\HireFlow.Common\HireFlow.Common.csproj" />
     <ProjectReference Include="..\HireFlow.DAL\HireFlow.DAL.csproj" />
-    <ProjectReference Include="..\HireFlow.MVC\HireFlow.MVC.csproj" />
   </ItemGroup>
 
 </Project>

@@ -141,17 +141,8 @@ public class AdminService : IAdminService
         return true;
     }
 
-    public List<DepartmentDTO> GetDepartments()
-    {
-        var list = _db.Departments.AsNoTracking().OrderBy(d => d.Name).ToList();
-        return _mapper.Map<List<DepartmentDTO>>(list);
-    }
-
-    public DepartmentDTO? GetDepartmentById(int id)
-    {
-        var entity = _db.Departments.AsNoTracking().FirstOrDefault(d => d.Id == id);
-        return entity == null ? null : _mapper.Map<DepartmentDTO>(entity);
-    }
+    public List<DepartmentDTO> GetDepartments() =>
+        _mapper.Map<List<DepartmentDTO>>(_db.Departments.AsNoTracking().OrderBy(d => d.Name).ToList());
 
     public DepartmentDTO CreateDepartment(DepartmentUpsertDTO dto, string actorUserId)
     {
@@ -191,17 +182,8 @@ public class AdminService : IAdminService
         return true;
     }
 
-    public List<SkillDTO> GetSkills()
-    {
-        var list = _db.Skills.AsNoTracking().OrderBy(s => s.Category).ThenBy(s => s.Name).ToList();
-        return _mapper.Map<List<SkillDTO>>(list);
-    }
-
-    public SkillDTO? GetSkillById(int id)
-    {
-        var entity = _db.Skills.AsNoTracking().FirstOrDefault(s => s.Id == id);
-        return entity == null ? null : _mapper.Map<SkillDTO>(entity);
-    }
+    public List<SkillDTO> GetSkills() =>
+        _mapper.Map<List<SkillDTO>>(_db.Skills.AsNoTracking().OrderBy(s => s.Category).ThenBy(s => s.Name).ToList());
 
     public SkillDTO CreateSkill(SkillUpsertDTO dto, string actorUserId)
     {

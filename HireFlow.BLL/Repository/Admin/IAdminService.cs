@@ -11,13 +11,11 @@ public interface IAdminService
     bool UpdateUserRole(string targetUserId, string role, string actorUserId);
 
     List<DepartmentDTO> GetDepartments();
-    DepartmentDTO? GetDepartmentById(int id);
     DepartmentDTO CreateDepartment(DepartmentUpsertDTO dto, string actorUserId);
     bool UpdateDepartment(int id, DepartmentUpsertDTO dto, string actorUserId);
     bool DeleteDepartment(int id, string actorUserId);
 
     List<SkillDTO> GetSkills();
-    SkillDTO? GetSkillById(int id);
     SkillDTO CreateSkill(SkillUpsertDTO dto, string actorUserId);
     bool UpdateSkill(int id, SkillUpsertDTO dto, string actorUserId);
     bool DeleteSkill(int id, string actorUserId);
