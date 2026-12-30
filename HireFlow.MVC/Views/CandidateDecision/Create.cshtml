@@ -1,81 +1,70 @@
 ﻿@model HireFlow.Common.DTOs.CreateCandidateDecisionDto
 @using HireFlow.Common.DTOs
+@using HireFlow.Common.Enums
 @using HireFlow.MVC.Models
+@using System.Linq
 
 @{
     ViewData["Title"] = "Make Candidate Decision";
     var applicants = ViewBag.Applicants as List<ApplicantDTO> ?? new List<ApplicantDTO>();
-    var crumbs = new BreadcrumbViewModel
+    var appOptions = applicants.Select(a => new SelectOptionDTO
     {
-        Items = new List<BreadcrumbItem>
-        {
-            new BreadcrumbItem { Label = "Home", Url = Url.Action("Index", "Home") },
-            new BreadcrumbItem { Label = "Hiring Manager", Url = Url.Action("Index", "Dashboard") },
-            new BreadcrumbItem { Label = "Decisions", Url = Url.Action("Index", "CandidateDecision") },
-            new BreadcrumbItem { Label = "Create" }
-        }
-    };
+        Value = a.Id.ToString(),
+        Label = $"{a.ApplicantName} — {a.JobTitle} ({StageCatalog.GetDisplayName(a.Stage)})",
+        Category = a.DepartmentName
+    }).ToList();
+    var decisionOptions = CandidateDecisionCatalog.GetOptions();
 }
 
-<partial name="Partials/_Breadcrumb" model="crumbs" />
+<div class="space-y-4 max-w-3xl">
+    <div class="flex items-center justify-between">
+        <h1 class="text-xl font-bold text-ink">@ViewData["Title"]</h1>
+        <a asp-action="Index" class="btn btn-sm btn-outline border-base-300 bg-base-100 h-8 min-h-8 text-xs">Cancel</a>
+    </div>
 
-<div class="card bg-base-100 border border-base-300 max-w-3xl">
-    <div class="card-body p-4">
-        <div class="flex items-center justify-between mb-3">
-            <h1>@ViewData["Title"]</h1>
-            <a asp-action="Index" class="btn btn-sm btn-outline">Cancel</a>
+    <div class="card bg-base-100 border border-base-300 rounded-xl overflow-visible">
+        <div class="card-body p-5 overflow-visible">
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-error alert-soft text-sm mb-3">@ViewBag.Error</div>
+            }
+
+            <form asp-action="Create" method="post" class="hf-default-form space-y-3">
+                @Html.AntiForgeryToken()
+
+                <div>
+                    <label class="form-label">Candidate Application</label>
+                    @if (appOptions.Count > 0)
+                    {
+                        <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "dc-create-app", InputName = "JobApplicationId", Placeholder = "Search and select candidate...", SearchPlaceholder = "Search candidate or job...", Options = appOptions, SelectedValues = Model?.JobApplicationId > 0 ? new List<string> { Model.JobApplicationId.ToString() } : new List<string>(), IsMultiSelect = false, MenuWidthClass = "w-full" })" />
+                    }
+                    else
+                    {
+                        <input asp-for="JobApplicationId" type="number" min="1" class="form-control" required />
+                    }
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                        <label class="form-label">Decision</label>
+                        <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "dc-create-decision", InputName = "Decision", Placeholder = "Select decision...", SearchPlaceholder = "Search decision...", Options = decisionOptions, SelectedValues = string.IsNullOrWhiteSpace(Model?.Decision) ? new List<string>() : new List<string> { Model.Decision }, IsMultiSelect = false, MenuWidthClass = "w-full" })" />
+                    </div>
+                    <div>
+                        <label asp-for="DecisionBy" class="form-label">Decision By</label>
+                        <input asp-for="DecisionBy" class="form-control" placeholder="e.g. Jannatul Ferdous" required />
+                    </div>
+                </div>
+
+                <div>
+                    <label asp-for="Remarks" class="form-label">Remarks</label>
+                    <textarea asp-for="Remarks" rows="3" class="form-control"></textarea>
+                </div>
+
+                <div class="flex items-center gap-2 pt-2">
+                    <button type="submit" class="btn btn-sm btn-primary h-8 min-h-8 px-4 rounded-lg text-xs">Submit Decision</button>
+                    <a asp-action="Index" class="btn btn-sm btn-outline border-base-300 h-8 min-h-8 px-4 rounded-lg text-xs">Cancel</a>
+                </div>
+            </form>
         </div>
-
-        @if (ViewBag.Error != null)
-        {
-            <div class="alert alert-error alert-soft text-sm mb-3">@ViewBag.Error</div>
-        }
-
-        <form asp-action="Create" method="post" class="hf-default-form">
-            @Html.AntiForgeryToken()
-
-            <div class="mb-2.5">
-                <label asp-for="JobApplicationId" class="form-label">Candidate Application</label>
-                @if (applicants.Count > 0)
-                {
-                    <select asp-for="JobApplicationId" class="form-select" required>
-                        <option value="">-- Select candidate --</option>
-                        @foreach (var app in applicants)
-                        {
-                            <option value="@app.Id">@app.ApplicantName — @app.JobTitle (@app.Stage)</option>
-                        }
-                    </select>
-                }
-                else
-                {
-                    <input asp-for="JobApplicationId" type="number" min="1" class="form-control" required />
-                }
-            </div>
-
-            <div class="row">
-                <div class="col-md-6 mb-2.5">
-                    <label asp-for="Decision" class="form-label">Decision</label>
-                    <select asp-for="Decision" class="form-select" required>
-                        <option value="">-- Select decision --</option>
-                        <option value="Selected">Selected</option>
-                        <option value="Rejected">Rejected</option>
-                    </select>
-                </div>
-                <div class="col-md-6 mb-2.5">
-                    <label asp-for="DecisionBy" class="form-label">Decision By</label>
-                    <input asp-for="DecisionBy" class="form-control" placeholder="e.g. Jannatul Ferdous" required />
-                </div>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="Remarks" class="form-label">Remarks</label>
-                <textarea asp-for="Remarks" rows="3" class="form-control"></textarea>
-            </div>
-
-            <div class="flex items-center gap-2">
-                <button type="submit" class="btn btn-sm btn-primary">Submit Decision</button>
-                <a asp-action="Index" class="btn btn-sm btn-outline">Cancel</a>
-            </div>
-        </form>
     </div>
 </div>

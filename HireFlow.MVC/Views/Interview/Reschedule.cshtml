@@ -1,101 +1,92 @@
 ﻿@model HireFlow.Common.DTOs.CreateInterviewDto
 @using HireFlow.Common.DTOs
+@using HireFlow.Common.Enums
 @using HireFlow.MVC.Models
+@using System.Linq
 
 @{
     ViewData["Title"] = "Reschedule Interview";
     var interviewId = (int)(ViewBag.InterviewId ?? 0);
     var applicants = ViewBag.Applicants as List<ApplicantDTO> ?? new List<ApplicantDTO>();
-    var crumbs = new BreadcrumbViewModel
+    var appOptions = applicants.Select(a => new SelectOptionDTO
     {
-        Items = new List<BreadcrumbItem>
-        {
-            new BreadcrumbItem { Label = "Home", Url = Url.Action("Index", "Home") },
-            new BreadcrumbItem { Label = "Hiring Manager", Url = Url.Action("Index", "Dashboard") },
-            new BreadcrumbItem { Label = "Interviews", Url = Url.Action("Index", "Interview") },
-            new BreadcrumbItem { Label = "Reschedule" }
-        }
-    };
+        Value = a.Id.ToString(),
+        Label = $"{a.ApplicantName} — {a.JobTitle} ({StageCatalog.GetDisplayName(a.Stage)})",
+        Category = a.DepartmentName
+    }).ToList();
+    var modeOptions = InterviewModeCatalog.GetOptions();
 }
 
-<partial name="Partials/_Breadcrumb" model="crumbs" />
+<div class="space-y-4 max-w-3xl">
+    <div class="flex items-center justify-between">
+        <h1 class="text-xl font-bold text-ink">@ViewData["Title"]</h1>
+        <a asp-action="Index" class="btn btn-sm btn-outline border-base-300 bg-base-100 h-8 min-h-8 text-xs">Cancel</a>
+    </div>
 
-<div class="card bg-base-100 border border-base-300 max-w-3xl">
-    <div class="card-body p-4">
-        <div class="flex items-center justify-between mb-3">
-            <h1>@ViewData["Title"]</h1>
-            <a asp-action="Index" class="btn btn-sm btn-outline">Cancel</a>
+    <div class="card bg-base-100 border border-base-300 rounded-xl overflow-visible">
+        <div class="card-body p-5 overflow-visible">
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-error alert-soft text-sm mb-3">@ViewBag.Error</div>
+            }
+
+            <form asp-action="Reschedule" asp-route-id="@interviewId" method="post" class="hf-default-form space-y-3">
+                @Html.AntiForgeryToken()
+
+                <div>
+                    <label class="form-label">Candidate Application</label>
+                    @if (appOptions.Count > 0)
+                    {
+                        <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "iv-resched-app", InputName = "JobApplicationId", Placeholder = "Select candidate...", SearchPlaceholder = "Search candidate or job...", Options = appOptions, SelectedValues = new List<string> { Model.JobApplicationId.ToString() }, IsMultiSelect = false, MenuWidthClass = "w-full" })" />
+                    }
+                    else
+                    {
+                        <input asp-for="JobApplicationId" type="number" min="1" class="form-control" required />
+                    }
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                        <label asp-for="InterviewerId" class="form-label">Interviewer Name / ID</label>
+                        <input asp-for="InterviewerId" class="form-control" required />
+                    </div>
+                    <div>
+                        <label class="form-label">Mode</label>
+                        <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "iv-resched-mode", InputName = "Mode", Placeholder = "Select mode...", SearchPlaceholder = "Search mode...", Options = modeOptions, SelectedValues = new List<string> { Model.Mode }, IsMultiSelect = false, MenuWidthClass = "w-full" })" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div>
+                        <label asp-for="ScheduledDate" class="form-label">Date</label>
+                        <partial name="Partials/_DatePicker"
+                                 model="@(new DatePickerViewModel { Id = "ScheduledDate", Name = "ScheduledDate", Value = Model.ScheduledDate.ToString("yyyy-MM-dd"), Placeholder = "Select date" })" />
+                    </div>
+                    <div>
+                        <label for="StartTime" class="form-label">Start Time</label>
+                        <input id="StartTime" name="StartTime" type="time" class="form-control" value="@Model.StartTime.ToString(@"hh\:mm")" required />
+                    </div>
+                    <div>
+                        <label for="EndTime" class="form-label">End Time</label>
+                        <input id="EndTime" name="EndTime" type="time" class="form-control" value="@Model.EndTime.ToString(@"hh\:mm")" required />
+                    </div>
+                </div>
+
+                <div>
+                    <label asp-for="MeetingLinkOrLocation" class="form-label">Meeting Link / Location</label>
+                    <input asp-for="MeetingLinkOrLocation" class="form-control" />
+                </div>
+
+                <div>
+                    <label asp-for="Notes" class="form-label">Notes</label>
+                    <textarea asp-for="Notes" rows="3" class="form-control"></textarea>
+                </div>
+
+                <div class="flex items-center gap-2 pt-2">
+                    <button type="submit" class="btn btn-sm btn-primary h-8 min-h-8 px-4 rounded-lg text-xs">Save Changes</button>
+                    <a asp-action="Index" class="btn btn-sm btn-outline border-base-300 h-8 min-h-8 px-4 rounded-lg text-xs">Cancel</a>
+                </div>
+            </form>
         </div>
-
-        @if (ViewBag.Error != null)
-        {
-            <div class="alert alert-error alert-soft text-sm mb-3">@ViewBag.Error</div>
-        }
-
-        <form asp-action="Reschedule" asp-route-id="@interviewId" method="post" class="hf-default-form">
-            @Html.AntiForgeryToken()
-
-            <div class="mb-2.5">
-                <label asp-for="JobApplicationId" class="form-label">Candidate Application</label>
-                @if (applicants.Count > 0)
-                {
-                    <select asp-for="JobApplicationId" class="form-select" required>
-                        @foreach (var app in applicants)
-                        {
-                            <option value="@app.Id">@app.ApplicantName — @app.JobTitle (@app.Stage)</option>
-                        }
-                    </select>
-                }
-                else
-                {
-                    <input asp-for="JobApplicationId" type="number" min="1" class="form-control" required />
-                }
-            </div>
-
-            <div class="row">
-                <div class="col-md-6 mb-2.5">
-                    <label asp-for="InterviewerId" class="form-label">Interviewer Name / ID</label>
-                    <input asp-for="InterviewerId" class="form-control" required />
-                </div>
-                <div class="col-md-6 mb-2.5">
-                    <label asp-for="Mode" class="form-label">Mode</label>
-                    <select asp-for="Mode" class="form-select" required>
-                        <option value="Online">Online</option>
-                        <option value="Onsite">Onsite</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="col-md-4 mb-2.5">
-                    <label asp-for="ScheduledDate" class="form-label">Date</label>
-                    <partial name="Partials/_DatePicker"
-                             model="@(new DatePickerViewModel { Id = "ScheduledDate", Name = "ScheduledDate", Value = Model.ScheduledDate.ToString("yyyy-MM-dd"), Placeholder = "Select date" })" />
-                </div>
-                <div class="col-md-4 mb-2.5">
-                    <label for="StartTime" class="form-label">Start Time</label>
-                    <input id="StartTime" name="StartTime" type="time" class="form-control" value="@Model.StartTime.ToString(@"hh\:mm")" required />
-                </div>
-                <div class="col-md-4 mb-2.5">
-                    <label for="EndTime" class="form-label">End Time</label>
-                    <input id="EndTime" name="EndTime" type="time" class="form-control" value="@Model.EndTime.ToString(@"hh\:mm")" required />
-                </div>
-            </div>
-
-            <div class="mb-2.5">
-                <label asp-for="MeetingLinkOrLocation" class="form-label">Meeting Link / Location</label>
-                <input asp-for="MeetingLinkOrLocation" class="form-control" />
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="Notes" class="form-label">Notes</label>
-                <textarea asp-for="Notes" rows="3" class="form-control"></textarea>
-            </div>
-
-            <div class="flex items-center gap-2">
-                <button type="submit" class="btn btn-sm btn-primary">Save Changes</button>
-                <a asp-action="Index" class="btn btn-sm btn-outline">Cancel</a>
-            </div>
-        </form>
     </div>
 </div>

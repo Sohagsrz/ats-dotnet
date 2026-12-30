@@ -30,18 +30,22 @@ namespace HireFlow.BLL.Repository.HiringManager
                     .ThenInclude(i => i!.JobApplication)
                         .ThenInclude(a => a!.CandidateProfile)
                             .ThenInclude(p => p!.User)
+                .Include(e => e.Interview)
+                    .ThenInclude(i => i!.JobApplication)
+                        .ThenInclude(a => a!.CandidateProfile)
+                            .ThenInclude(p => p!.Skills)
                 .OrderByDescending(e => e.EvaluatedAt)
                 .ToListAsync();
 
-            var jobTitles = await _context.JobPostings
+            var jobs = await _context.JobPostings
                 .AsNoTracking()
-                .ToDictionaryAsync(j => j.Id, j => j.Title);
+                .ToDictionaryAsync(j => j.Id);
 
             return evaluations.Select(e =>
             {
                 var jobId = e.Interview?.JobApplication?.JobPostingId ?? 0;
-                var title = jobTitles.TryGetValue(jobId, out var t) ? t : $"Job #{jobId}";
-                return MapToDto(e, title);
+                jobs.TryGetValue(jobId, out var job);
+                return MapToDto(e, job);
             }).ToList();
         }
 
@@ -53,14 +57,18 @@ namespace HireFlow.BLL.Repository.HiringManager
                     .ThenInclude(i => i!.JobApplication)
                         .ThenInclude(a => a!.CandidateProfile)
                             .ThenInclude(p => p!.User)
+                .Include(e => e.Interview)
+                    .ThenInclude(i => i!.JobApplication)
+                        .ThenInclude(a => a!.CandidateProfile)
+                            .ThenInclude(p => p!.Skills)
                 .FirstOrDefaultAsync(x => x.Id == id);
 
             if (evaluation == null)
                 return null;
 
             var jobId = evaluation.Interview?.JobApplication?.JobPostingId;
-            var title = await GetJobTitleAsync(jobId);
-            return MapToDto(evaluation, title);
+            var job = await GetJobAsync(jobId);
+            return MapToDto(evaluation, job);
         }
 
         public async Task<List<CandidateEvaluationDto>> GetByInterviewAsync(int interviewId)
@@ -71,19 +79,23 @@ namespace HireFlow.BLL.Repository.HiringManager
                     .ThenInclude(i => i!.JobApplication)
                         .ThenInclude(a => a!.CandidateProfile)
                             .ThenInclude(p => p!.User)
+                .Include(e => e.Interview)
+                    .ThenInclude(i => i!.JobApplication)
+                        .ThenInclude(a => a!.CandidateProfile)
+                            .ThenInclude(p => p!.Skills)
                 .Where(x => x.InterviewId == interviewId)
                 .OrderByDescending(x => x.EvaluatedAt)
                 .ToListAsync();
 
-            var jobTitles = await _context.JobPostings
+            var jobs = await _context.JobPostings
                 .AsNoTracking()
-                .ToDictionaryAsync(j => j.Id, j => j.Title);
+                .ToDictionaryAsync(j => j.Id);
 
             return evaluations.Select(e =>
             {
                 var jobId = e.Interview?.JobApplication?.JobPostingId ?? 0;
-                var title = jobTitles.TryGetValue(jobId, out var t) ? t : $"Job #{jobId}";
-                return MapToDto(e, title);
+                jobs.TryGetValue(jobId, out var job);
+                return MapToDto(e, job);
             }).ToList();
         }
 
@@ -132,7 +144,8 @@ namespace HireFlow.BLL.Repository.HiringManager
 
             await _context.SaveChangesAsync();
 
-            var jobTitle = await GetJobTitleAsync(interview.JobApplication?.JobPostingId);
+            var job = await GetJobAsync(interview.JobApplication?.JobPostingId);
+            var jobTitle = job?.Title ?? "the position";
             if (_notificationService != null &&
                 interview.JobApplication?.CandidateProfile != null &&
                 !string.IsNullOrWhiteSpace(interview.JobApplication.CandidateProfile.UserId))
@@ -142,7 +155,7 @@ namespace HireFlow.BLL.Repository.HiringManager
                     $"Your interview evaluation for {jobTitle} has been completed.");
             }
 
-            return (await GetByIdAsync(evaluation.Id)) ?? MapToDto(evaluation, jobTitle);
+            return (await GetByIdAsync(evaluation.Id)) ?? MapToDto(evaluation, job);
         }
 
         public double CalculateOverallScore(
@@ -178,15 +191,14 @@ namespace HireFlow.BLL.Repository.HiringManager
             return "Reject";
         }
 
-        private async Task<string> GetJobTitleAsync(int? jobPostingId)
+        private async Task<JobPosting?> GetJobAsync(int? jobPostingId)
         {
             if (!jobPostingId.HasValue)
-                return "the position";
+                return null;
 
             return await _context.JobPostings
-                .Where(j => j.Id == jobPostingId.Value)
-                .Select(j => j.Title)
-                .FirstOrDefaultAsync() ?? $"Job #{jobPostingId.Value}";
+                .AsNoTracking()
+                .FirstOrDefaultAsync(j => j.Id == jobPostingId.Value);
         }
 
         private static void ValidateScore(int score)
@@ -199,15 +211,26 @@ namespace HireFlow.BLL.Repository.HiringManager
             }
         }
 
-        private static CandidateEvaluationDto MapToDto(CandidateEvaluation evaluation, string jobTitle)
+        private static CandidateEvaluationDto MapToDto(CandidateEvaluation evaluation, JobPosting? job)
         {
+            var skillMap = SkillCatalog.GetNameMap();
+            var skills = evaluation.Interview?.JobApplication?.CandidateProfile?.Skills?
+                .Where(s => skillMap.ContainsKey(s.SkillId))
+                .Select(s => skillMap[s.SkillId])
+                .Distinct(StringComparer.OrdinalIgnoreCase) ?? Enumerable.Empty<string>();
+
             return new CandidateEvaluationDto
             {
                 Id = evaluation.Id,
                 InterviewId = evaluation.InterviewId,
                 JobApplicationId = evaluation.Interview?.JobApplicationId ?? 0,
+                JobPostingId = job?.Id ?? evaluation.Interview?.JobApplication?.JobPostingId ?? 0,
                 CandidateName = evaluation.Interview?.JobApplication?.CandidateProfile?.User?.FullName ?? string.Empty,
-                JobTitle = jobTitle,
+                JobTitle = job?.Title ?? $"Job #{evaluation.Interview?.JobApplication?.JobPostingId ?? 0}",
+                DepartmentName = job != null ? DepartmentCatalog.GetName(job.DepartmentId) : string.Empty,
+                Location = job?.Location ?? string.Empty,
+                JobType = job != null ? JobTypeCatalog.GetDisplayName(job.JobType) : string.Empty,
+                Skills = string.Join(", ", skills),
                 EvaluatorId = evaluation.EvaluatorId,
                 TechnicalScore = evaluation.TechnicalScore,
                 CommunicationScore = evaluation.CommunicationScore,

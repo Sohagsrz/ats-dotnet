@@ -8,6 +8,10 @@ namespace HireFlow.Common.DTOs
         public int Id { get; set; }
         public int JobPostingId { get; set; }
         public string JobTitle { get; set; } = string.Empty;
+        public int DepartmentId { get; set; }
+        public string DepartmentName { get; set; } = string.Empty;
+        public string Location { get; set; } = string.Empty;
+        public string JobType { get; set; } = string.Empty;
         public string UserId { get; set; } = string.Empty;
         public string ApplicantName { get; set; } = string.Empty;
         public string ApplicantEmail { get; set; } = string.Empty;

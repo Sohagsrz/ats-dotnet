@@ -657,4 +657,848 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
     }
+
+    // Helper: show dynamic DaisyUI toast
+    const showToast = (message, isError = false) => {
+        let container = document.getElementById("hf-toast-container");
+        if (!container) {
+            container = document.createElement("div");
+            container.id = "hf-toast-container";
+            container.className = "toast toast-bottom toast-end z-50";
+            document.body.appendChild(container);
+        }
+        const toast = document.createElement("div");
+        toast.setAttribute("data-hf-toast", "");
+        toast.className = `alert ${isError ? "alert-error" : "alert-success"} shadow-md text-sm py-2.5 px-4 rounded-xl`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.style.transition = "opacity 0.25s ease, transform 0.25s ease";
+            toast.style.opacity = "0";
+            toast.style.transform = "translateY(8px)";
+            setTimeout(() => toast.remove(), 260);
+        }, 3200);
+    };
+
+    // Reusable Left-Side Filter Sidebar + live JS search + pagination
+    document.querySelectorAll("[data-hf-filter-sidebar]").forEach(sidebar => {
+        const targetSel = sidebar.getAttribute("data-target");
+        const listEl = targetSel ? document.querySelector(targetSel) : null;
+        if (!listEl) return;
+
+        const searchInput = sidebar.querySelector("[data-hf-filter-search]");
+        const clearBtn = sidebar.querySelector("[data-hf-filter-clear]");
+        const groups = Array.from(sidebar.querySelectorAll("[data-hf-filter-group]"));
+        const checkboxes = Array.from(sidebar.querySelectorAll("[data-hf-filter-checkbox]"));
+        const items = Array.from(listEl.querySelectorAll("[data-hf-filter-item]"));
+        const section = sidebar.closest(".grid") || document;
+        const countEl = section.querySelector("[data-hf-filter-count]");
+        const emptyEl = section.querySelector("[data-hf-filter-empty]");
+        const paginationEl = section.querySelector("[data-hf-pagination]");
+        const pageSize = Number(sidebar.getAttribute("data-page-size") || 0);
+        let currentPage = 1;
+
+        const renderPagination = totalPages => {
+            if (!paginationEl || pageSize <= 0) return;
+            paginationEl.innerHTML = "";
+            if (totalPages <= 1) return;
+
+            const join = document.createElement("div");
+            join.className = "join";
+
+            const makeBtn = (label, page, disabled, active) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.textContent = label;
+                btn.disabled = disabled;
+                btn.className = `join-item btn btn-sm ${active ? "btn-primary" : "btn-outline bg-base-100 border-base-300"}`;
+                if (!disabled && !active) {
+                    btn.addEventListener("click", () => {
+                        currentPage = page;
+                        applyFilters(false);
+                        listEl.scrollIntoView({ behavior: "smooth", block: "start" });
+                    });
+                }
+                return btn;
+            };
+
+            join.appendChild(makeBtn("Prev", Math.max(1, currentPage - 1), currentPage <= 1, false));
+            for (let p = 1; p <= totalPages; p++) {
+                join.appendChild(makeBtn(String(p), p, false, p === currentPage));
+            }
+            join.appendChild(makeBtn("Next", Math.min(totalPages, currentPage + 1), currentPage >= totalPages, false));
+            paginationEl.appendChild(join);
+        };
+
+        const applyFilters = (resetPage = true) => {
+            if (resetPage) currentPage = 1;
+            const query = (searchInput ? searchInput.value : "").trim().toLowerCase();
+
+            const activeGroups = groups.map(g => {
+                const key = g.getAttribute("data-hf-filter-group");
+                const mode = g.getAttribute("data-match-mode") || "exact";
+                const checked = Array.from(g.querySelectorAll("[data-hf-filter-checkbox]:checked"))
+                    .map(cb => cb.value.trim().toLowerCase());
+                return { key, mode, checked };
+            }).filter(g => g.checked.length > 0);
+
+            const matched = items.filter(item => {
+                const haystack = (item.getAttribute("data-search") || "").toLowerCase();
+                if (query && !haystack.includes(query)) return false;
+
+                for (const grp of activeGroups) {
+                    const rawVal = (item.getAttribute(`data-${grp.key}`) || "").toLowerCase();
+                    if (grp.mode === "contains") {
+                        const tokens = rawVal.split(",").map(t => t.trim()).filter(Boolean);
+                        if (!grp.checked.some(c => tokens.includes(c) || rawVal.includes(c))) return false;
+                    } else if (grp.mode === "min") {
+                        const numVal = Number(rawVal || 0);
+                        const minRequired = Math.min(...grp.checked.map(c => Number(c || 0)));
+                        if (numVal < minRequired) return false;
+                    } else {
+                        if (!grp.checked.includes(rawVal)) return false;
+                    }
+                }
+                return true;
+            });
+
+            if (countEl) countEl.textContent = String(matched.length);
+            if (emptyEl) emptyEl.classList.toggle("hidden", matched.length > 0);
+
+            items.forEach(it => it.classList.add("hidden"));
+
+            if (pageSize > 0) {
+                const totalPages = Math.max(1, Math.ceil(matched.length / pageSize));
+                if (currentPage > totalPages) currentPage = totalPages;
+                const start = (currentPage - 1) * pageSize;
+                matched.slice(start, start + pageSize).forEach(it => it.classList.remove("hidden"));
+                renderPagination(totalPages);
+            } else {
+                matched.forEach(it => it.classList.remove("hidden"));
+            }
+        };
+
+        if (searchInput) {
+            searchInput.addEventListener("input", () => applyFilters(true));
+        }
+
+        checkboxes.forEach(cb => {
+            cb.addEventListener("change", () => applyFilters(true));
+        });
+
+        if (clearBtn) {
+            clearBtn.addEventListener("click", () => {
+                if (searchInput) searchInput.value = "";
+                checkboxes.forEach(cb => { cb.checked = false; });
+                applyFilters(true);
+            });
+        }
+
+        applyFilters(true);
+    });
+
+    // Trello/Kanban drag-and-drop Recruitment Pipeline
+    const kanbanRoot = document.getElementById("hf-kanban-root");
+    if (kanbanRoot) {
+        const updateUrl = kanbanRoot.getAttribute("data-update-url");
+        const tokenInput = document.querySelector("#hf-kanban-token-form input[name='__RequestVerificationToken']");
+        const searchInput = document.getElementById("hf-kanban-search");
+        const matchLabel = document.getElementById("hf-kanban-match-label");
+        const totalEl = document.getElementById("hf-kanban-total");
+        let minMatch = 0;
+        let draggedCard = null;
+
+        const refreshKanbanCounts = () => {
+            let totalVisible = 0;
+            kanbanRoot.querySelectorAll("[data-stage-col]").forEach(col => {
+                const dropzone = col.querySelector("[data-stage-dropzone]");
+                const countBadge = col.querySelector("[data-stage-count]");
+                const emptyBox = col.querySelector("[data-stage-empty]");
+                const visibleCards = dropzone
+                    ? Array.from(dropzone.querySelectorAll("[data-hf-kanban-card]:not(.hidden)"))
+                    : [];
+                totalVisible += visibleCards.length;
+                if (countBadge) countBadge.textContent = String(visibleCards.length);
+                if (emptyBox) emptyBox.classList.toggle("hidden", visibleCards.length > 0);
+            });
+            if (totalEl) totalEl.textContent = String(totalVisible);
+        };
+
+        const filterKanban = () => {
+            const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
+            kanbanRoot.querySelectorAll("[data-hf-kanban-card]").forEach(card => {
+                const text = (card.getAttribute("data-search") || "").toLowerCase();
+                const score = Number(card.getAttribute("data-match") || 0);
+                const show = (!q || text.includes(q)) && score >= minMatch;
+                card.classList.toggle("hidden", !show);
+            });
+            refreshKanbanCounts();
+        };
+
+        const moveCardToStage = async (card, targetStage) => {
+            if (!card || !targetStage) return;
+            const currentStage = card.getAttribute("data-stage");
+            if (currentStage === targetStage) return;
+
+            const appId = card.getAttribute("data-app-id");
+            const targetZone = kanbanRoot.querySelector(`[data-stage-dropzone="${targetStage}"]`);
+            if (!targetZone) return;
+
+            const prevZone = card.parentElement;
+            const prevEmpty = targetZone.querySelector("[data-stage-empty]");
+            targetZone.insertBefore(card, prevEmpty);
+            card.setAttribute("data-stage", targetStage);
+            card.querySelectorAll("[data-hf-kanban-move]").forEach(b => {
+                b.classList.toggle("active", b.getAttribute("data-target-stage") === targetStage);
+            });
+            refreshKanbanCounts();
+
+            try {
+                const body = new URLSearchParams();
+                body.append("applicationId", appId);
+                body.append("newStage", targetStage);
+                if (tokenInput) body.append("__RequestVerificationToken", tokenInput.value);
+
+                const res = await fetch(updateUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: body.toString(),
+                    credentials: "same-origin"
+                });
+
+                if (!res.ok) throw new Error("Failed to update stage");
+                showToast(`Candidate moved to ${targetStage}.`);
+            } catch {
+                if (prevZone) {
+                    const origEmpty = prevZone.querySelector("[data-stage-empty]");
+                    prevZone.insertBefore(card, origEmpty);
+                }
+                card.setAttribute("data-stage", currentStage);
+                card.querySelectorAll("[data-hf-kanban-move]").forEach(b => {
+                    b.classList.toggle("active", b.getAttribute("data-target-stage") === currentStage);
+                });
+                refreshKanbanCounts();
+                showToast("Could not update stage. Please try again.", true);
+            }
+        };
+
+        kanbanRoot.addEventListener("dragstart", event => {
+            const card = event.target.closest("[data-hf-kanban-card]");
+            if (!card) return;
+            draggedCard = card;
+            card.classList.add("is-dragging");
+            if (event.dataTransfer) {
+                event.dataTransfer.effectAllowed = "move";
+                event.dataTransfer.setData("text/plain", card.getAttribute("data-app-id") || "");
+            }
+        });
+
+        kanbanRoot.addEventListener("dragend", () => {
+            if (draggedCard) {
+                draggedCard.classList.remove("is-dragging");
+                draggedCard = null;
+            }
+            kanbanRoot.querySelectorAll(".is-drag-over").forEach(z => z.classList.remove("is-drag-over"));
+        });
+
+        kanbanRoot.querySelectorAll("[data-stage-dropzone]").forEach(zone => {
+            zone.addEventListener("dragover", event => {
+                if (!draggedCard) return;
+                event.preventDefault();
+                zone.classList.add("is-drag-over");
+            });
+
+            zone.addEventListener("dragleave", event => {
+                if (!zone.contains(event.relatedTarget)) {
+                    zone.classList.remove("is-drag-over");
+                }
+            });
+
+            zone.addEventListener("drop", event => {
+                event.preventDefault();
+                zone.classList.remove("is-drag-over");
+                if (!draggedCard) return;
+                const targetStage = zone.getAttribute("data-stage-dropzone");
+                moveCardToStage(draggedCard, targetStage);
+            });
+        });
+
+        kanbanRoot.addEventListener("click", event => {
+            const moveBtn = event.target.closest("[data-hf-kanban-move]");
+            if (moveBtn) {
+                const appId = moveBtn.getAttribute("data-app-id");
+                const targetStage = moveBtn.getAttribute("data-target-stage");
+                const card = kanbanRoot.querySelector(`[data-hf-kanban-card][data-app-id="${appId}"]`);
+                moveCardToStage(card, targetStage);
+                if (document.activeElement) document.activeElement.blur();
+                return;
+            }
+
+            const matchBtn = event.target.closest("[data-hf-kanban-min-match]");
+            if (matchBtn) {
+                minMatch = Number(matchBtn.getAttribute("data-hf-kanban-min-match") || 0);
+                if (matchLabel) matchLabel.textContent = matchBtn.getAttribute("data-label") || "Match Score";
+                filterKanban();
+                if (document.activeElement) document.activeElement.blur();
+            }
+        });
+
+        if (searchInput) {
+            searchInput.addEventListener("input", filterKanban);
+        }
+    }
+
+    // Mobile Workspace Sidebar toggle
+    const sidebarDrawer = document.getElementById("hf-workspace-sidebar");
+    const sidebarBackdrop = document.getElementById("hf-workspace-sidebar-backdrop");
+    document.addEventListener("click", event => {
+        if (event.target.closest("[data-hf-sidebar-open]")) {
+            if (sidebarDrawer) sidebarDrawer.classList.remove("-translate-x-full");
+            if (sidebarBackdrop) sidebarBackdrop.classList.remove("hidden");
+        }
+        if (event.target.closest("[data-hf-sidebar-close]")) {
+            if (sidebarDrawer) sidebarDrawer.classList.add("-translate-x-full");
+            if (sidebarBackdrop) sidebarBackdrop.classList.add("hidden");
+        }
+    });
+
+    // Reusable Searchable Select Dropdown (Single & Multi, Form & Toolbar Filter modes)
+    const searchSelects = Array.from(document.querySelectorAll("[data-hf-search-select]"));
+    const closeAllSearchSelects = except => {
+        searchSelects.forEach(root => {
+            if (root === except) return;
+            const menu = root.querySelector("[data-hf-ss-menu]");
+            const trigger = root.querySelector("[data-hf-ss-trigger]");
+            const chevron = root.querySelector("[data-hf-ss-chevron]");
+            if (menu) menu.classList.add("hidden");
+            if (trigger) trigger.setAttribute("aria-expanded", "false");
+            if (chevron) chevron.classList.remove("rotate-180");
+        });
+    };
+
+    searchSelects.forEach(root => {
+        const inputName = root.getAttribute("data-input-name") || "";
+        const isMulti = root.getAttribute("data-multi") === "true";
+        const isCompact = root.getAttribute("data-compact") === "true";
+        const placeholder = root.getAttribute("data-placeholder") || "Select...";
+        const trigger = root.querySelector("[data-hf-ss-trigger]");
+        const chevron = root.querySelector("[data-hf-ss-chevron]");
+        const menu = root.querySelector("[data-hf-ss-menu]");
+        const searchInput = root.querySelector("[data-hf-ss-search]");
+        const inputsWrap = root.querySelector("[data-hf-ss-inputs]");
+        const chipsWrap = root.querySelector("[data-hf-ss-chips]");
+        const labelEl = root.querySelector("[data-hf-ss-label]");
+        const clearBtn = root.querySelector("[data-hf-ss-clear]");
+        const emptyMsg = root.querySelector("[data-hf-ss-empty]");
+        const options = Array.from(root.querySelectorAll("[data-hf-ss-option]"));
+
+        const labelByValue = new Map();
+        options.forEach(opt => {
+            labelByValue.set(opt.getAttribute("data-ss-value") || "", opt.getAttribute("data-ss-label") || "");
+        });
+
+        const selected = new Set();
+        if (inputsWrap) {
+            Array.from(inputsWrap.querySelectorAll("input[type='hidden']")).forEach(el => {
+                if (el.value !== "") selected.add(el.value);
+            });
+        } else {
+            options.forEach(opt => {
+                if (opt.getAttribute("aria-pressed") === "true") {
+                    const val = opt.getAttribute("data-ss-value") || "";
+                    if (val !== "") selected.add(val);
+                }
+            });
+        }
+
+        const emitChange = () => {
+            root.dispatchEvent(new CustomEvent("hf:filter-change", {
+                bubbles: true,
+                detail: {
+                    group: root.getAttribute("data-filter-group") || "",
+                    mode: root.getAttribute("data-match-mode") || "exact",
+                    values: Array.from(selected)
+                }
+            }));
+        };
+
+        const syncState = (shouldEmit = false) => {
+            if (inputsWrap && inputName) {
+                inputsWrap.innerHTML = "";
+                if (isMulti) {
+                    selected.forEach(val => {
+                        const input = document.createElement("input");
+                        input.type = "hidden";
+                        input.name = inputName;
+                        input.value = val;
+                        inputsWrap.appendChild(input);
+                    });
+                } else {
+                    const input = document.createElement("input");
+                    input.type = "hidden";
+                    input.name = inputName;
+                    input.value = selected.size > 0 ? Array.from(selected)[0] : "";
+                    inputsWrap.appendChild(input);
+                }
+            }
+
+            if (chipsWrap && !isCompact && isMulti) {
+                chipsWrap.innerHTML = "";
+                selected.forEach(val => {
+                    const lbl = labelByValue.get(val) || val;
+                    const chip = document.createElement("span");
+                    chip.className = "badge badge-sm badge-soft badge-primary gap-1 py-2 font-medium";
+                    chip.setAttribute("data-ss-chip", val);
+                    const txt = document.createElement("span");
+                    txt.textContent = lbl;
+                    const rm = document.createElement("button");
+                    rm.type = "button";
+                    rm.setAttribute("data-hf-ss-remove", val);
+                    rm.className = "hover:opacity-70 font-bold leading-none ml-0.5 cursor-pointer";
+                    rm.setAttribute("aria-label", `Remove ${lbl}`);
+                    rm.innerHTML = "&times;";
+                    chip.appendChild(txt);
+                    chip.appendChild(rm);
+                    chipsWrap.appendChild(chip);
+                });
+            }
+
+            const hasSel = selected.size > 0;
+            if (labelEl) {
+                if (isCompact) {
+                    if (hasSel) {
+                        labelEl.textContent = isMulti
+                            ? `${placeholder} (${selected.size})`
+                            : (labelByValue.get(Array.from(selected)[0]) || placeholder);
+                    } else {
+                        labelEl.textContent = placeholder;
+                    }
+                    labelEl.classList.remove("hidden");
+                } else if (isMulti) {
+                    labelEl.classList.toggle("hidden", hasSel);
+                } else {
+                    labelEl.textContent = hasSel ? (labelByValue.get(Array.from(selected)[0]) || placeholder) : placeholder;
+                    labelEl.classList.toggle("text-ink", hasSel);
+                    labelEl.classList.toggle("text-ink-muted", !hasSel);
+                }
+            }
+
+            if (trigger && isCompact) {
+                trigger.classList.toggle("border-primary", hasSel);
+                trigger.classList.toggle("text-primary", hasSel);
+                trigger.classList.toggle("bg-[var(--hf-primary-soft)]", hasSel);
+                trigger.classList.toggle("border-base-300", !hasSel);
+                trigger.classList.toggle("bg-base-100", !hasSel);
+                trigger.classList.toggle("text-ink-secondary", !hasSel);
+            }
+
+            if (clearBtn) {
+                clearBtn.classList.toggle("hidden", !hasSel);
+            }
+
+            options.forEach(opt => {
+                const val = opt.getAttribute("data-ss-value") || "";
+                const isSel = selected.has(val);
+                const checkBox = opt.querySelector("[data-hf-ss-check]");
+                const checkSvg = checkBox ? checkBox.querySelector("svg") : null;
+                opt.setAttribute("aria-pressed", isSel ? "true" : "false");
+                if (checkBox) {
+                    checkBox.classList.toggle("bg-primary", isSel);
+                    checkBox.classList.toggle("border-primary", isSel);
+                    checkBox.classList.toggle("text-primary-content", isSel);
+                    checkBox.classList.toggle("border-base-300", !isSel);
+                    checkBox.classList.toggle("bg-base-100", !isSel);
+                }
+                if (checkSvg) {
+                    checkSvg.classList.toggle("hidden", !isSel);
+                }
+            });
+
+            if (shouldEmit) emitChange();
+        };
+
+        const applyOptionFilter = () => {
+            const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
+            let visible = 0;
+            options.forEach(opt => {
+                const lbl = (opt.getAttribute("data-ss-label") || "").toLowerCase();
+                const cat = (opt.getAttribute("data-ss-category") || "").toLowerCase();
+                const show = !q || lbl.includes(q) || cat.includes(q);
+                opt.classList.toggle("hidden", !show);
+                if (show) visible++;
+            });
+            if (emptyMsg) emptyMsg.classList.toggle("hidden", visible > 0);
+        };
+
+        const toggleMenu = forceOpen => {
+            if (!menu || !trigger) return;
+            const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : menu.classList.contains("hidden");
+            if (shouldOpen) {
+                closeAllSearchSelects(root);
+                if (typeof closeAllSkillMenus === "function") closeAllSkillMenus(null);
+                menu.classList.remove("hidden");
+                trigger.setAttribute("aria-expanded", "true");
+                if (chevron) chevron.classList.add("rotate-180");
+                if (searchInput) setTimeout(() => searchInput.focus(), 10);
+            } else {
+                menu.classList.add("hidden");
+                trigger.setAttribute("aria-expanded", "false");
+                if (chevron) chevron.classList.remove("rotate-180");
+            }
+        };
+
+        root._hfClearSearchSelect = () => {
+            selected.clear();
+            if (searchInput) searchInput.value = "";
+            applyOptionFilter();
+            syncState(false);
+        };
+
+        root._hfGetSelectedValues = () => Array.from(selected);
+
+        if (trigger) {
+            trigger.addEventListener("click", event => {
+                if (event.target.closest("[data-hf-ss-remove]")) return;
+                toggleMenu();
+            });
+            trigger.addEventListener("keydown", event => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    toggleMenu();
+                }
+            });
+        }
+
+        if (searchInput) {
+            searchInput.addEventListener("input", applyOptionFilter);
+            searchInput.addEventListener("keydown", event => {
+                if (event.key === "Enter") event.preventDefault();
+            });
+        }
+
+        root.addEventListener("click", event => {
+            const rmBtn = event.target.closest("[data-hf-ss-remove]");
+            if (rmBtn) {
+                event.stopPropagation();
+                selected.delete(rmBtn.getAttribute("data-hf-ss-remove") || "");
+                syncState(true);
+                return;
+            }
+
+            const optBtn = event.target.closest("[data-hf-ss-option]");
+            if (optBtn) {
+                const val = optBtn.getAttribute("data-ss-value") || "";
+                if (isMulti) {
+                    if (selected.has(val)) selected.delete(val);
+                    else selected.add(val);
+                    syncState(true);
+                } else {
+                    if (selected.has(val) && !inputName) {
+                        selected.clear();
+                    } else {
+                        selected.clear();
+                        selected.add(val);
+                    }
+                    syncState(true);
+                    toggleMenu(false);
+                }
+            }
+        });
+
+        if (clearBtn) {
+            clearBtn.addEventListener("click", () => {
+                selected.clear();
+                syncState(true);
+            });
+        }
+
+        syncState(false);
+        applyOptionFilter();
+    });
+
+    if (searchSelects.length > 0) {
+        document.addEventListener("click", event => {
+            if (!event.target.closest("[data-hf-search-select]")) {
+                closeAllSearchSelects(null);
+            }
+        });
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape") {
+                closeAllSearchSelects(null);
+            }
+        });
+    }
+
+    // Segmented Tabs Switcher (Details | Candidates | HM Pipeline Board, etc.)
+    document.querySelectorAll("[data-hf-seg-tabs-root]").forEach(root => {
+        const tabs = Array.from(root.querySelectorAll("[data-hf-seg-tab]"));
+        const panels = Array.from(root.querySelectorAll("[data-hf-seg-panel]"));
+
+        const activateTab = targetKey => {
+            tabs.forEach(t => {
+                const active = t.getAttribute("data-hf-seg-tab") === targetKey;
+                t.classList.toggle("is-active", active);
+                t.setAttribute("aria-selected", active ? "true" : "false");
+            });
+            panels.forEach(p => {
+                const active = p.getAttribute("data-hf-seg-panel") === targetKey;
+                p.classList.toggle("hidden", !active);
+            });
+        };
+
+        tabs.forEach(tab => {
+            tab.addEventListener("click", () => {
+                const key = tab.getAttribute("data-hf-seg-tab");
+                if (key) activateTab(key);
+            });
+        });
+    });
+
+    // Unified Horizontal Toolbar Controller (Search + SearchSelect filters + Stage sub-tabs + Sort + View toggle + Pagination)
+    document.querySelectorAll("[data-hf-toolbar-root]").forEach(root => {
+        const searchInput = root.querySelector("[data-hf-toolbar-search]");
+        const sortSelect = root.querySelector("[data-hf-toolbar-sort]");
+        const resetBtn = root.querySelector("[data-hf-toolbar-reset]");
+        const filterSelects = Array.from(root.querySelectorAll("[data-hf-search-select][data-filter-group]"));
+        const stageTabs = Array.from(root.querySelectorAll("[data-hf-stage-tab]"));
+        const viewToggles = Array.from(root.querySelectorAll("[data-hf-view-toggle]"));
+        const viewPanels = Array.from(root.querySelectorAll("[data-hf-view-panel]"));
+        const listContainer = root.querySelector("[data-hf-toolbar-list]");
+        const emptyEl = root.querySelector("[data-hf-toolbar-empty]");
+        const countEls = Array.from(root.querySelectorAll("[data-hf-toolbar-count]"));
+        const paginationEl = root.querySelector("[data-hf-toolbar-pagination]");
+        const pageSize = Number(root.getAttribute("data-page-size") || 0);
+        const kanbanBoard = root.querySelector("[data-hf-kanban-board]");
+
+        let activeStage = "";
+        let currentPage = 1;
+
+        const matchesFilters = (el, query, activeDropdowns, includeStage = true) => {
+            const haystack = (el.getAttribute("data-search") || "").toLowerCase();
+            if (query && !haystack.includes(query)) return false;
+
+            if (includeStage && activeStage) {
+                const stVal = (el.getAttribute("data-stage") || "").toLowerCase();
+                if (stVal !== activeStage.toLowerCase()) return false;
+            }
+
+            for (const grp of activeDropdowns) {
+                const rawVal = (el.getAttribute(`data-${grp.key}`) || "").toLowerCase();
+                if (grp.mode === "contains") {
+                    const tokens = rawVal.split(",").map(t => t.trim()).filter(Boolean);
+                    if (!grp.values.some(v => tokens.includes(v) || rawVal.includes(v))) return false;
+                } else if (grp.mode === "min") {
+                    const num = Number(rawVal || 0);
+                    const minReq = Math.min(...grp.values.map(v => Number(v || 0)));
+                    if (num < minReq) return false;
+                } else {
+                    if (!grp.values.includes(rawVal)) return false;
+                }
+            }
+            return true;
+        };
+
+        const compareItems = (a, b, sortKey) => {
+            if (!sortKey) return 0;
+            const [field, dir] = sortKey.split("-");
+            const mult = dir === "asc" ? 1 : -1;
+            const av = a.getAttribute(`data-sort-${field}`) || "";
+            const bv = b.getAttribute(`data-sort-${field}`) || "";
+            if (field === "name" || field === "title") {
+                return av.localeCompare(bv) * mult;
+            }
+            return (Number(av || 0) - Number(bv || 0)) * mult;
+        };
+
+        const renderPagination = totalPages => {
+            if (!paginationEl || pageSize <= 0) return;
+            paginationEl.innerHTML = "";
+            if (totalPages <= 1) return;
+
+            const makeBtn = (label, page, disabled, active, isWide = false) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.innerHTML = label;
+                btn.disabled = disabled;
+                btn.className = `btn btn-xs ${isWide ? "px-2.5" : "w-7 h-7 min-h-7 p-0"} rounded-md border ${
+                    active
+                        ? "border-primary bg-[var(--hf-primary-soft)] text-primary font-semibold"
+                        : "border-base-300 bg-base-100 text-ink-secondary hover:text-ink"
+                } ${disabled ? "opacity-40 cursor-not-allowed" : "cursor-pointer"}`;
+                if (!disabled && !active) {
+                    btn.addEventListener("click", () => {
+                        currentPage = page;
+                        applyAll(false);
+                    });
+                }
+                return btn;
+            };
+
+            const wrap = document.createElement("div");
+            wrap.className = "flex items-center justify-center gap-1.5 flex-wrap";
+            wrap.appendChild(makeBtn("&larr; Previous", Math.max(1, currentPage - 1), currentPage <= 1, false, true));
+            wrap.appendChild(makeBtn("&laquo;", 1, currentPage <= 1, false));
+
+            const windowStart = Math.max(1, currentPage - 2);
+            const windowEnd = Math.min(totalPages, currentPage + 2);
+            if (windowStart > 1) {
+                wrap.appendChild(makeBtn("1", 1, false, currentPage === 1));
+                if (windowStart > 2) {
+                    const dots = document.createElement("span");
+                    dots.className = "px-1 text-xs text-ink-muted";
+                    dots.textContent = "...";
+                    wrap.appendChild(dots);
+                }
+            }
+            for (let p = windowStart; p <= windowEnd; p++) {
+                wrap.appendChild(makeBtn(String(p), p, false, p === currentPage));
+            }
+            if (windowEnd < totalPages) {
+                if (windowEnd < totalPages - 1) {
+                    const dots = document.createElement("span");
+                    dots.className = "px-1 text-xs text-ink-muted";
+                    dots.textContent = "...";
+                    wrap.appendChild(dots);
+                }
+                wrap.appendChild(makeBtn(String(totalPages), totalPages, false, currentPage === totalPages));
+            }
+
+            wrap.appendChild(makeBtn("&raquo;", totalPages, currentPage >= totalPages, false));
+            wrap.appendChild(makeBtn("Next &rarr;", Math.min(totalPages, currentPage + 1), currentPage >= totalPages, false, true));
+            paginationEl.appendChild(wrap);
+        };
+
+        const applyAll = (resetPage = true) => {
+            if (resetPage) currentPage = 1;
+            const query = (searchInput ? searchInput.value : "").trim().toLowerCase();
+            const sortKey = sortSelect ? sortSelect.value : "";
+
+            const activeDropdowns = filterSelects.map(sel => ({
+                key: sel.getAttribute("data-filter-group") || "",
+                mode: sel.getAttribute("data-match-mode") || "exact",
+                values: (typeof sel._hfGetSelectedValues === "function" ? sel._hfGetSelectedValues() : [])
+                    .map(v => v.trim().toLowerCase())
+                    .filter(Boolean)
+            })).filter(g => g.key && g.values.length > 0);
+
+            if (listContainer) {
+                const allItems = Array.from(listContainer.querySelectorAll("[data-hf-toolbar-item]"));
+                const stageCounts = {};
+                let baseMatchCount = 0;
+
+                allItems.forEach(item => {
+                    if (matchesFilters(item, query, activeDropdowns, false)) {
+                        baseMatchCount++;
+                        const st = (item.getAttribute("data-stage") || "").toLowerCase();
+                        if (st) stageCounts[st] = (stageCounts[st] || 0) + 1;
+                    }
+                });
+
+                stageTabs.forEach(tab => {
+                    const tabStage = (tab.getAttribute("data-hf-stage-tab") || "").toLowerCase();
+                    const badge = tab.querySelector("[data-hf-stage-tab-count]");
+                    if (badge) {
+                        badge.textContent = String(tabStage ? (stageCounts[tabStage] || 0) : baseMatchCount);
+                    }
+                });
+
+                const matched = allItems.filter(item => matchesFilters(item, query, activeDropdowns, true));
+                if (sortKey) {
+                    matched.sort((a, b) => compareItems(a, b, sortKey));
+                    matched.forEach(el => listContainer.appendChild(el));
+                }
+
+                allItems.forEach(el => el.classList.add("hidden"));
+
+                if (pageSize > 0) {
+                    const totalPages = Math.max(1, Math.ceil(matched.length / pageSize));
+                    if (currentPage > totalPages) currentPage = totalPages;
+                    const start = (currentPage - 1) * pageSize;
+                    matched.slice(start, start + pageSize).forEach(el => el.classList.remove("hidden"));
+                    renderPagination(totalPages);
+                } else {
+                    matched.forEach(el => el.classList.remove("hidden"));
+                }
+
+                if (emptyEl) emptyEl.classList.toggle("hidden", matched.length > 0);
+                countEls.forEach(el => { el.textContent = String(matched.length); });
+            }
+
+            if (kanbanBoard) {
+                const kCards = Array.from(kanbanBoard.querySelectorAll("[data-hf-kanban-card]"));
+                let kVisible = 0;
+                kCards.forEach(card => {
+                    const show = matchesFilters(card, query, activeDropdowns, false);
+                    card.classList.toggle("hidden", !show);
+                    if (show) kVisible++;
+                });
+
+                kanbanBoard.querySelectorAll("[data-stage-col]").forEach(col => {
+                    const dz = col.querySelector("[data-stage-dropzone]");
+                    if (!dz) return;
+                    if (sortKey) {
+                        const cardsInCol = Array.from(dz.querySelectorAll("[data-hf-kanban-card]"));
+                        const emptyBox = dz.querySelector("[data-stage-empty]");
+                        cardsInCol.sort((a, b) => compareItems(a, b, sortKey));
+                        cardsInCol.forEach(c => dz.insertBefore(c, emptyBox));
+                    }
+                    const vis = dz.querySelectorAll("[data-hf-kanban-card]:not(.hidden)").length;
+                    const badge = col.querySelector("[data-stage-count]");
+                    const emptyBox = col.querySelector("[data-stage-empty]");
+                    if (badge) badge.textContent = String(vis);
+                    if (emptyBox) emptyBox.classList.toggle("hidden", vis > 0);
+                });
+
+                if (!listContainer) {
+                    countEls.forEach(el => { el.textContent = String(kVisible); });
+                }
+            }
+        };
+
+        const setView = targetView => {
+            viewToggles.forEach(btn => {
+                const active = btn.getAttribute("data-hf-view-toggle") === targetView;
+                btn.classList.toggle("is-active", active);
+            });
+            viewPanels.forEach(panel => {
+                const active = panel.getAttribute("data-hf-view-panel") === targetView;
+                panel.classList.toggle("hidden", !active);
+            });
+        };
+
+        if (searchInput) searchInput.addEventListener("input", () => applyAll(true));
+        if (sortSelect) sortSelect.addEventListener("change", () => applyAll(true));
+
+        root.addEventListener("hf:filter-change", () => applyAll(true));
+
+        stageTabs.forEach(tab => {
+            tab.addEventListener("click", () => {
+                activeStage = tab.getAttribute("data-hf-stage-tab") || "";
+                stageTabs.forEach(t => t.classList.toggle("is-active", t === tab));
+                applyAll(true);
+            });
+        });
+
+        viewToggles.forEach(btn => {
+            btn.addEventListener("click", () => {
+                const v = btn.getAttribute("data-hf-view-toggle");
+                if (v) setView(v);
+            });
+        });
+
+        if (resetBtn) {
+            resetBtn.addEventListener("click", () => {
+                if (searchInput) searchInput.value = "";
+                if (sortSelect && sortSelect.options.length > 0) sortSelect.selectedIndex = 0;
+                activeStage = "";
+                stageTabs.forEach((t, idx) => t.classList.toggle("is-active", idx === 0));
+                filterSelects.forEach(sel => {
+                    if (typeof sel._hfClearSearchSelect === "function") sel._hfClearSearchSelect();
+                });
+                applyAll(true);
+            });
+        }
+
+        applyAll(true);
+    });
 });

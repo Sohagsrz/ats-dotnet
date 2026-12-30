@@ -43,13 +43,13 @@ namespace HireFlow.MVC.Controllers
                 x.Status != "Cancelled" &&
                 !evaluatedInterviewIds.Contains(x.Id));
             ViewBag.TotalOffers = offers.Count;
-            ViewBag.PendingOffers = offers.Count(x => x.Status == "Pending");
+            ViewBag.PendingOffers = offers.Count(x => x.Status == OfferStatusType.Pending.ToString());
             ViewBag.ShortlistedAwaiting = shortlistedAwaiting;
+            ViewBag.AllApplicants = applicants;
             ViewBag.UpcomingList = interviews
                 .Where(x => x.Status != "Cancelled")
                 .OrderBy(x => x.ScheduledDate)
                 .ThenBy(x => x.StartTime)
-                .Take(5)
                 .ToList();
 
             return View();

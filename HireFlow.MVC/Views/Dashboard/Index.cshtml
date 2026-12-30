@@ -1,137 +1,334 @@
 ﻿@using HireFlow.Common.DTOs
+@using HireFlow.Common.Enums
 @using HireFlow.MVC.Models
+@using System.Linq
 
 @{
     ViewData["Title"] = "Hiring Manager Dashboard";
     var shortlisted = ViewBag.ShortlistedAwaiting as List<ApplicantDTO> ?? new List<ApplicantDTO>();
     var upcoming = ViewBag.UpcomingList as List<InterviewDto> ?? new List<InterviewDto>();
-    var crumbs = new BreadcrumbViewModel
+    var allApplicants = ViewBag.AllApplicants as List<ApplicantDTO> ?? new List<ApplicantDTO>();
+
+    var deptOptions = DepartmentCatalog.GetOptions(valueAsName: true);
+    var locOptions = LocationCatalog.GetAll();
+    var jobTypeOptions = JobTypeCatalog.GetOptions(valueAsName: true);
+    var skillOptions = SkillCatalog.GetAll()
+        .Select(s => new SelectOptionDTO { Value = s.Name, Label = s.Name, Category = s.Category })
+        .ToList();
+
+    var hmStages = new[]
     {
-        Items = new List<BreadcrumbItem>
-        {
-            new BreadcrumbItem { Label = "Home", Url = Url.Action("Index", "Home") },
-            new BreadcrumbItem { Label = "Hiring Manager" }
-        }
+        ApplicationStage.Shortlisted,
+        ApplicationStage.InterviewScheduled,
+        ApplicationStage.Evaluated,
+        ApplicationStage.OfferSent,
+        ApplicationStage.Hired,
+        ApplicationStage.Rejected
     };
 }
 
-<partial name="Partials/_Breadcrumb" model="crumbs" />
-
-<div class="space-y-4">
-    <div class="flex items-center justify-between gap-3 flex-wrap">
+<div class="space-y-4" data-hf-seg-tabs-root>
+    <div class="flex items-start justify-between gap-3 flex-wrap">
         <div>
-            <h1>Hiring Manager Dashboard</h1>
-            <p class="text-sm text-ink-secondary m-0 mt-0.5">Schedule interviews, evaluate candidates, make final decisions, and send offers.</p>
+            <h1 class="text-xl font-bold text-ink">Hiring Manager Dashboard</h1>
+            <p class="text-xs text-ink-secondary m-0 mt-0.5">Schedule interviews, evaluate candidates, make final decisions, and send offers.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-            <a asp-controller="Interview" asp-action="Index" class="btn btn-sm btn-outline">Interviews</a>
-            <a asp-controller="Evaluation" asp-action="Index" class="btn btn-sm btn-outline">Evaluations</a>
-            <a asp-controller="CandidateDecision" asp-action="Index" class="btn btn-sm btn-outline">Decisions</a>
-            <a asp-controller="JobOffer" asp-action="Index" class="btn btn-sm btn-outline">Offers</a>
-            <a asp-controller="Interview" asp-action="Create" class="btn btn-sm btn-primary">+ Schedule Interview</a>
+            <a asp-controller="Interview" asp-action="Index" class="btn btn-sm btn-outline border-base-300 bg-base-100 h-8 min-h-8 rounded-lg text-xs">Interviews</a>
+            <a asp-controller="Evaluation" asp-action="Index" class="btn btn-sm btn-outline border-base-300 bg-base-100 h-8 min-h-8 rounded-lg text-xs">Evaluations</a>
+            <a asp-controller="CandidateDecision" asp-action="Index" class="btn btn-sm btn-outline border-base-300 bg-base-100 h-8 min-h-8 rounded-lg text-xs">Decisions</a>
+            <a asp-controller="JobOffer" asp-action="Index" class="btn btn-sm btn-outline border-base-300 bg-base-100 h-8 min-h-8 rounded-lg text-xs">Offers</a>
+            <a asp-controller="Interview" asp-action="Create" class="btn btn-sm btn-primary h-8 min-h-8 rounded-lg text-xs">+ Schedule Interview</a>
         </div>
     </div>
 
-    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        <div class="card bg-base-100 border border-base-300">
-            <div class="card-body p-4 gap-1">
-                <span class="text-xs text-ink-muted font-medium">Total Interviews</span>
-                <span class="text-2xl font-bold text-ink">@ViewBag.TotalInterviews</span>
-            </div>
+    <!-- 5-Column Divided KPI Strip -->
+    <div class="hf-meta-strip" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
+        <div class="hf-meta-cell">
+            <div class="text-[11px] text-ink-muted mb-0.5">Total Interviews</div>
+            <div class="text-2xl font-bold text-ink">@ViewBag.TotalInterviews</div>
         </div>
-        <div class="card bg-base-100 border border-base-300">
-            <div class="card-body p-4 gap-1">
-                <span class="text-xs text-ink-muted font-medium">Upcoming</span>
-                <span class="text-2xl font-bold main-blue">@ViewBag.UpcomingInterviews</span>
-            </div>
+        <div class="hf-meta-cell">
+            <div class="text-[11px] text-ink-muted mb-0.5">Upcoming</div>
+            <div class="text-2xl font-bold text-primary">@ViewBag.UpcomingInterviews</div>
         </div>
-        <div class="card bg-base-100 border border-base-300">
-            <div class="card-body p-4 gap-1">
-                <span class="text-xs text-ink-muted font-medium">Pending Evaluations</span>
-                <span class="text-2xl font-bold text-warning">@ViewBag.PendingEvaluations</span>
-            </div>
+        <div class="hf-meta-cell">
+            <div class="text-[11px] text-ink-muted mb-0.5">Pending Evaluations</div>
+            <div class="text-2xl font-bold text-warning">@ViewBag.PendingEvaluations</div>
         </div>
-        <div class="card bg-base-100 border border-base-300">
-            <div class="card-body p-4 gap-1">
-                <span class="text-xs text-ink-muted font-medium">Total Offers</span>
-                <span class="text-2xl font-bold text-ink">@ViewBag.TotalOffers</span>
-            </div>
+        <div class="hf-meta-cell">
+            <div class="text-[11px] text-ink-muted mb-0.5">Total Offers</div>
+            <div class="text-2xl font-bold text-ink">@ViewBag.TotalOffers</div>
         </div>
-        <div class="card bg-base-100 border border-base-300">
-            <div class="card-body p-4 gap-1">
-                <span class="text-xs text-ink-muted font-medium">Pending Offers</span>
-                <span class="text-2xl font-bold text-success">@ViewBag.PendingOffers</span>
-            </div>
+        <div class="hf-meta-cell">
+            <div class="text-[11px] text-ink-muted mb-0.5">Pending Offers</div>
+            <div class="text-2xl font-bold text-success">@ViewBag.PendingOffers</div>
         </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-        <div class="card bg-base-100 border border-base-300">
-            <div class="card-body p-4 gap-3">
-                <div class="flex items-center justify-between">
-                    <h2>Shortlisted Awaiting Interview</h2>
-                    <span class="badge badge-sm badge-soft badge-success">@shortlisted.Count</span>
+    <!-- Segmented Tabs -->
+    <div class="hf-seg-tabs" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-hf-seg-tab="shortlisted" class="hf-seg-tab is-active">
+            Shortlisted Awaiting (@shortlisted.Count)
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-hf-seg-tab="interviews" class="hf-seg-tab">
+            Upcoming Interviews (@upcoming.Count)
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-hf-seg-tab="pipeline" class="hf-seg-tab">
+            HM Pipeline Board (@allApplicants.Count(a => hmStages.Contains(a.Stage)))
+        </button>
+    </div>
+
+    <!-- Panel 1: Shortlisted Awaiting Interview -->
+    <div data-hf-seg-panel="shortlisted" data-hf-toolbar-root data-page-size="8" class="space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap overflow-visible">
+            <div class="flex items-center gap-2 flex-wrap overflow-visible">
+                <div class="relative w-52">
+                    <svg class="w-3.5 h-3.5 text-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input type="text" data-hf-toolbar-search placeholder="Search candidate, job..." class="input input-sm bg-base-100 border-base-300 rounded-lg pl-8 w-full h-8 min-h-8 text-xs" autocomplete="off" />
                 </div>
+                <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "hm-sh-dept", Placeholder = "Department", SearchPlaceholder = "Search department...", Options = deptOptions, IsMultiSelect = true, FilterGroup = "department", Compact = true })" />
+                <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "hm-sh-loc", Placeholder = "Location", SearchPlaceholder = "Search location...", Options = locOptions, IsMultiSelect = true, FilterGroup = "location", Compact = true })" />
+                <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "hm-sh-type", Placeholder = "Job Type", SearchPlaceholder = "Search job type...", Options = jobTypeOptions, IsMultiSelect = true, FilterGroup = "jobtype", Compact = true })" />
+                <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "hm-sh-skills", Placeholder = "Skills", SearchPlaceholder = "Search skills...", Options = skillOptions, IsMultiSelect = true, FilterGroup = "skills", MatchMode = "contains", Compact = true })" />
+            </div>
+            <div class="flex items-center gap-2">
+                <select data-hf-toolbar-sort class="select select-sm bg-base-100 border-base-300 rounded-lg h-8 min-h-8 text-xs pr-7 w-auto" aria-label="Sort shortlisted">
+                    <option value="match-desc">Sort: Match % (High)</option>
+                    <option value="date-desc">Sort: Newest Applied</option>
+                    <option value="name-asc">Sort: Name (A–Z)</option>
+                </select>
+                <button type="button" data-hf-toolbar-reset class="btn btn-sm btn-ghost h-8 min-h-8 px-2 text-xs text-ink-muted hover:text-error">Reset</button>
+            </div>
+        </div>
 
-                @if (shortlisted.Count == 0)
-                {
-                    <p class="text-sm text-ink-secondary m-0">No shortlisted candidates waiting for scheduling.</p>
-                }
-                else
-                {
-                    <div class="divide-y divide-base-200">
+        <div class="card bg-base-100 border border-base-300 rounded-xl overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="table table-sm w-full">
+                    <thead>
+                        <tr class="text-[11px] font-medium text-ink-muted bg-[var(--hf-bg-canvas)] border-b border-base-200">
+                            <th class="pl-4">Candidate</th>
+                            <th>Job Role</th>
+                            <th>Department / Location</th>
+                            <th>Matched Score</th>
+                            <th>Stage</th>
+                            <th class="text-right pr-4">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody data-hf-toolbar-list>
                         @foreach (var app in shortlisted)
                         {
-                            <div class="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
-                                <div class="min-w-0">
-                                    <div class="font-semibold text-sm text-ink truncate">@app.ApplicantName</div>
-                                    <div class="text-xs text-ink-secondary truncate">@app.JobTitle &bull; @app.MatchPercentage% match</div>
-                                </div>
-                                <a asp-controller="Interview" asp-action="Create" asp-route-applicationId="@app.Id" class="btn btn-xs btn-primary shrink-0">
-                                    Schedule
-                                </a>
-                            </div>
+                            var initials = string.Join("", (app.ApplicantName ?? "C").Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(s => char.ToUpperInvariant(s[0])));
+                            <tr data-hf-toolbar-item
+                                data-department="@app.DepartmentName"
+                                data-location="@app.Location"
+                                data-jobtype="@app.JobType"
+                                data-skills="@app.Skills"
+                                data-sort-match="@app.MatchPercentage"
+                                data-sort-date="@app.AppliedAt.Ticks"
+                                data-sort-name="@app.ApplicantName"
+                                data-search="@($"{app.ApplicantName} {app.ApplicantEmail} {app.JobTitle} {app.DepartmentName} {app.Location} {app.JobType} {app.Skills}")"
+                                class="border-b border-base-200 hover:bg-[var(--hf-bg-canvas)]">
+                                <td class="pl-4">
+                                    <div class="flex items-center gap-2.5">
+                                        @if (!string.IsNullOrWhiteSpace(app.UserId))
+                                        {
+                                            <img src="@Url.Action("Photo", "CandidateProfile", new { userId = app.UserId })"
+                                                 alt="@app.ApplicantName"
+                                                 class="w-8 h-8 rounded-full object-cover border border-base-200 shrink-0"
+                                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+                                        }
+                                        <span class="w-8 h-8 rounded-full bg-[var(--hf-primary-soft)] text-primary text-[11px] font-bold items-center justify-center shrink-0 @(string.IsNullOrWhiteSpace(app.UserId) ? "inline-flex" : "hidden")">@initials</span>
+                                        <div>
+                                            <div class="text-sm font-semibold text-ink">@app.ApplicantName</div>
+                                            <div class="text-[11px] text-ink-muted">@app.ApplicantEmail</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-xs font-medium text-ink">@app.JobTitle</td>
+                                <td class="text-xs text-ink-secondary">@app.DepartmentName &bull; @app.Location</td>
+                                <td>
+                                    <span class="inline-flex items-center gap-1 text-xs font-semibold text-ink">
+                                        <svg class="w-3.5 h-3.5 hf-star-gold" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+                                        <span>@app.MatchPercentage%</span>
+                                    </span>
+                                </td>
+                                <td><span class="hf-stage-pill is-shortlisted">Shortlisted</span></td>
+                                <td class="text-right pr-4">
+                                    <a asp-controller="Interview" asp-action="Create" asp-route-applicationId="@app.Id" class="btn btn-xs btn-primary h-7 min-h-7">Schedule</a>
+                                </td>
+                            </tr>
                         }
+                    </tbody>
+                </table>
+            </div>
+            <div data-hf-toolbar-empty class="hidden py-8 text-center text-sm text-ink-muted">No shortlisted candidates awaiting interview.</div>
+            <div data-hf-toolbar-pagination class="px-4 py-3 border-t border-base-200"></div>
+        </div>
+    </div>
+
+    <!-- Panel 2: Upcoming Interviews -->
+    <div data-hf-seg-panel="interviews" class="hidden" data-hf-toolbar-root data-page-size="8">
+        <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap overflow-visible">
+                <div class="flex items-center gap-2 flex-wrap overflow-visible">
+                    <div class="relative w-52">
+                        <svg class="w-3.5 h-3.5 text-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        <input type="text" data-hf-toolbar-search placeholder="Search interview..." class="input input-sm bg-base-100 border-base-300 rounded-lg pl-8 w-full h-8 min-h-8 text-xs" autocomplete="off" />
                     </div>
-                }
+                    <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "hm-iv-dept", Placeholder = "Department", SearchPlaceholder = "Search department...", Options = deptOptions, IsMultiSelect = true, FilterGroup = "department", Compact = true })" />
+                    <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "hm-iv-loc", Placeholder = "Location", SearchPlaceholder = "Search location...", Options = locOptions, IsMultiSelect = true, FilterGroup = "location", Compact = true })" />
+                    <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "hm-iv-mode", Placeholder = "Mode", SearchPlaceholder = "Search mode...", Options = InterviewModeCatalog.GetOptions(), IsMultiSelect = true, FilterGroup = "mode", Compact = true })" />
+                </div>
+                <select data-hf-toolbar-sort class="select select-sm bg-base-100 border-base-300 rounded-lg h-8 min-h-8 text-xs pr-7 w-auto">
+                    <option value="date-asc">Sort: Soonest</option>
+                    <option value="date-desc">Sort: Latest</option>
+                    <option value="name-asc">Sort: Name (A–Z)</option>
+                </select>
+            </div>
+
+            <div class="card bg-base-100 border border-base-300 rounded-xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="table table-sm w-full">
+                        <thead>
+                            <tr class="text-[11px] font-medium text-ink-muted bg-[var(--hf-bg-canvas)] border-b border-base-200">
+                                <th class="pl-4">Candidate</th>
+                                <th>Job</th>
+                                <th>Date &amp; Time</th>
+                                <th>Mode</th>
+                                <th class="text-right pr-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody data-hf-toolbar-list>
+                            @foreach (var item in upcoming)
+                            {
+                                <tr data-hf-toolbar-item
+                                    data-department="@item.DepartmentName"
+                                    data-location="@item.Location"
+                                    data-mode="@item.Mode"
+                                    data-sort-date="@item.ScheduledDate.Ticks"
+                                    data-sort-name="@item.CandidateName"
+                                    data-search="@($"{item.CandidateName} {item.JobTitle} {item.DepartmentName} {item.Location} {item.InterviewerId} {item.Mode}")"
+                                    class="border-b border-base-200 hover:bg-[var(--hf-bg-canvas)]">
+                                    <td class="pl-4 font-semibold text-sm text-ink">
+                                        @(string.IsNullOrWhiteSpace(item.CandidateName) ? $"App #{item.JobApplicationId}" : item.CandidateName)
+                                    </td>
+                                    <td class="text-xs text-ink-secondary">@item.JobTitle</td>
+                                    <td class="text-xs text-ink-secondary">@item.ScheduledDate.ToString("dd MMM, yyyy") &bull; @item.StartTime.ToString(@"hh\:mm")</td>
+                                    <td><span class="hf-stage-pill is-interview">@item.Mode</span></td>
+                                    <td class="text-right pr-4">
+                                        <a asp-controller="Evaluation" asp-action="Create" asp-route-interviewId="@item.Id" class="btn btn-xs btn-outline border-base-300 h-7 min-h-7">Evaluate</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div data-hf-toolbar-empty class="hidden py-8 text-center text-sm text-ink-muted">No upcoming interviews match your filters.</div>
+                <div data-hf-toolbar-pagination class="px-4 py-3 border-t border-base-200"></div>
             </div>
         </div>
+    </div>
 
-        <div class="card bg-base-100 border border-base-300">
-            <div class="card-body p-4 gap-3">
-                <div class="flex items-center justify-between">
-                    <h2>Upcoming Interviews</h2>
-                    <a asp-controller="Interview" asp-action="Index" class="link link-hover text-sm main-blue">View all</a>
-                </div>
-
-                @if (upcoming.Count == 0)
-                {
-                    <p class="text-sm text-ink-secondary m-0">No scheduled interviews yet.</p>
-                }
-                else
-                {
-                    <div class="divide-y divide-base-200">
-                        @foreach (var item in upcoming)
-                        {
-                            <div class="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
-                                <div class="min-w-0">
-                                    <div class="font-semibold text-sm text-ink truncate">
-                                        @(string.IsNullOrWhiteSpace(item.CandidateName) ? $"Application #{item.JobApplicationId}" : item.CandidateName)
-                                    </div>
-                                    <div class="text-xs text-ink-secondary truncate">
-                                        @item.JobTitle &bull; @item.ScheduledDate.ToString("MMM d, yyyy") at @item.StartTime.ToString(@"hh\:mm")
-                                    </div>
-                                </div>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    <span class="badge badge-xs badge-soft badge-primary">@item.Mode</span>
-                                    <a asp-controller="Evaluation" asp-action="Create" asp-route-interviewId="@item.Id" class="btn btn-xs btn-outline">
-                                        Evaluate
-                                    </a>
-                                </div>
-                            </div>
-                        }
+    <!-- Panel 3: HM Pipeline Board (Kanban matching Screenshot 1) -->
+    <div data-hf-seg-panel="pipeline" class="hidden" data-hf-toolbar-root>
+        <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap overflow-visible">
+                <div class="flex items-center gap-2 flex-wrap overflow-visible">
+                    <div class="relative w-52">
+                        <svg class="w-3.5 h-3.5 text-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        <input type="text" data-hf-toolbar-search placeholder="Search candidate, job..." class="input input-sm bg-base-100 border-base-300 rounded-lg pl-8 w-full h-8 min-h-8 text-xs" autocomplete="off" />
                     </div>
-                }
+                    <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "hm-kb-dept", Placeholder = "Department", SearchPlaceholder = "Search department...", Options = deptOptions, IsMultiSelect = true, FilterGroup = "department", Compact = true })" />
+                    <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "hm-kb-loc", Placeholder = "Location", SearchPlaceholder = "Search location...", Options = locOptions, IsMultiSelect = true, FilterGroup = "location", Compact = true })" />
+                    <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "hm-kb-skills", Placeholder = "Skills", SearchPlaceholder = "Search skills...", Options = skillOptions, IsMultiSelect = true, FilterGroup = "skills", MatchMode = "contains", Compact = true })" />
+                </div>
+                <select data-hf-toolbar-sort class="select select-sm bg-base-100 border-base-300 rounded-lg h-8 min-h-8 text-xs pr-7 w-auto">
+                    <option value="match-desc">Sort: Match % (High)</option>
+                    <option value="date-desc">Sort: Newest</option>
+                    <option value="name-asc">Sort: Name (A–Z)</option>
+                </select>
+            </div>
+
+            <div data-hf-kanban-board class="overflow-x-auto pb-4">
+                <div class="flex items-start gap-3 min-w-max">
+                    @foreach (var st in hmStages)
+                    {
+                        var items = allApplicants.Where(a => a.Stage == st).OrderByDescending(a => a.MatchPercentage).ToList();
+                        var mod = StageCatalog.GetCssModifier(st);
+                        <div class="hf-kanban-col p-2.5 flex flex-col gap-2.5" data-stage-col="@st">
+                            <div class="flex items-center justify-between gap-2 px-1">
+                                <div class="hf-stage-header @mod">
+                                    <span class="hf-stage-dot @mod"></span>
+                                    <span>@StageCatalog.GetDisplayName(st)</span>
+                                </div>
+                                <span class="text-xs font-semibold text-ink-muted" data-stage-count>@items.Count</span>
+                            </div>
+
+                            <div class="hf-kanban-dropzone flex flex-col gap-2" data-stage-dropzone="@st">
+                                @foreach (var app in items)
+                                {
+                                    var initials = string.Join("", (app.ApplicantName ?? "C").Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(s => char.ToUpperInvariant(s[0])));
+                                    var skillTags = (app.Skills ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(3).ToList();
+                                    <div class="hf-kanban-card bg-base-100 border border-base-300 rounded-xl p-3 space-y-2 shadow-[0_1px_2px_rgba(16,24,40,0.04)]"
+                                         data-hf-kanban-card
+                                         data-department="@app.DepartmentName"
+                                         data-location="@app.Location"
+                                         data-jobtype="@app.JobType"
+                                         data-skills="@app.Skills"
+                                         data-sort-match="@app.MatchPercentage"
+                                         data-sort-date="@app.AppliedAt.Ticks"
+                                         data-sort-name="@app.ApplicantName"
+                                         data-search="@($"{app.ApplicantName} {app.JobTitle} {app.DepartmentName} {app.Location} {app.Skills}")">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            @if (!string.IsNullOrWhiteSpace(app.UserId))
+                                            {
+                                                <img src="@Url.Action("Photo", "CandidateProfile", new { userId = app.UserId })"
+                                                     alt="@app.ApplicantName"
+                                                     class="w-8 h-8 rounded-full object-cover border border-base-200 shrink-0"
+                                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+                                            }
+                                            <span class="w-8 h-8 rounded-full bg-[var(--hf-primary-soft)] text-primary text-[11px] font-bold items-center justify-center shrink-0 @(string.IsNullOrWhiteSpace(app.UserId) ? "inline-flex" : "hidden")">@initials</span>
+                                            <div class="min-w-0">
+                                                <div class="text-sm font-semibold text-ink truncate">@app.ApplicantName</div>
+                                                <div class="text-[11px] text-ink-muted truncate">@app.JobTitle</div>
+                                            </div>
+                                        </div>
+
+                                        @if (skillTags.Count > 0)
+                                        {
+                                            <div class="flex flex-wrap gap-1">
+                                                @foreach (var tag in skillTags)
+                                                {
+                                                    <span class="px-1.5 py-0.5 rounded-md bg-base-200 text-[11px] text-ink-secondary">@tag</span>
+                                                }
+                                            </div>
+                                        }
+
+                                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-base-200 text-xs">
+                                            <span class="inline-flex items-center gap-1 font-semibold text-ink">
+                                                <svg class="w-3.5 h-3.5 hf-star-gold" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+                                                <span>@app.MatchPercentage%</span>
+                                            </span>
+                                            <div class="flex items-center gap-1">
+                                                @if (st == ApplicationStage.Shortlisted)
+                                                {
+                                                    <a asp-controller="Interview" asp-action="Create" asp-route-applicationId="@app.Id" class="btn btn-xs btn-primary h-6 min-h-6 px-2">Schedule</a>
+                                                }
+                                                else if (st == ApplicationStage.Evaluated)
+                                                {
+                                                    <a asp-controller="CandidateDecision" asp-action="Create" asp-route-applicationId="@app.Id" class="btn btn-xs btn-outline border-base-300 h-6 min-h-6 px-2">Decide</a>
+                                                    <a asp-controller="JobOffer" asp-action="Create" asp-route-applicationId="@app.Id" class="btn btn-xs btn-primary h-6 min-h-6 px-2">Offer</a>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                <div data-stage-empty class="rounded-lg border border-dashed border-base-300 bg-base-100/60 py-6 text-center text-xs text-ink-muted @(items.Count > 0 ? "hidden" : "")">No candidates</div>
+                            </div>
+                        </div>
+                    }
+                </div>
             </div>
         </div>
     </div>

@@ -29,13 +29,16 @@ namespace HireFlow.BLL.Repository.HiringManager
                 .Include(x => x.JobApplication)
                     .ThenInclude(a => a!.CandidateProfile)
                         .ThenInclude(p => p!.User)
+                .Include(x => x.JobApplication)
+                    .ThenInclude(a => a!.CandidateProfile)
+                        .ThenInclude(p => p!.Skills)
                 .FirstOrDefaultAsync(x => x.Id == id);
 
             if (offer == null)
                 return null;
 
-            var jobTitle = await GetJobTitleAsync(offer.JobApplication?.JobPostingId);
-            return MapToDto(offer, jobTitle);
+            var job = await GetJobAsync(offer.JobApplication?.JobPostingId);
+            return MapToDto(offer, job);
         }
 
         public async Task<List<JobOfferDto>> GetAllAsync()
@@ -45,18 +48,21 @@ namespace HireFlow.BLL.Repository.HiringManager
                 .Include(x => x.JobApplication)
                     .ThenInclude(a => a!.CandidateProfile)
                         .ThenInclude(p => p!.User)
+                .Include(x => x.JobApplication)
+                    .ThenInclude(a => a!.CandidateProfile)
+                        .ThenInclude(p => p!.Skills)
                 .OrderByDescending(x => x.Id)
                 .ToListAsync();
 
-            var jobTitles = await _context.JobPostings
+            var jobs = await _context.JobPostings
                 .AsNoTracking()
-                .ToDictionaryAsync(j => j.Id, j => j.Title);
+                .ToDictionaryAsync(j => j.Id);
 
             return offers.Select(o =>
             {
                 var jobId = o.JobApplication?.JobPostingId ?? 0;
-                var title = jobTitles.TryGetValue(jobId, out var t) ? t : $"Job #{jobId}";
-                return MapToDto(o, title);
+                jobs.TryGetValue(jobId, out var job);
+                return MapToDto(o, job);
             }).ToList();
         }
 
@@ -67,19 +73,22 @@ namespace HireFlow.BLL.Repository.HiringManager
                 .Include(x => x.JobApplication)
                     .ThenInclude(a => a!.CandidateProfile)
                         .ThenInclude(p => p!.User)
+                .Include(x => x.JobApplication)
+                    .ThenInclude(a => a!.CandidateProfile)
+                        .ThenInclude(p => p!.Skills)
                 .Where(x => x.JobApplicationId == jobApplicationId)
                 .OrderByDescending(x => x.Id)
                 .ToListAsync();
 
-            var jobTitles = await _context.JobPostings
+            var jobs = await _context.JobPostings
                 .AsNoTracking()
-                .ToDictionaryAsync(j => j.Id, j => j.Title);
+                .ToDictionaryAsync(j => j.Id);
 
             return offers.Select(o =>
             {
                 var jobId = o.JobApplication?.JobPostingId ?? 0;
-                var title = jobTitles.TryGetValue(jobId, out var t) ? t : $"Job #{jobId}";
-                return MapToDto(o, title);
+                jobs.TryGetValue(jobId, out var job);
+                return MapToDto(o, job);
             }).ToList();
         }
 
@@ -112,7 +121,8 @@ namespace HireFlow.BLL.Repository.HiringManager
 
             await _context.SaveChangesAsync();
 
-            var jobTitle = await GetJobTitleAsync(app?.JobPostingId);
+            var job = await GetJobAsync(app?.JobPostingId);
+            var jobTitle = job?.Title ?? "the position";
             if (_notificationService != null &&
                 app?.CandidateProfile != null &&
                 !string.IsNullOrWhiteSpace(app.CandidateProfile.UserId))
@@ -122,7 +132,7 @@ namespace HireFlow.BLL.Repository.HiringManager
                     $"You have received a job offer for {jobTitle}! Please review and respond in your application.");
             }
 
-            return (await GetByIdAsync(offer.Id)) ?? MapToDto(offer, jobTitle);
+            return (await GetByIdAsync(offer.Id)) ?? MapToDto(offer, job);
         }
 
         public async Task<bool> UpdateStatusAsync(int id, string status)
@@ -164,6 +174,16 @@ namespace HireFlow.BLL.Repository.HiringManager
             return true;
         }
 
+        private async Task<JobPosting?> GetJobAsync(int? jobPostingId)
+        {
+            if (!jobPostingId.HasValue)
+                return null;
+
+            return await _context.JobPostings
+                .AsNoTracking()
+                .FirstOrDefaultAsync(j => j.Id == jobPostingId.Value);
+        }
+
         private async Task<string> GetJobTitleAsync(int? jobPostingId)
         {
             if (!jobPostingId.HasValue)
@@ -175,14 +195,25 @@ namespace HireFlow.BLL.Repository.HiringManager
                 .FirstOrDefaultAsync() ?? $"Job #{jobPostingId.Value}";
         }
 
-        private static JobOfferDto MapToDto(JobOffer offer, string jobTitle)
+        private static JobOfferDto MapToDto(JobOffer offer, JobPosting? job)
         {
+            var skillMap = SkillCatalog.GetNameMap();
+            var skills = offer.JobApplication?.CandidateProfile?.Skills?
+                .Where(s => skillMap.ContainsKey(s.SkillId))
+                .Select(s => skillMap[s.SkillId])
+                .Distinct(StringComparer.OrdinalIgnoreCase) ?? Enumerable.Empty<string>();
+
             return new JobOfferDto
             {
                 Id = offer.Id,
                 JobApplicationId = offer.JobApplicationId,
+                JobPostingId = job?.Id ?? offer.JobApplication?.JobPostingId ?? 0,
                 CandidateName = offer.JobApplication?.CandidateProfile?.User?.FullName ?? string.Empty,
-                JobTitle = jobTitle,
+                JobTitle = job?.Title ?? $"Job #{offer.JobApplication?.JobPostingId ?? 0}",
+                DepartmentName = job != null ? DepartmentCatalog.GetName(job.DepartmentId) : string.Empty,
+                Location = job?.Location ?? string.Empty,
+                JobType = job != null ? JobTypeCatalog.GetDisplayName(job.JobType) : string.Empty,
+                Skills = string.Join(", ", skills),
                 OfferedSalary = offer.OfferedSalary,
                 JoiningDate = offer.JoiningDate,
                 OfferTerms = offer.OfferTerms,

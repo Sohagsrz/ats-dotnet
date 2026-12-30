@@ -39,6 +39,12 @@ namespace HireFlow.API.Controllers
         [HttpGet("departments")]
         public IActionResult GetDepartments() => Ok(_jobBoardService.GetDepartments());
 
+        [HttpGet("locations")]
+        public IActionResult GetLocations() => Ok(_jobBoardService.GetLocations());
+
+        [HttpGet("job-types")]
+        public IActionResult GetJobTypes() => Ok(_jobBoardService.GetJobTypes());
+
         [HttpGet("skills")]
         public IActionResult GetSkills() => Ok(_jobBoardService.GetSkills());
 

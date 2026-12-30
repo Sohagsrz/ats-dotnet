@@ -217,5 +217,46 @@ namespace HireFlow.Tests
             Assert.Equal("Accepted", response.Data!.Status);
             Assert.Equal(ApplicationStage.Hired, ctx.JobApplications.Find(1)!.CurrentStage);
         }
+
+        [Fact]
+        public void CommonCatalogs_PreserveSeededIds_AndIncludeAllRequiredOptions()
+        {
+            var departments = DepartmentCatalog.GetAll();
+            Assert.True(departments.Count >= 10);
+            Assert.Equal("Software Engineering", DepartmentCatalog.GetName(1));
+            Assert.Equal("Product & Web", DepartmentCatalog.GetName(2));
+            Assert.Equal("Data & Cloud", DepartmentCatalog.GetName(3));
+
+            var locations = LocationCatalog.GetAllNames();
+            Assert.Contains("Dhaka", locations);
+            Assert.Contains("Chattogram", locations);
+            Assert.Contains("Remote", locations);
+            Assert.Contains("Hybrid", locations);
+            Assert.Contains("Sylhet", locations);
+
+            Assert.Equal("Full-Time", JobTypeCatalog.GetDisplayName(0));
+            Assert.Equal("Part-Time", JobTypeCatalog.GetDisplayName(1));
+            Assert.Equal("Contract", JobTypeCatalog.GetDisplayName(2));
+            Assert.Equal("Internship", JobTypeCatalog.GetDisplayName(3));
+            Assert.Equal("Remote", JobTypeCatalog.GetDisplayName(4));
+            Assert.Equal(JobType.FullTime, JobTypeCatalog.Parse("Full-Time"));
+            Assert.Equal(JobType.Onsite, JobTypeCatalog.Parse("Onsite"));
+        }
+
+        [Fact]
+        public void PipelineService_PopulatesDepartmentLocationAndJobType()
+        {
+            using var ctx = CreateTestContext();
+            INotificationService notifService = new NotificationService(ctx, CreateMapper());
+            IPipelineService pipeline = new PipelineService(ctx, notifService);
+
+            var applicants = pipeline.GetAllApplicants(jobId: 1);
+            Assert.NotEmpty(applicants);
+
+            var first = applicants[0];
+            Assert.Equal("Software Engineering", first.DepartmentName);
+            Assert.Equal("Dhaka", first.Location);
+            Assert.Equal("Full-Time", first.JobType);
+        }
     }
 }

@@ -137,4 +137,48 @@ namespace HireFlow.MVC.Models
         public int? MaxItems { get; set; }
         public string Placeholder { get; set; } = "Search and select skills...";
     }
+
+    public class SearchSelectViewModel
+    {
+        public string Id { get; set; } = "search-select";
+        public string Placeholder { get; set; } = "Select...";
+        public string SearchPlaceholder { get; set; } = "Search...";
+        public List<SelectOptionDTO> Options { get; set; } = new List<SelectOptionDTO>();
+        public List<string> SelectedValues { get; set; } = new List<string>();
+        public bool IsMultiSelect { get; set; }
+        public bool AllowClear { get; set; } = true;
+        public string? InputName { get; set; }
+        public string? FilterGroup { get; set; }
+        public string MatchMode { get; set; } = "exact"; // exact, contains, min
+        public bool Compact { get; set; }
+        public bool AlignRight { get; set; }
+        public string MenuWidthClass { get; set; } = "w-60";
+    }
+
+    public class FilterOptionViewModel
+    {
+        public string Label { get; set; } = string.Empty;
+        public string Value { get; set; } = string.Empty;
+        public bool Selected { get; set; }
+    }
+
+    public class FilterSectionViewModel
+    {
+        public string Key { get; set; } = string.Empty;
+        public string Title { get; set; } = string.Empty;
+        public string Icon { get; set; } = "filter"; // grid, pin, clock, filter, layers, brief
+        public bool OpenByDefault { get; set; }
+        public string MatchMode { get; set; } = "exact"; // exact, contains, min
+        public List<FilterOptionViewModel> Options { get; set; } = new List<FilterOptionViewModel>();
+    }
+
+    public class FilterSidebarViewModel
+    {
+        public string Id { get; set; } = "hf-filter-sidebar";
+        public string TargetSelector { get; set; } = "[data-hf-filter-list]";
+        public string SearchPlaceholder { get; set; } = "Search...";
+        public string? InitialSearch { get; set; }
+        public int PageSize { get; set; } = 0; // 0 = no pagination
+        public List<FilterSectionViewModel> Sections { get; set; } = new List<FilterSectionViewModel>();
+    }
 }

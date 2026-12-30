@@ -35,6 +35,8 @@ namespace HireFlow.MVC.Controllers
             ViewBag.JobType = jobType;
             ViewBag.SkillId = skillId;
             ViewBag.Departments = await _jobApiClient.GetDepartmentsAsync();
+            ViewBag.Locations = await _jobApiClient.GetLocationsAsync();
+            ViewBag.JobTypes = await _jobApiClient.GetJobTypesAsync();
             ViewBag.Skills = await _jobApiClient.GetSkillsAsync();
 
             var jobs = await _jobApiClient.BrowseAsync(search, departmentId, location, jobType, skillId);

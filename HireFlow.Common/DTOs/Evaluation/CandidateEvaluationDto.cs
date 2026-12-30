@@ -7,8 +7,13 @@ namespace HireFlow.Common.DTOs
         public int Id { get; set; }
         public int InterviewId { get; set; }
         public int JobApplicationId { get; set; }
+        public int JobPostingId { get; set; }
         public string CandidateName { get; set; } = string.Empty;
         public string JobTitle { get; set; } = string.Empty;
+        public string DepartmentName { get; set; } = string.Empty;
+        public string Location { get; set; } = string.Empty;
+        public string JobType { get; set; } = string.Empty;
+        public string Skills { get; set; } = string.Empty;
         public string EvaluatorId { get; set; } = string.Empty;
         public int TechnicalScore { get; set; }
         public int CommunicationScore { get; set; }

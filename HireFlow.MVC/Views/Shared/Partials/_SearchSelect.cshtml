@@ -1,0 +1,132 @@
+@model HireFlow.MVC.Models.SearchSelectViewModel
+@using System.Linq
+
+@{
+    var options = Model.Options ?? new List<HireFlow.Common.DTOs.SelectOptionDTO>();
+    var selectedValues = (Model.SelectedValues ?? new List<string>())
+        .Where(v => v != null)
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .ToList();
+    var selectedSet = new HashSet<string>(selectedValues, StringComparer.OrdinalIgnoreCase);
+    var selectedOptions = options.Where(o => selectedSet.Contains(o.Value)).ToList();
+    var hasSelection = selectedOptions.Count > 0;
+    var triggerText = Model.Compact
+        ? (hasSelection ? (Model.IsMultiSelect ? $"{Model.Placeholder} ({selectedOptions.Count})" : selectedOptions.First().Label) : Model.Placeholder)
+        : (hasSelection && !Model.IsMultiSelect ? selectedOptions.First().Label : Model.Placeholder);
+    var alignClass = Model.AlignRight ? "right-0" : "left-0";
+    var wrapperClass = Model.Compact ? "relative inline-block" : "relative w-full";
+    var triggerClass = Model.Compact
+        ? $"btn btn-sm font-normal gap-1.5 rounded-lg border px-2.5 h-8 min-h-8 {(hasSelection ? "border-primary text-primary bg-[var(--hf-primary-soft)]" : "border-base-300 bg-base-100 text-ink-secondary hover:text-ink hover:border-base-300")}"
+        : "rounded-lg border border-base-300 bg-base-100 px-2.5 py-1.5 min-h-[38px] flex items-center justify-between gap-2 cursor-pointer hover:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-colors w-full";
+}
+
+<div class="@wrapperClass"
+     id="@Model.Id"
+     data-hf-search-select
+     data-input-name="@(Model.InputName ?? "")"
+     data-filter-group="@(Model.FilterGroup ?? "")"
+     data-match-mode="@Model.MatchMode"
+     data-multi="@(Model.IsMultiSelect ? "true" : "false")"
+     data-compact="@(Model.Compact ? "true" : "false")"
+     data-placeholder="@Model.Placeholder">
+
+    @if (!string.IsNullOrWhiteSpace(Model.InputName))
+    {
+        <div data-hf-ss-inputs>
+            @if (Model.IsMultiSelect)
+            {
+                foreach (var val in selectedValues)
+                {
+                    <input type="hidden" name="@Model.InputName" value="@val" />
+                }
+            }
+            else
+            {
+                <input type="hidden" name="@Model.InputName" value="@(selectedValues.FirstOrDefault() ?? "")" />
+            }
+        </div>
+    }
+
+    <div data-hf-ss-trigger
+         tabindex="0"
+         role="combobox"
+         aria-expanded="false"
+         aria-controls="@($"{Model.Id}-menu")"
+         class="@triggerClass">
+        <div class="flex flex-wrap items-center gap-1 min-w-0 @(Model.Compact ? "" : "flex-1")">
+            @if (!Model.Compact && Model.IsMultiSelect)
+            {
+                <div data-hf-ss-chips class="flex flex-wrap items-center gap-1">
+                    @foreach (var opt in selectedOptions)
+                    {
+                        <span class="badge badge-sm badge-soft badge-primary gap-1 py-2 font-medium" data-ss-chip="@opt.Value">
+                            <span>@opt.Label</span>
+                            <button type="button"
+                                    data-hf-ss-remove="@opt.Value"
+                                    class="hover:opacity-70 font-bold leading-none ml-0.5 cursor-pointer"
+                                    aria-label="Remove @opt.Label">&times;</button>
+                        </span>
+                    }
+                </div>
+            }
+            <span data-hf-ss-label class="truncate @(Model.Compact ? "text-xs max-w-[130px]" : $"text-sm {(hasSelection && !Model.IsMultiSelect ? "text-ink" : "text-ink-muted")}") @(!Model.Compact && Model.IsMultiSelect && hasSelection ? "hidden" : "")">@triggerText</span>
+        </div>
+
+        <svg data-hf-ss-chevron class="w-3.5 h-3.5 text-ink-muted transition-transform duration-150 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+    </div>
+
+    <div id="@($"{Model.Id}-menu")"
+         data-hf-ss-menu
+         class="hidden absolute @alignClass z-50 mt-1.5 @Model.MenuWidthClass max-w-[90vw] rounded-xl border border-base-300 bg-base-100 shadow-lg p-2">
+        <div class="relative mb-1.5">
+            <svg class="w-3.5 h-3.5 text-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text"
+                   data-hf-ss-search
+                   class="input input-xs bg-base-100 border-base-300 w-full pl-8 h-8 rounded-lg text-xs"
+                   placeholder="@Model.SearchPlaceholder"
+                   autocomplete="off" />
+        </div>
+
+        @if (Model.AllowClear)
+        {
+            <div class="flex items-center justify-end pb-1">
+                <button type="button"
+                        data-hf-ss-clear
+                        class="text-xs text-ink-secondary hover:text-error hover:underline cursor-pointer @(hasSelection ? "" : "hidden")">
+                    Clear
+                </button>
+            </div>
+        }
+
+        <div data-hf-ss-list class="max-h-56 overflow-y-auto divide-y divide-base-200 pr-0.5">
+            @foreach (var opt in options)
+            {
+                var isSelected = selectedSet.Contains(opt.Value);
+                <button type="button"
+                        data-hf-ss-option
+                        data-ss-value="@opt.Value"
+                        data-ss-label="@opt.Label"
+                        data-ss-category="@opt.Category"
+                        aria-pressed="@(isSelected ? "true" : "false")"
+                        class="w-full flex items-center gap-2 px-2 py-1.5 text-left text-xs hover:bg-base-200 rounded-md transition-colors cursor-pointer">
+                    <span data-hf-ss-check
+                          class="w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors @(isSelected ? "bg-primary border-primary text-primary-content" : "border-base-300 bg-base-100")">
+                        <svg class="w-2.5 h-2.5 @(isSelected ? "" : "hidden")" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </span>
+                    <span class="text-ink truncate flex-1">@opt.Label</span>
+                </button>
+            }
+        </div>
+
+        <div data-hf-ss-empty class="hidden py-3 text-center text-xs text-ink-muted">
+            No matching options.
+        </div>
+    </div>
+</div>

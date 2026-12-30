@@ -13,13 +13,6 @@ namespace HireFlow.BLL.Repository.Candidate
     {
         private readonly AppDbContext dbContext;
 
-        private static readonly List<DepartmentReadDTO> Departments = new List<DepartmentReadDTO>
-        {
-            new DepartmentReadDTO { Id = 1, Name = "Software Engineering", Description = "Backend and platform engineering" },
-            new DepartmentReadDTO { Id = 2, Name = "Product & Web", Description = "Full-stack and frontend product development" },
-            new DepartmentReadDTO { Id = 3, Name = "Data & Cloud", Description = "Cloud infrastructure and data systems" }
-        };
-
         private static readonly List<SkillReadDTO> Skills = SkillCatalog.GetAll();
 
         public JobBoardService(AppDbContext dbContext)
@@ -27,7 +20,11 @@ namespace HireFlow.BLL.Repository.Candidate
             this.dbContext = dbContext;
         }
 
-        public List<DepartmentReadDTO> GetDepartments() => Departments;
+        public List<DepartmentReadDTO> GetDepartments() => DepartmentCatalog.GetAll();
+
+        public List<SelectOptionDTO> GetLocations() => LocationCatalog.GetAll();
+
+        public List<SelectOptionDTO> GetJobTypes() => JobTypeCatalog.GetOptions(valueAsName: true);
 
         public List<SkillReadDTO> GetSkills() => Skills;
 
@@ -62,7 +59,7 @@ namespace HireFlow.BLL.Repository.Candidate
 
             if (!string.IsNullOrWhiteSpace(jobType))
             {
-                var mappedType = ParseJobType(jobType);
+                var mappedType = JobTypeCatalog.Parse(jobType);
                 if (mappedType.HasValue)
                     query = query.Where(j => j.JobType == (int)mappedType.Value);
             }
@@ -116,7 +113,7 @@ namespace HireFlow.BLL.Repository.Candidate
 
         private static JobPostingReadDTO MapToReadDto(JobPosting job)
         {
-            var dept = Departments.FirstOrDefault(d => d.Id == job.DepartmentId);
+            var dept = DepartmentCatalog.GetById(job.DepartmentId);
             var requiredSkills = job.RequiredSkills.Select(rs =>
             {
                 var skill = SkillCatalog.GetById(rs.SkillId);
@@ -136,41 +133,16 @@ namespace HireFlow.BLL.Repository.Candidate
                 Description = job.Description,
                 Requirements = job.Requirements,
                 DepartmentId = job.DepartmentId,
-                DepartmentName = dept?.Name ?? "General",
+                DepartmentName = dept?.Name ?? DepartmentCatalog.GetName(job.DepartmentId),
                 Location = job.Location,
-                JobType = FormatJobType(job.JobType),
+                JobType = JobTypeCatalog.GetDisplayName(job.JobType),
                 SalaryMin = job.SalaryMin ?? 0,
                 SalaryMax = job.SalaryMax ?? 0,
                 Deadline = job.Deadline ?? job.CreatedAt.AddDays(30),
-                Status = FormatJobStatus(job.Status),
+                Status = JobStatusCatalog.GetDisplayName(job.Status),
                 CreatedAt = job.CreatedAt,
                 RequiredSkills = requiredSkills
             };
-        }
-
-        private static string FormatJobStatus(int status) => status switch
-        {
-            (int)JobStatus.Draft => "Draft",
-            (int)JobStatus.Active => "Active",
-            (int)JobStatus.Closed => "Closed",
-            (int)JobStatus.Archived => "Archived",
-            _ => "Active"
-        };
-
-        private static string FormatJobType(int jobType) => jobType switch
-        {
-            (int)JobType.FullTime => "Full-Time",
-            (int)JobType.PartTime => "Part-Time",
-            (int)JobType.Contract => "Contract",
-            (int)JobType.Internship => "Internship",
-            (int)JobType.Remote => "Remote",
-            _ => "Full-Time"
-        };
-
-        private static JobType? ParseJobType(string value)
-        {
-            var normalized = value.Replace("-", "").Replace(" ", "");
-            return Enum.TryParse<JobType>(normalized, true, out var parsed) ? parsed : null;
         }
     }
 }

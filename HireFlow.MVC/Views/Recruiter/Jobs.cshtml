@@ -2,139 +2,196 @@
 @using HireFlow.Common.DTOs
 @using HireFlow.Common.Enums
 @using HireFlow.MVC.Models
+@using System.Linq
 
 @{
     ViewData["Title"] = "Manage Jobs";
     var selectedStatus = ViewBag.SelectedStatus as JobStatus?;
-    var search = ViewBag.Search as string;
-    var departments = ViewBag.Departments as List<DepartmentReadDTO> ?? new List<DepartmentReadDTO>();
-    var deptMap = departments.ToDictionary(d => d.Id, d => d.Name);
-    var crumbs = new BreadcrumbViewModel
-    {
-        Items = new List<BreadcrumbItem>
-        {
-            new BreadcrumbItem { Label = "Home", Url = Url.Action("Index", "Home") },
-            new BreadcrumbItem { Label = "Recruiter", Url = Url.Action("Dashboard", "Recruiter") },
-            new BreadcrumbItem { Label = "Jobs" }
-        }
-    };
+    var deptOptions = DepartmentCatalog.GetOptions(valueAsName: true);
+    var locOptions = (ViewBag.Locations as List<SelectOptionDTO> is { Count: > 0 } lList) ? lList : LocationCatalog.GetAll();
+    var jobTypeOptions = (ViewBag.JobTypes as List<SelectOptionDTO> is { Count: > 0 } jtList) ? jtList : JobTypeCatalog.GetOptions(valueAsName: true);
+    var statusOptions = JobStatusCatalog.GetOptions(valueAsName: true);
+    var skillList = (ViewBag.Skills as List<SkillReadDTO> is { Count: > 0 } sList) ? sList : SkillCatalog.GetAll();
+    var skillMap = skillList.ToDictionary(s => s.Id, s => s.Name);
+    var skillOptions = skillList.Select(s => new SelectOptionDTO { Value = s.Name, Label = s.Name, Category = s.Category }).ToList();
 }
 
-<partial name="Partials/_Breadcrumb" model="crumbs" />
-
-<div class="space-y-3">
-    <div class="flex items-center justify-between gap-3 flex-wrap">
+<div class="space-y-4" data-hf-toolbar-root data-page-size="8">
+    <div class="flex items-start justify-between gap-3 flex-wrap">
+        <div>
+            <div class="flex items-center gap-2">
+                <h1 class="text-xl font-bold text-ink">Job Postings</h1>
+                <span data-hf-toolbar-count class="badge badge-sm badge-soft badge-primary font-semibold">@Model.Count</span>
+            </div>
+            <p class="text-xs text-ink-secondary m-0 mt-0.5">Create, edit, filter, and manage all active, draft, closed, and archived roles.</p>
+        </div>
         <div class="flex items-center gap-2">
-            <h1>Job Postings</h1>
-            <span class="badge badge-sm badge-ghost">@Model.Count</span>
+            <a asp-action="Pipeline" class="btn btn-sm btn-outline border-base-300 bg-base-100 h-8 min-h-8 rounded-lg text-xs">View Pipeline</a>
+            <a asp-action="CreateJob" class="btn btn-sm btn-primary h-8 min-h-8 rounded-lg text-xs">+ Create Job</a>
         </div>
-        <a asp-action="CreateJob" class="btn btn-sm btn-primary">+ Create Job</a>
     </div>
 
-    <div class="card bg-base-100 border border-base-300">
-        <div class="card-body p-3.5">
-            <form asp-action="Jobs" method="get" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 m-0">
-                <input type="text" name="search" value="@search" placeholder="Search by title or location..." class="input input-sm bg-base-100 border-base-300 sm:col-span-6 w-full" />
-                <select name="status" class="select select-sm bg-base-100 border-base-300 sm:col-span-3 w-full">
-                    <option value="">All statuses</option>
-                    @foreach (var st in Enum.GetValues<JobStatus>())
+    <!-- Horizontal Search, Searchable Dropdowns & Sort Toolbar -->
+    <div class="flex items-center justify-between gap-2 flex-wrap overflow-visible">
+        <div class="flex items-center gap-2 flex-wrap overflow-visible">
+            <div class="relative w-52 sm:w-60">
+                <svg class="w-3.5 h-3.5 text-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text"
+                       data-hf-toolbar-search
+                       value="@(ViewBag.Search as string)"
+                       placeholder="Search job title, location..."
+                       class="input input-sm bg-base-100 border-base-300 rounded-lg pl-8 w-full h-8 min-h-8 text-xs"
+                       autocomplete="off" />
+            </div>
+
+            <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "rj-status", Placeholder = "Status", SearchPlaceholder = "Search status...", Options = statusOptions, SelectedValues = selectedStatus.HasValue ? new List<string> { JobStatusCatalog.GetDisplayName(selectedStatus.Value) } : new List<string>(), IsMultiSelect = true, FilterGroup = "status", Compact = true })" />
+            <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "rj-dept", Placeholder = "Department", SearchPlaceholder = "Search department...", Options = deptOptions, IsMultiSelect = true, FilterGroup = "department", Compact = true })" />
+            <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "rj-loc", Placeholder = "Location", SearchPlaceholder = "Search location...", Options = locOptions, IsMultiSelect = true, FilterGroup = "location", Compact = true })" />
+            <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "rj-type", Placeholder = "Job Type", SearchPlaceholder = "Search job type...", Options = jobTypeOptions, IsMultiSelect = true, FilterGroup = "jobtype", Compact = true })" />
+            <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "rj-skills", Placeholder = "Skills", SearchPlaceholder = "Search skills...", Options = skillOptions, IsMultiSelect = true, FilterGroup = "skills", MatchMode = "contains", Compact = true })" />
+        </div>
+
+        <div class="flex items-center gap-2">
+            <select data-hf-toolbar-sort class="select select-sm bg-base-100 border-base-300 rounded-lg h-8 min-h-8 text-xs pr-7 w-auto" aria-label="Sort jobs">
+                <option value="date-desc">Sort: Newest</option>
+                <option value="salary-desc">Sort: Salary (High)</option>
+                <option value="deadline-asc">Sort: Deadline (Soonest)</option>
+                <option value="title-asc">Sort: Title (A–Z)</option>
+            </select>
+            <button type="button" data-hf-toolbar-reset class="btn btn-sm btn-ghost h-8 min-h-8 px-2 text-xs text-ink-muted hover:text-error">Reset</button>
+        </div>
+    </div>
+
+    <!-- Jobs Table -->
+    <div class="card bg-base-100 border border-base-300 rounded-xl overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="table table-sm w-full">
+                <thead>
+                    <tr class="text-[11px] font-medium text-ink-muted bg-[var(--hf-bg-canvas)] border-b border-base-200">
+                        <th class="pl-4">Job Title</th>
+                        <th>Department</th>
+                        <th>Location &amp; Type</th>
+                        <th>Required Skills</th>
+                        <th>Salary (BDT)</th>
+                        <th>Status</th>
+                        <th>Deadline</th>
+                        <th class="text-right pr-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody data-hf-toolbar-list>
+                    @foreach (var job in Model)
                     {
-                        <option value="@((int)st)" selected="@(selectedStatus == st)">@st</option>
-                    }
-                </select>
-                <div class="sm:col-span-3 flex gap-1.5">
-                    <button type="submit" class="btn btn-sm btn-primary flex-1">Filter</button>
-                    <a asp-action="Jobs" class="btn btn-sm btn-outline">Reset</a>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    @if (Model.Count == 0)
-    {
-        <div class="card bg-base-100 border border-base-300">
-            <div class="card-body p-4 text-sm text-ink-secondary">No job postings matched your filters.</div>
-        </div>
-    }
-    else
-    {
-        <div class="space-y-3">
-            @foreach (var job in Model)
-            {
-                var badgeClass = job.Status switch
-                {
-                    JobStatus.Active => "badge-soft badge-success",
-                    JobStatus.Closed => "badge-soft badge-warning",
-                    JobStatus.Archived => "badge-ghost",
-                    _ => "badge-soft badge-primary"
-                };
-                var deptName = deptMap.TryGetValue(job.DepartmentId, out var dn) ? dn : $"Dept #{job.DepartmentId}";
-                <article class="card bg-base-100 border border-base-300">
-                    <div class="card-body p-3.5 gap-2">
-                        <div class="flex items-start justify-between gap-3 flex-wrap">
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <a asp-action="JobDetails" asp-route-id="@job.Id" class="text-base font-semibold text-ink hover:underline">@job.Title</a>
-                                    <span class="badge badge-sm @badgeClass">@job.Status</span>
-                                </div>
-                                <div class="text-xs text-ink-secondary mt-0.5">
-                                    @deptName &bull; @job.Location &bull; @job.JobType
-                                    @if (job.Deadline.HasValue)
+                        var deptName = DepartmentCatalog.GetName(job.DepartmentId);
+                        var jtName = JobTypeCatalog.GetDisplayName(job.JobType);
+                        var stName = JobStatusCatalog.GetDisplayName(job.Status);
+                        var reqSkillNames = job.RequiredSkillIds
+                            .Select(id => skillMap.TryGetValue(id, out var sn) ? sn : string.Empty)
+                            .Where(s => !string.IsNullOrWhiteSpace(s))
+                            .ToList();
+                        var reqSkillCsv = string.Join(",", reqSkillNames);
+                        var badgeClass = job.Status switch
+                        {
+                            JobStatus.Active => "badge-soft badge-success",
+                            JobStatus.Closed => "badge-soft badge-warning",
+                            JobStatus.Archived => "badge-ghost",
+                            _ => "badge-soft badge-primary"
+                        };
+                        <tr data-hf-toolbar-item
+                            data-status="@stName"
+                            data-department="@deptName"
+                            data-location="@job.Location"
+                            data-jobtype="@jtName"
+                            data-skills="@reqSkillCsv"
+                            data-sort-date="@job.CreatedAt.Ticks"
+                            data-sort-salary="@(job.SalaryMax ?? 0)"
+                            data-sort-deadline="@(job.Deadline?.Ticks ?? long.MaxValue)"
+                            data-sort-title="@job.Title"
+                            data-search="@($"{job.Title} {job.Description} {deptName} {job.Location} {jtName} {stName} {reqSkillCsv}")"
+                            class="border-b border-base-200 hover:bg-[var(--hf-bg-canvas)] transition-colors">
+                            <td class="pl-4">
+                                <a asp-action="JobDetails" asp-route-id="@job.Id" class="font-semibold text-sm text-ink hover:text-primary no-underline block truncate max-w-[240px]">@job.Title</a>
+                                <div class="text-[11px] text-ink-muted truncate max-w-[240px]">HM: @HiringManagerCatalog.GetDisplayName(job.HiringManagerId)</div>
+                            </td>
+                            <td class="text-xs text-ink-secondary">@deptName</td>
+                            <td class="text-xs text-ink-secondary">
+                                <div>@job.Location</div>
+                                <div class="text-[11px] text-ink-muted">@jtName</div>
+                            </td>
+                            <td>
+                                <div class="flex flex-wrap gap-1 max-w-[200px]">
+                                    @foreach (var sk in reqSkillNames.Take(2))
                                     {
-                                        <span> &bull; Due @job.Deadline.Value.ToString("MMM d, yyyy")</span>
+                                        <span class="px-1.5 py-0.5 rounded-md bg-base-200 text-[11px] font-medium text-ink-secondary">@sk</span>
+                                    }
+                                    @if (reqSkillNames.Count > 2)
+                                    {
+                                        <span class="px-1.5 py-0.5 rounded-md bg-base-200 text-[11px] text-ink-muted">+@(reqSkillNames.Count - 2)</span>
                                     }
                                 </div>
-                            </div>
-                            @if (job.SalaryMin.HasValue || job.SalaryMax.HasValue)
-                            {
-                                <span class="badge badge-sm badge-soft badge-success font-medium">
-                                    BDT @((job.SalaryMin ?? 0).ToString("N0"))–@((job.SalaryMax ?? 0).ToString("N0"))
-                                </span>
-                            }
-                        </div>
-
-                        <p class="text-sm text-ink-secondary m-0 line-clamp-2">@job.Description</p>
-
-                        <div class="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-base-200">
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <a asp-action="Applicants" asp-route-id="@job.Id" class="btn btn-sm btn-primary">Applicants</a>
-                                <a asp-action="JobDetails" asp-route-id="@job.Id" class="btn btn-sm btn-ghost">Details</a>
-                                <a asp-action="EditJob" asp-route-id="@job.Id" class="btn btn-sm btn-outline">Edit</a>
-                            </div>
-
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                @if (job.Status == JobStatus.Active)
-                                {
-                                    <form asp-action="CloseJob" asp-route-id="@job.Id" method="post" class="m-0"
-                                          data-hf-confirm-modal="Close this job posting? Candidates will no longer see it as active."
-                                          data-hf-confirm-title="Close Job"
-                                          data-hf-confirm-label="Close">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit" class="btn btn-sm btn-outline">Close</button>
-                                    </form>
-                                }
-                                @if (job.Status != JobStatus.Archived)
-                                {
-                                    <form asp-action="ArchiveJob" asp-route-id="@job.Id" method="post" class="m-0"
-                                          data-hf-confirm-modal="Archive this job posting?"
-                                          data-hf-confirm-title="Archive Job"
-                                          data-hf-confirm-label="Archive">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit" class="btn btn-sm btn-ghost">Archive</button>
-                                    </form>
-                                }
-                                <form asp-action="DeleteJob" asp-route-id="@job.Id" method="post" class="m-0"
-                                      data-hf-confirm-modal="Delete this job posting permanently? This cannot be undone."
-                                      data-hf-confirm-title="Delete Job"
-                                      data-hf-confirm-label="Delete">
-                                    @Html.AntiForgeryToken()
-                                    <button type="submit" class="btn btn-sm btn-soft btn-error">Delete</button>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-            }
+                            </td>
+                            <td class="text-xs font-medium text-ink whitespace-nowrap">
+                                @(job.SalaryMin.HasValue || job.SalaryMax.HasValue ? $"BDT {(job.SalaryMin ?? 0):N0}–{(job.SalaryMax ?? 0):N0}" : "Negotiable")
+                            </td>
+                            <td><span class="badge badge-xs @badgeClass font-semibold py-2 px-2">@stName</span></td>
+                            <td class="text-xs text-ink-muted whitespace-nowrap">@(job.Deadline?.ToString("dd MMM, yy") ?? "-")</td>
+                            <td class="text-right pr-4">
+                                <div class="inline-flex items-center gap-1">
+                                    <a asp-action="Applicants" asp-route-id="@job.Id" class="btn btn-xs btn-primary h-7 min-h-7">Applicants</a>
+                                    <a asp-action="Pipeline" asp-route-jobId="@job.Id" class="btn btn-xs btn-outline border-base-300 h-7 min-h-7">Pipeline</a>
+                                    <div class="dropdown dropdown-end">
+                                        <button type="button" tabindex="0" class="btn btn-xs btn-ghost btn-square h-7 w-7 min-h-7" aria-label="More actions">
+                                            <svg class="w-4 h-4 text-ink-muted" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="12" cy="19" r="1.6" /></svg>
+                                        </button>
+                                        <ul tabindex="0" class="dropdown-content menu menu-xs bg-base-100 border border-base-300 rounded-xl z-50 mt-1 w-40 p-1.5 shadow-lg text-left">
+                                            <li><a asp-action="JobDetails" asp-route-id="@job.Id">View Details</a></li>
+                                            <li><a asp-action="EditJob" asp-route-id="@job.Id">Edit Job</a></li>
+                                            @if (job.Status == JobStatus.Active)
+                                            {
+                                                <li>
+                                                    <form asp-action="CloseJob" asp-route-id="@job.Id" method="post" class="m-0 p-0"
+                                                          data-hf-confirm-modal="Close this job posting? Candidates will no longer see it as active."
+                                                          data-hf-confirm-title="Close Job"
+                                                          data-hf-confirm-label="Close">
+                                                        @Html.AntiForgeryToken()
+                                                        <button type="submit" class="w-full text-left px-2 py-1.5">Close</button>
+                                                    </form>
+                                                </li>
+                                            }
+                                            @if (job.Status != JobStatus.Archived)
+                                            {
+                                                <li>
+                                                    <form asp-action="ArchiveJob" asp-route-id="@job.Id" method="post" class="m-0 p-0"
+                                                          data-hf-confirm-modal="Archive this job posting?"
+                                                          data-hf-confirm-title="Archive Job"
+                                                          data-hf-confirm-label="Archive">
+                                                        @Html.AntiForgeryToken()
+                                                        <button type="submit" class="w-full text-left px-2 py-1.5">Archive</button>
+                                                    </form>
+                                                </li>
+                                            }
+                                            <li>
+                                                <form asp-action="DeleteJob" asp-route-id="@job.Id" method="post" class="m-0 p-0"
+                                                      data-hf-confirm-modal="Delete this job posting permanently? This cannot be undone."
+                                                      data-hf-confirm-title="Delete Job"
+                                                      data-hf-confirm-label="Delete">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="w-full text-left text-error px-2 py-1.5">Delete</button>
+                                                </form>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
         </div>
-    }
+
+        <div data-hf-toolbar-empty class="hidden py-8 text-center text-sm text-ink-muted">
+            No job postings matched your filters.
+        </div>
+
+        <div data-hf-toolbar-pagination class="px-4 py-3 border-t border-base-200"></div>
+    </div>
 </div>

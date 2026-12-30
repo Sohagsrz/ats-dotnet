@@ -1,4 +1,5 @@
 using HireFlow.Common.DTOs;
+using HireFlow.Common.Enums;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -47,12 +48,50 @@ namespace HireFlow.MVC.Services
 
         public async Task<List<DepartmentReadDTO>> GetDepartmentsAsync()
         {
-            return await _httpClient.GetFromJsonAsync<List<DepartmentReadDTO>>("api/jobs/departments") ?? new List<DepartmentReadDTO>();
+            try
+            {
+                return await _httpClient.GetFromJsonAsync<List<DepartmentReadDTO>>("api/jobs/departments") ?? DepartmentCatalog.GetAll();
+            }
+            catch
+            {
+                return DepartmentCatalog.GetAll();
+            }
+        }
+
+        public async Task<List<SelectOptionDTO>> GetLocationsAsync()
+        {
+            try
+            {
+                return await _httpClient.GetFromJsonAsync<List<SelectOptionDTO>>("api/jobs/locations") ?? LocationCatalog.GetAll();
+            }
+            catch
+            {
+                return LocationCatalog.GetAll();
+            }
+        }
+
+        public async Task<List<SelectOptionDTO>> GetJobTypesAsync()
+        {
+            try
+            {
+                return await _httpClient.GetFromJsonAsync<List<SelectOptionDTO>>("api/jobs/job-types") ?? JobTypeCatalog.GetOptions(valueAsName: true);
+            }
+            catch
+            {
+                return JobTypeCatalog.GetOptions(valueAsName: true);
+            }
         }
 
         public async Task<List<SkillReadDTO>> GetSkillsAsync()
         {
-            return await _httpClient.GetFromJsonAsync<List<SkillReadDTO>>("api/jobs/skills") ?? new List<SkillReadDTO>();
+            try
+            {
+                return await _httpClient.GetFromJsonAsync<List<SkillReadDTO>>("api/jobs/skills") ?? SkillCatalog.GetAll();
+            }
+            catch
+            {
+                return SkillCatalog.GetAll();
+            }
         }
 
         public async Task<SkillGapReadDTO?> GetSkillGapAsync(int id, string userId)

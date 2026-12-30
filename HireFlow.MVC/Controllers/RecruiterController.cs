@@ -24,8 +24,11 @@ namespace HireFlow.MVC.Controllers
         {
             var model = await _recruiterClient.GetDashboardAsync();
             var jobs = await _recruiterClient.GetJobsAsync();
-            ViewBag.RecentJobs = jobs.Take(5).ToList();
+            ViewBag.AllJobs = jobs;
+            ViewBag.RecentJobs = jobs.ToList();
             ViewBag.Departments = await _jobBoardClient.GetDepartmentsAsync();
+            ViewBag.Locations = await _jobBoardClient.GetLocationsAsync();
+            ViewBag.JobTypes = await _jobBoardClient.GetJobTypesAsync();
             return View(model);
         }
 
@@ -35,6 +38,9 @@ namespace HireFlow.MVC.Controllers
             ViewBag.SelectedStatus = status;
             ViewBag.Search = search;
             ViewBag.Departments = await _jobBoardClient.GetDepartmentsAsync();
+            ViewBag.Locations = await _jobBoardClient.GetLocationsAsync();
+            ViewBag.JobTypes = await _jobBoardClient.GetJobTypesAsync();
+            ViewBag.Skills = await _jobBoardClient.GetSkillsAsync();
             return View(jobs);
         }
 
@@ -46,6 +52,7 @@ namespace HireFlow.MVC.Controllers
 
             ViewBag.Departments = await _jobBoardClient.GetDepartmentsAsync();
             ViewBag.Skills = await _jobBoardClient.GetSkillsAsync();
+            ViewBag.Applicants = await _recruiterClient.GetApplicantsForJobAsync(id);
             return View(job);
         }
 
@@ -53,12 +60,14 @@ namespace HireFlow.MVC.Controllers
         public async Task<IActionResult> CreateJob()
         {
             ViewBag.Departments = await _jobBoardClient.GetDepartmentsAsync();
+            ViewBag.Locations = await _jobBoardClient.GetLocationsAsync();
+            ViewBag.JobTypes = await _jobBoardClient.GetJobTypesAsync();
             ViewBag.Skills = await _jobBoardClient.GetSkillsAsync();
             return View(new CreateJobPosting
             {
-                DepartmentId = 1,
+                DepartmentId = (int)DepartmentType.SoftwareEngineering,
                 RecruiterId = 1,
-                HiringManagerId = 2,
+                HiringManagerId = (int)HiringManagerAssignee.JannatulFerdous,
                 Deadline = DateTime.Today.AddDays(30),
                 Status = JobStatus.Active
             });
@@ -71,6 +80,8 @@ namespace HireFlow.MVC.Controllers
             if (!ModelState.IsValid)
             {
                 ViewBag.Departments = await _jobBoardClient.GetDepartmentsAsync();
+                ViewBag.Locations = await _jobBoardClient.GetLocationsAsync();
+                ViewBag.JobTypes = await _jobBoardClient.GetJobTypesAsync();
                 ViewBag.Skills = await _jobBoardClient.GetSkillsAsync();
                 return View(dto);
             }
@@ -84,6 +95,8 @@ namespace HireFlow.MVC.Controllers
 
             TempData["ApplicationError"] = "Failed to create job posting.";
             ViewBag.Departments = await _jobBoardClient.GetDepartmentsAsync();
+            ViewBag.Locations = await _jobBoardClient.GetLocationsAsync();
+            ViewBag.JobTypes = await _jobBoardClient.GetJobTypesAsync();
             ViewBag.Skills = await _jobBoardClient.GetSkillsAsync();
             return View(dto);
         }
@@ -113,6 +126,8 @@ namespace HireFlow.MVC.Controllers
 
             ViewBag.JobId = id;
             ViewBag.Departments = await _jobBoardClient.GetDepartmentsAsync();
+            ViewBag.Locations = await _jobBoardClient.GetLocationsAsync();
+            ViewBag.JobTypes = await _jobBoardClient.GetJobTypesAsync();
             ViewBag.Skills = await _jobBoardClient.GetSkillsAsync();
             return View(model);
         }
@@ -125,6 +140,8 @@ namespace HireFlow.MVC.Controllers
             {
                 ViewBag.JobId = id;
                 ViewBag.Departments = await _jobBoardClient.GetDepartmentsAsync();
+                ViewBag.Locations = await _jobBoardClient.GetLocationsAsync();
+                ViewBag.JobTypes = await _jobBoardClient.GetJobTypesAsync();
                 ViewBag.Skills = await _jobBoardClient.GetSkillsAsync();
                 return View(dto);
             }
@@ -139,6 +156,8 @@ namespace HireFlow.MVC.Controllers
             TempData["ApplicationError"] = "Failed to update job posting.";
             ViewBag.JobId = id;
             ViewBag.Departments = await _jobBoardClient.GetDepartmentsAsync();
+            ViewBag.Locations = await _jobBoardClient.GetLocationsAsync();
+            ViewBag.JobTypes = await _jobBoardClient.GetJobTypesAsync();
             ViewBag.Skills = await _jobBoardClient.GetSkillsAsync();
             return View(dto);
         }
@@ -172,16 +191,21 @@ namespace HireFlow.MVC.Controllers
 
         public async Task<IActionResult> Applicants(int id, string? skill = null, int? minExperience = null, ApplicationStage? stage = null, string? search = null)
         {
-            var job = await _recruiterClient.GetJobByIdAsync(id);
+            var jobs = await _recruiterClient.GetJobsAsync();
+            var job = jobs.FirstOrDefault(j => j.Id == id) ?? await _recruiterClient.GetJobByIdAsync(id);
             if (job == null)
                 return RedirectToAction(nameof(Jobs));
 
             var applicants = await _recruiterClient.GetApplicantsForJobAsync(id, skill, minExperience, stage, search);
             ViewBag.Job = job;
+            ViewBag.Jobs = jobs;
             ViewBag.Skill = skill;
             ViewBag.MinExperience = minExperience;
             ViewBag.Stage = stage;
             ViewBag.Search = search;
+            ViewBag.Departments = await _jobBoardClient.GetDepartmentsAsync();
+            ViewBag.Locations = await _jobBoardClient.GetLocationsAsync();
+            ViewBag.JobTypes = await _jobBoardClient.GetJobTypesAsync();
             ViewBag.Skills = await _jobBoardClient.GetSkillsAsync();
             return View(applicants);
         }
@@ -193,6 +217,11 @@ namespace HireFlow.MVC.Controllers
 
             ViewBag.Jobs = jobs;
             ViewBag.SelectedJobId = jobId;
+            ViewBag.SelectedJob = jobId.HasValue ? jobs.FirstOrDefault(j => j.Id == jobId.Value) : null;
+            ViewBag.Departments = await _jobBoardClient.GetDepartmentsAsync();
+            ViewBag.Locations = await _jobBoardClient.GetLocationsAsync();
+            ViewBag.JobTypes = await _jobBoardClient.GetJobTypesAsync();
+            ViewBag.Skills = await _jobBoardClient.GetSkillsAsync();
             return View(applicants);
         }
 
@@ -210,6 +239,18 @@ namespace HireFlow.MVC.Controllers
                 return RedirectToAction(nameof(Applicants), new { id = jobId.Value });
 
             return RedirectToAction(nameof(Pipeline), new { jobId });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateStageAjax(int applicationId, ApplicationStage newStage)
+        {
+            var dto = new UpdateStageDTO { NewStage = newStage, ScreeningNotes = string.Empty };
+            var ok = await _recruiterClient.UpdateStageAsync(applicationId, dto);
+            if (!ok)
+                return BadRequest(new { success = false, message = "Failed to update candidate stage." });
+
+            return Ok(new { success = true, stage = newStage.ToString() });
         }
 
         [HttpPost]

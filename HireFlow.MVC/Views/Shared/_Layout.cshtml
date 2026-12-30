@@ -20,6 +20,7 @@
 <body class="hf-body min-h-screen flex flex-col">
     @{
         var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+        var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
         var currentUserId = Context.Request.Query["userId"].FirstOrDefault() ?? (ViewBag.UserId as string);
         var isHome = string.Equals(currentController, "Home", StringComparison.OrdinalIgnoreCase);
         var isJobs = string.Equals(currentController, "Jobs", StringComparison.OrdinalIgnoreCase);
@@ -32,88 +33,192 @@
             string.Equals(currentController, "Evaluation", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(currentController, "CandidateDecision", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(currentController, "JobOffer", StringComparison.OrdinalIgnoreCase);
+        var isWorkspace = isRecruiter || isHiringManager;
     }
-    <header class="hf-navbar glossy-blur sticky top-0 z-40 w-full">
-        <nav class="mx-auto max-w-6xl px-4 h-14 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3.5 min-w-0">
-                <a asp-area="" asp-controller="Home" asp-action="Index" asp-route-userId="@currentUserId"
-                   class="text-lg font-bold main-blue no-underline shrink-0 tracking-tight">
-                    HireFlow
-                </a>
 
-                <form asp-controller="Jobs" asp-action="Browse" method="get" data-hf-skeleton-target="[data-hf-feed]" class="hidden md:flex w-64 lg:w-72 m-0">
-                    @if (!string.IsNullOrWhiteSpace(currentUserId))
-                    {
-                        <input type="hidden" name="userId" value="@currentUserId" />
-                    }
-                    <input type="text"
-                           name="search"
-                           value="@Context.Request.Query["search"]"
-                           placeholder="Search jobs, skills..."
-                           aria-label="Search jobs"
-                           class="input input-sm bg-base-200 border-base-300 rounded-full px-3.5 w-full text-sm" />
-                </form>
+    @if (isWorkspace)
+    {
+        <div class="hf-workspace-shell flex-1">
+            <partial name="Partials/_WorkspaceSidebar" />
+
+            <div class="flex-1 min-w-0 flex flex-col">
+                <header class="sticky top-0 z-20 h-13 px-4 lg:px-6 bg-base-100 border-b border-base-300 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <button type="button"
+                                data-hf-sidebar-open
+                                class="btn btn-ghost btn-sm btn-square lg:hidden"
+                                aria-label="Open navigation">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                        </button>
+                        <div class="flex items-center gap-1.5 text-xs text-ink-muted truncate">
+                            <a asp-controller="@(isHiringManager ? "Dashboard" : "Recruiter")"
+                               asp-action="@(isHiringManager ? "Index" : "Dashboard")"
+                               class="hover:text-ink text-ink-secondary no-underline">
+                                @(isHiringManager ? "Hiring Manager" : "Recruiter")
+                            </a>
+                            <span>/</span>
+                            <span class="font-medium text-ink truncate">@(ViewData["Title"] ?? currentAction)</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <div class="hidden xl:flex items-center gap-1 mr-1 pr-2 border-r border-base-200">
+                            <a asp-controller="Home" asp-action="Index" asp-route-userId="@currentUserId"
+                               class="btn btn-ghost btn-xs px-2 text-ink-secondary hover:text-ink font-medium">Home</a>
+                            <a asp-controller="Jobs" asp-action="Browse" asp-route-userId="@currentUserId"
+                               class="btn btn-ghost btn-xs px-2 text-ink-secondary hover:text-ink font-medium">Job Board</a>
+                            <a asp-controller="JobApplication" asp-action="MyApplications" asp-route-userId="@currentUserId"
+                               class="btn btn-ghost btn-xs px-2 text-ink-secondary hover:text-ink font-medium">Applications</a>
+                            <a asp-controller="CandidateProfile" asp-action="Index" asp-route-userId="@currentUserId"
+                               class="btn btn-ghost btn-xs px-2 text-ink-secondary hover:text-ink font-medium">Profile</a>
+                        </div>
+
+                        @await Component.InvokeAsync("NotificationBell")
+
+                        @if (isHiringManager)
+                        {
+                            <a asp-controller="Interview" asp-action="Create"
+                               class="btn btn-sm btn-primary h-8 min-h-8 px-3 rounded-lg text-xs font-medium">
+                                + Schedule Interview
+                            </a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Recruiter" asp-action="CreateJob"
+                               class="btn btn-sm btn-primary h-8 min-h-8 px-3 rounded-lg text-xs font-medium">
+                                + Create Job
+                            </a>
+                        }
+                    </div>
+                </header>
+
+                <main role="main" class="p-4 lg:p-6 flex-1 min-w-0">
+                    @RenderBody()
+                </main>
+
+                <footer class="px-6 py-2.5 text-xs text-ink-muted border-t border-base-200 bg-base-100">
+                    <div class="flex items-center justify-between">
+                        <span>&copy; 2026 HireFlow</span>
+                        <a asp-area="" asp-controller="Home" asp-action="Privacy" asp-route-userId="@currentUserId" class="text-ink-muted hover:underline">Privacy</a>
+                    </div>
+                </footer>
             </div>
+        </div>
+    }
+    else
+    {
+        <header class="hf-navbar glossy-blur sticky top-0 z-40 w-full">
+            <nav class="mx-auto max-w-[1380px] px-4 h-13 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <a asp-area="" asp-controller="Home" asp-action="Index" asp-route-userId="@currentUserId"
+                       class="inline-flex items-center gap-2 text-base font-bold text-ink no-underline shrink-0 tracking-tight">
+                        <span class="hf-sidebar-logo-badge w-7 h-7">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="6" cy="6" r="2.2" />
+                                <circle cx="18" cy="6" r="2.2" />
+                                <circle cx="12" cy="18" r="2.2" />
+                                <path d="M8.2 6h7.6M7.2 8l3.8 7.6M16.8 8L13 15.6" />
+                            </svg>
+                        </span>
+                        <span>HireFlow</span>
+                    </a>
 
-            <div role="tablist" class="tabs tabs-box tabs-sm bg-base-200 p-1">
-                <a role="tab" asp-area="" asp-controller="Home" asp-action="Index" asp-route-userId="@currentUserId"
-                   data-hf-nav-skeleton
-                   class="tab px-3.5 @(isHome ? "tab-active font-semibold" : "")">
-                    Home
-                </a>
-                <a role="tab" asp-area="" asp-controller="Jobs" asp-action="Browse" asp-route-userId="@currentUserId"
-                   data-hf-nav-skeleton
-                   class="tab px-3.5 @(isJobs ? "tab-active font-semibold" : "")">
-                    Jobs
-                </a>
-                <a role="tab" asp-area="" asp-controller="JobApplication" asp-action="MyApplications" asp-route-userId="@currentUserId"
-                   data-hf-nav-skeleton
-                   class="tab px-3.5 @(isApps ? "tab-active font-semibold" : "")">
-                    Applications
-                </a>
-                <a role="tab" asp-area="" asp-controller="CandidateProfile" asp-action="Index" asp-route-userId="@currentUserId"
-                   data-hf-nav-skeleton
-                   class="tab px-3.5 @(isProfile ? "tab-active font-semibold" : "")">
-                    Profile
-                </a>
-                <a role="tab" asp-area="" asp-controller="Recruiter" asp-action="Dashboard"
-                   data-hf-nav-skeleton
-                   class="tab px-3.5 @(isRecruiter ? "tab-active font-semibold" : "")">
-                    Recruiter
-                </a>
-                <a role="tab" asp-area="" asp-controller="Dashboard" asp-action="Index"
-                   data-hf-nav-skeleton
-                   class="tab px-3.5 @(isHiringManager ? "tab-active font-semibold" : "")">
-                    Hiring Manager
-                </a>
-            </div>
-
-            <div class="flex items-center gap-2 shrink-0">
-                @await Component.InvokeAsync("NotificationBell")
-
-                <div class="dropdown dropdown-end">
-                    <div tabindex="0" role="button" class="btn btn-ghost btn-sm gap-2 px-2 font-normal">
+                    <form asp-controller="Jobs" asp-action="Browse" method="get" data-hf-skeleton-target="[data-hf-feed]" class="hidden lg:flex w-60 xl:w-68 m-0">
                         @if (!string.IsNullOrWhiteSpace(currentUserId))
                         {
-                            <img src="@Url.Action("Photo", "CandidateProfile", new { userId = currentUserId })"
-                                 alt="Me"
-                                 class="w-7 h-7 rounded-full object-cover"
-                                 onerror="this.style.display='none';" />
+                            <input type="hidden" name="userId" value="@currentUserId" />
                         }
-                        <span class="text-sm text-ink">Me &#9662;</span>
-                    </div>
-                    <ul tabindex="0" class="dropdown-content menu menu-sm glossy-blur rounded-box z-50 mt-1.5 w-48 p-1.5 shadow-sm">
-                        <li><a asp-controller="CandidateProfile" asp-action="Index" asp-route-userId="@currentUserId">My Profile</a></li>
-                        <li><a asp-controller="Account" asp-action="Logout" class="text-error">Log out</a></li>
-                    </ul>
+                        <div class="relative w-full">
+                            <svg class="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <input type="text"
+                                   name="search"
+                                   value="@Context.Request.Query["search"]"
+                                   placeholder="Search jobs, skills..."
+                                   aria-label="Search jobs"
+                                   class="input input-sm bg-base-100 border-base-300 rounded-lg pl-9 pr-3 w-full text-sm h-8 min-h-8" />
+                        </div>
+                    </form>
                 </div>
-            </div>
-        </nav>
-    </header>
 
-    <main role="main" class="mx-auto w-full max-w-6xl px-3 py-4 flex-1">
-        @RenderBody()
-    </main>
+                <div class="hidden md:flex items-center gap-2 shrink-0">
+                    <a asp-area="" asp-controller="Home" asp-action="Index" asp-route-userId="@currentUserId"
+                       data-hf-nav-skeleton
+                       class="hf-nav-link @(isHome ? "is-active" : "")">
+                        Home
+                    </a>
+                    <a asp-area="" asp-controller="Jobs" asp-action="Browse" asp-route-userId="@currentUserId"
+                       data-hf-nav-skeleton
+                       class="hf-nav-link @(isJobs ? "is-active" : "")">
+                        Jobs
+                    </a>
+                    <a asp-area="" asp-controller="JobApplication" asp-action="MyApplications" asp-route-userId="@currentUserId"
+                       data-hf-nav-skeleton
+                       class="hf-nav-link @(isApps ? "is-active" : "")">
+                        Applications
+                    </a>
+                    <a asp-area="" asp-controller="CandidateProfile" asp-action="Index" asp-route-userId="@currentUserId"
+                       data-hf-nav-skeleton
+                       class="hf-nav-link @(isProfile ? "is-active" : "")">
+                        Profile
+                    </a>
+                    <a asp-area="" asp-controller="Recruiter" asp-action="Dashboard"
+                       data-hf-nav-skeleton
+                       class="hf-nav-link @(isRecruiter ? "is-active" : "")">
+                        Recruiter
+                    </a>
+                    <a asp-area="" asp-controller="Dashboard" asp-action="Index"
+                       data-hf-nav-skeleton
+                       class="hf-nav-link @(isHiringManager ? "is-active" : "")">
+                        Hiring Manager
+                    </a>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                    @await Component.InvokeAsync("NotificationBell")
+
+                    <a asp-controller="Recruiter" asp-action="CreateJob"
+                       title="Create Job Posting"
+                       class="btn btn-sm btn-ghost btn-square h-8 w-8 min-h-8 border border-base-300 bg-base-100 rounded-lg text-ink-secondary hover:text-primary hidden sm:inline-flex">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                    </a>
+
+                    <div class="dropdown dropdown-end">
+                        <div tabindex="0" role="button" class="btn btn-ghost btn-sm gap-1.5 px-2 font-normal h-8 min-h-8">
+                            @if (!string.IsNullOrWhiteSpace(currentUserId))
+                            {
+                                <img src="@Url.Action("Photo", "CandidateProfile", new { userId = currentUserId })"
+                                     alt="Me"
+                                     class="w-6 h-6 rounded-full object-cover border border-base-300"
+                                     onerror="this.style.display='none';" />
+                            }
+                            <span class="text-xs text-ink font-medium">Me &#9662;</span>
+                        </div>
+                        <ul tabindex="0" class="dropdown-content menu menu-sm bg-base-100 border border-base-300 rounded-box z-50 mt-2 w-48 p-1.5 shadow-lg">
+                            <li><a asp-controller="CandidateProfile" asp-action="Index" asp-route-userId="@currentUserId">My Profile</a></li>
+                            <li><a asp-controller="Account" asp-action="Logout" class="text-error">Log out</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <main role="main" class="mx-auto w-full max-w-[1380px] px-4 py-4 flex-1">
+            @RenderBody()
+        </main>
+
+        <footer class="py-2.5 text-xs text-ink-muted">
+            <div class="mx-auto max-w-[1380px] px-4 flex items-center justify-between">
+                <span>&copy; 2026 HireFlow</span>
+                <a asp-area="" asp-controller="Home" asp-action="Privacy" asp-route-userId="@currentUserId" class="text-ink-muted hover:underline">Privacy</a>
+            </div>
+        </footer>
+    }
 
     <template id="hf-skeleton-template">
         <partial name="Partials/_SkeletonCard" model="@(new SkeletonViewModel { Variant = "list", Count = 2 })" />
@@ -122,13 +227,6 @@
     @await Component.InvokeAsync("NotificationBell", new { renderDrawerOnly = true })
     <partial name="Partials/_AlertBanner" />
     <partial name="Partials/_ConfirmModal" />
-
-    <footer class="py-2.5 text-xs text-ink-muted">
-        <div class="mx-auto max-w-6xl px-3 flex items-center justify-between">
-            <span>&copy; 2026 HireFlow</span>
-            <a asp-area="" asp-controller="Home" asp-action="Privacy" asp-route-userId="@currentUserId" class="text-ink-muted hover:underline">Privacy</a>
-        </div>
-    </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

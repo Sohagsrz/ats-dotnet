@@ -1,98 +1,123 @@
 ﻿@model List<HireFlow.Common.DTOs.JobOfferDto>
+@using HireFlow.Common.DTOs
+@using HireFlow.Common.Enums
 @using HireFlow.MVC.Models
+@using System.Linq
 
 @{
     ViewData["Title"] = "Job Offer Management";
-    var crumbs = new BreadcrumbViewModel
-    {
-        Items = new List<BreadcrumbItem>
-        {
-            new BreadcrumbItem { Label = "Home", Url = Url.Action("Index", "Home") },
-            new BreadcrumbItem { Label = "Hiring Manager", Url = Url.Action("Index", "Dashboard") },
-            new BreadcrumbItem { Label = "Job Offers" }
-        }
-    };
+    var deptOptions = DepartmentCatalog.GetOptions(valueAsName: true);
+    var locOptions = LocationCatalog.GetAll();
+    var statusOptions = OfferStatusCatalog.GetOptions();
+    var skillOptions = SkillCatalog.GetAll().Select(s => new SelectOptionDTO { Value = s.Name, Label = s.Name, Category = s.Category }).ToList();
 }
 
-<partial name="Partials/_Breadcrumb" model="crumbs" />
-
-<div class="space-y-3">
-    <div class="flex items-center justify-between gap-3 flex-wrap">
-        <div class="flex items-center gap-2">
-            <h1>Job Offer Management</h1>
-            <span class="badge badge-sm badge-ghost">@Model.Count</span>
+<div class="space-y-4" data-hf-toolbar-root data-page-size="10">
+    <div class="flex items-start justify-between gap-3 flex-wrap">
+        <div>
+            <div class="flex items-center gap-2">
+                <h1 class="text-xl font-bold text-ink">Job Offer Management</h1>
+                <span data-hf-toolbar-count class="badge badge-sm badge-soft badge-primary font-semibold">@Model.Count</span>
+            </div>
+            <p class="text-xs text-ink-secondary m-0 mt-0.5">Send, track, and manage job offers in BDT across all departments.</p>
         </div>
         <div class="flex items-center gap-2">
-            <a asp-controller="Dashboard" asp-action="Index" class="btn btn-sm btn-outline">Dashboard</a>
-            <a asp-action="Create" class="btn btn-sm btn-primary">+ Create Job Offer</a>
+            <a asp-controller="Dashboard" asp-action="Index" class="btn btn-sm btn-outline border-base-300 bg-base-100 h-8 min-h-8 text-xs">Dashboard</a>
+            <a asp-action="Create" class="btn btn-sm btn-primary h-8 min-h-8 text-xs">+ Create Job Offer</a>
         </div>
     </div>
 
-    <div class="card bg-base-100 border border-base-300">
-        <div class="card-body p-4">
-            @if (Model.Count == 0)
-            {
-                <p class="text-sm text-ink-secondary m-0">No job offers sent yet.</p>
-            }
-            else
-            {
-                <div class="overflow-x-auto">
-                    <table class="table table-sm w-full">
-                        <thead>
-                            <tr class="text-xs text-ink-muted border-base-200">
-                                <th>Candidate</th>
-                                <th>Job</th>
-                                <th>Salary (BDT)</th>
-                                <th>Joining Date</th>
-                                <th>Status</th>
-                                <th class="text-right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var item in Model)
-                            {
-                                var badgeClass = item.Status switch
-                                {
-                                    "Accepted" => "badge-soft badge-success",
-                                    "Declined" => "badge-soft badge-error",
-                                    _ => "badge-soft badge-warning"
-                                };
-                                <tr class="border-base-200">
-                                    <td class="font-semibold text-ink">
-                                        @(string.IsNullOrWhiteSpace(item.CandidateName) ? $"App #{item.JobApplicationId}" : item.CandidateName)
-                                    </td>
-                                    <td class="text-sm text-ink-secondary">@item.JobTitle</td>
-                                    <td class="font-medium text-ink">BDT @item.OfferedSalary.ToString("N0")</td>
-                                    <td class="text-xs text-ink-secondary">@item.JoiningDate.ToString("MMM d, yyyy")</td>
-                                    <td><span class="badge badge-sm @badgeClass">@item.Status</span></td>
-                                    <td class="text-right">
-                                        @if (item.Status == "Pending")
-                                        {
-                                            <div class="inline-flex items-center gap-1">
-                                                <form asp-action="UpdateStatus" method="post" class="m-0">
-                                                    @Html.AntiForgeryToken()
-                                                    <input type="hidden" name="id" value="@item.Id" />
-                                                    <input type="hidden" name="status" value="Accepted" />
-                                                    <button type="submit" class="btn btn-xs btn-success">Accept</button>
-                                                </form>
-                                                <form asp-action="UpdateStatus" method="post" class="m-0"
-                                                      data-hf-confirm-modal="Mark this job offer as declined?"
-                                                      data-hf-confirm-title="Decline Offer"
-                                                      data-hf-confirm-label="Decline">
-                                                    @Html.AntiForgeryToken()
-                                                    <input type="hidden" name="id" value="@item.Id" />
-                                                    <input type="hidden" name="status" value="Declined" />
-                                                    <button type="submit" class="btn btn-xs btn-soft btn-error">Decline</button>
-                                                </form>
-                                            </div>
-                                        }
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            }
+    <div class="flex items-center justify-between gap-2 flex-wrap overflow-visible">
+        <div class="flex items-center gap-2 flex-wrap overflow-visible">
+            <div class="relative w-52">
+                <svg class="w-3.5 h-3.5 text-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" data-hf-toolbar-search placeholder="Search candidate, job..." class="input input-sm bg-base-100 border-base-300 rounded-lg pl-8 w-full h-8 min-h-8 text-xs" autocomplete="off" />
+            </div>
+            <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "of-dept", Placeholder = "Department", SearchPlaceholder = "Search department...", Options = deptOptions, IsMultiSelect = true, FilterGroup = "department", Compact = true })" />
+            <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "of-loc", Placeholder = "Location", SearchPlaceholder = "Search location...", Options = locOptions, IsMultiSelect = true, FilterGroup = "location", Compact = true })" />
+            <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "of-status", Placeholder = "Status", SearchPlaceholder = "Search status...", Options = statusOptions, IsMultiSelect = true, FilterGroup = "status", Compact = true })" />
+            <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "of-skills", Placeholder = "Skills", SearchPlaceholder = "Search skills...", Options = skillOptions, IsMultiSelect = true, FilterGroup = "skills", MatchMode = "contains", Compact = true })" />
         </div>
+        <div class="flex items-center gap-2">
+            <select data-hf-toolbar-sort class="select select-sm bg-base-100 border-base-300 rounded-lg h-8 min-h-8 text-xs pr-7 w-auto">
+                <option value="salary-desc">Sort: Salary (High)</option>
+                <option value="date-asc">Sort: Joining (Soonest)</option>
+                <option value="name-asc">Sort: Name (A–Z)</option>
+            </select>
+            <button type="button" data-hf-toolbar-reset class="btn btn-sm btn-ghost h-8 min-h-8 px-2 text-xs text-ink-muted hover:text-error">Reset</button>
+        </div>
+    </div>
+
+    <div class="card bg-base-100 border border-base-300 rounded-xl overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="table table-sm w-full">
+                <thead>
+                    <tr class="text-[11px] font-medium text-ink-muted bg-[var(--hf-bg-canvas)] border-b border-base-200">
+                        <th class="pl-4">Candidate</th>
+                        <th>Job / Department</th>
+                        <th>Salary (BDT)</th>
+                        <th>Joining Date</th>
+                        <th>Status</th>
+                        <th class="text-right pr-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody data-hf-toolbar-list>
+                    @foreach (var item in Model)
+                    {
+                        var pillClass = item.Status switch
+                        {
+                            "Accepted" => "hf-stage-pill is-hired",
+                            "Declined" => "hf-stage-pill is-rejected",
+                            _ => "hf-stage-pill is-screening"
+                        };
+                        <tr data-hf-toolbar-item
+                            data-department="@item.DepartmentName"
+                            data-location="@item.Location"
+                            data-status="@item.Status"
+                            data-skills="@item.Skills"
+                            data-sort-salary="@item.OfferedSalary"
+                            data-sort-date="@item.JoiningDate.Ticks"
+                            data-sort-name="@item.CandidateName"
+                            data-search="@($"{item.CandidateName} {item.JobTitle} {item.DepartmentName} {item.Location} {item.Status} {item.Skills}")"
+                            class="border-b border-base-200 hover:bg-[var(--hf-bg-canvas)]">
+                            <td class="pl-4 font-semibold text-sm text-ink">
+                                @(string.IsNullOrWhiteSpace(item.CandidateName) ? $"App #{item.JobApplicationId}" : item.CandidateName)
+                            </td>
+                            <td class="text-xs">
+                                <div class="font-medium text-ink">@item.JobTitle</div>
+                                <div class="text-[11px] text-ink-muted">@item.DepartmentName &bull; @item.Location</div>
+                            </td>
+                            <td class="text-xs font-semibold text-ink">BDT @item.OfferedSalary.ToString("N0")</td>
+                            <td class="text-xs text-ink-secondary whitespace-nowrap">@item.JoiningDate.ToString("dd MMM, yyyy")</td>
+                            <td><span class="@pillClass">@item.Status</span></td>
+                            <td class="text-right pr-4">
+                                @if (item.Status == "Pending")
+                                {
+                                    <div class="inline-flex items-center gap-1">
+                                        <form asp-action="UpdateStatus" method="post" class="m-0">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <input type="hidden" name="status" value="Accepted" />
+                                            <button type="submit" class="btn btn-xs btn-primary h-7 min-h-7">Accept</button>
+                                        </form>
+                                        <form asp-action="UpdateStatus" method="post" class="m-0"
+                                              data-hf-confirm-modal="Mark this job offer as declined?"
+                                              data-hf-confirm-title="Decline Offer"
+                                              data-hf-confirm-label="Decline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <input type="hidden" name="status" value="Declined" />
+                                            <button type="submit" class="btn btn-xs btn-soft btn-error h-7 min-h-7">Decline</button>
+                                        </form>
+                                    </div>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div data-hf-toolbar-empty class="hidden py-8 text-center text-sm text-ink-muted">No job offers match your filters.</div>
+        <div data-hf-toolbar-pagination class="px-4 py-3 border-t border-base-200"></div>
     </div>
 </div>
