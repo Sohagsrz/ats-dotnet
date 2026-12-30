@@ -1,5 +1,6 @@
 using HireFlow.Common.Configuration;
 using HireFlow.MVC.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +14,30 @@ var fileSettings = builder.Configuration.GetSection("FileStorage").Get<FileStora
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddSingleton(fileSettings);
+builder.Services.AddHttpContextAccessor();
+
+builder.Services
+    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Account/Login";
+        options.AccessDeniedPath = "/Account/AccessDenied";
+        options.ExpireTimeSpan = TimeSpan.FromHours(12);
+    });
+
+builder.Services.AddHttpClient<AuthApiClient>(client =>
+{
+    var baseUrl = builder.Configuration["ApiSettings:BaseUrl"]
+        ?? throw new InvalidOperationException("ApiSettings:BaseUrl is missing in appsettings.json.");
+    client.BaseAddress = new Uri(baseUrl);
+});
+
+builder.Services.AddHttpClient<AdminApiClient>(client =>
+{
+    var baseUrl = builder.Configuration["ApiSettings:BaseUrl"]
+        ?? throw new InvalidOperationException("ApiSettings:BaseUrl is missing in appsettings.json.");
+    client.BaseAddress = new Uri(baseUrl);
+});
 
 builder.Services.AddHttpClient<CandidateProfileApiClient>(client =>
 {
@@ -76,6 +101,7 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();

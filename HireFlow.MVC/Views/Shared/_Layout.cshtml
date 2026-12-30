@@ -27,6 +27,7 @@
         var isApps = string.Equals(currentController, "JobApplication", StringComparison.OrdinalIgnoreCase);
         var isProfile = string.Equals(currentController, "CandidateProfile", StringComparison.OrdinalIgnoreCase);
         var isRecruiter = string.Equals(currentController, "Recruiter", StringComparison.OrdinalIgnoreCase);
+        var isAdmin = string.Equals(currentController, "Admin", StringComparison.OrdinalIgnoreCase);
         var isHiringManager =
             string.Equals(currentController, "Dashboard", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(currentController, "Interview", StringComparison.OrdinalIgnoreCase) ||
@@ -174,6 +175,14 @@
                        class="hf-nav-link @(isHiringManager ? "is-active" : "")">
                         Hiring Manager
                     </a>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-area="" asp-controller="Admin" asp-action="Index"
+                           data-hf-nav-skeleton
+                           class="hf-nav-link @(isAdmin ? "is-active" : "")">
+                            Admin
+                        </a>
+                    }
                 </div>
 
                 <div class="flex items-center gap-1.5 shrink-0">
@@ -197,11 +206,29 @@
                                      class="w-6 h-6 rounded-full object-cover border border-base-300"
                                      onerror="this.style.display='none';" />
                             }
-                            <span class="text-xs text-ink font-medium">Me &#9662;</span>
+                            <span class="text-xs text-ink font-medium">
+                                @(User.Identity?.IsAuthenticated == true ? User.Identity.Name : "Me") &#9662;
+                            </span>
                         </div>
-                        <ul tabindex="0" class="dropdown-content menu menu-sm bg-base-100 border border-base-300 rounded-box z-50 mt-2 w-48 p-1.5 shadow-lg">
-                            <li><a asp-controller="CandidateProfile" asp-action="Index" asp-route-userId="@currentUserId">My Profile</a></li>
-                            <li><a asp-controller="Account" asp-action="Logout" class="text-error">Log out</a></li>
+                        <ul tabindex="0" class="dropdown-content menu menu-sm bg-base-100 border border-base-300 rounded-box z-50 mt-2 w-52 p-1.5 shadow-lg">
+                            @if (User.Identity?.IsAuthenticated == true)
+                            {
+                                <li class="menu-title text-[11px]">
+                                    <span>@(User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "User")</span>
+                                </li>
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <li><a asp-controller="Admin" asp-action="Index">Admin Console</a></li>
+                                }
+                                <li><a asp-controller="CandidateProfile" asp-action="Index" asp-route-userId="@currentUserId">My Profile</a></li>
+                                <li><a asp-controller="Account" asp-action="Logout" class="text-error">Log out</a></li>
+                            }
+                            else
+                            {
+                                <li><a asp-controller="CandidateProfile" asp-action="Index" asp-route-userId="@currentUserId">My Profile</a></li>
+                                <li><a asp-controller="Account" asp-action="Login">Sign In</a></li>
+                                <li><a asp-controller="Account" asp-action="Register">Register</a></li>
+                            }
                         </ul>
                     </div>
                 </div>

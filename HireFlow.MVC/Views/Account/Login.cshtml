@@ -1,0 +1,49 @@
+@model HireFlow.Common.DTOs.Auth.LoginRequestDTO
+@{
+    ViewData["Title"] = "Sign In";
+}
+
+<div class="max-w-md mx-auto my-8">
+    <div class="card bg-base-100 border border-base-300 shadow-sm">
+        <div class="card-body p-6">
+            <h1 class="text-xl font-bold text-ink mb-1">Sign in to HireFlow</h1>
+            <p class="text-xs text-ink-secondary mb-4">Use your HireFlow account credentials to access your workspace.</p>
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-error text-xs py-2 px-3 mb-3">
+                    <div asp-validation-summary="All"></div>
+                </div>
+            }
+
+            <form asp-action="Login" method="post" class="space-y-3">
+                @if (ViewBag.ReturnUrl != null)
+                {
+                    <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+                }
+
+                <div>
+                    <label asp-for="Email" class="label text-xs font-medium text-ink">Email</label>
+                    <input asp-for="Email" type="email" class="input input-sm input-bordered w-full" placeholder="admin@hireflow.local" required />
+                </div>
+
+                <div>
+                    <label asp-for="Password" class="label text-xs font-medium text-ink">Password</label>
+                    <input asp-for="Password" type="password" class="input input-sm input-bordered w-full" placeholder="••••••••" required />
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-sm w-full mt-2">Sign In</button>
+            </form>
+
+            <div class="divider text-xs text-ink-muted my-3">or</div>
+
+            <p class="text-xs text-center text-ink-secondary">
+                New applicant?
+                <a asp-action="Register" class="link link-primary font-medium">Create an account</a>
+            </p>
+            <div class="mt-3 p-2.5 rounded-lg bg-base-200 text-[11px] text-ink-secondary">
+                <strong>Default Admin:</strong> <code>admin@hireflow.local</code> / <code>Admin@123!</code>
+            </div>
+        </div>
+    </div>
+</div>

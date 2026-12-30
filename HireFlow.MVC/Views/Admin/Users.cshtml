@@ -1,0 +1,93 @@
+@model List<HireFlow.Common.DTOs.Auth.UserSummaryDTO>
+@using HireFlow.Common.Enums
+@{
+    ViewData["Title"] = "Users & Roles";
+}
+
+<partial name="_AdminNav" />
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+    <div class="card bg-base-100 border border-base-300 shadow-xs h-fit">
+        <div class="card-body p-5">
+            <h2 class="text-sm font-semibold text-ink mb-3">Create Staff / User Account</h2>
+            <form asp-action="CreateUser" method="post" class="space-y-3">
+                <div>
+                    <label class="label text-xs font-medium">Full Name</label>
+                    <input name="FullName" class="input input-sm input-bordered w-full" required />
+                </div>
+                <div>
+                    <label class="label text-xs font-medium">Email</label>
+                    <input name="Email" type="email" class="input input-sm input-bordered w-full" required />
+                </div>
+                <div>
+                    <label class="label text-xs font-medium">Password</label>
+                    <input name="Password" type="password" minlength="6" class="input input-sm input-bordered w-full" required />
+                </div>
+                <div>
+                    <label class="label text-xs font-medium">Role</label>
+                    <select name="Role" class="select select-sm select-bordered w-full">
+                        @foreach (var role in UserRoles.All)
+                        {
+                            <option value="@role" selected="@(role == UserRoles.Recruiter)">@role</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm w-full">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card bg-base-100 border border-base-300 shadow-xs lg:col-span-2">
+        <div class="card-body p-5">
+            <h2 class="text-sm font-semibold text-ink mb-3">Registered Users (@Model.Count)</h2>
+            <div class="overflow-x-auto">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th class="text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="font-medium text-xs text-ink">@user.FullName</div>
+                                    <div class="text-[11px] text-ink-muted">@user.Email</div>
+                                </td>
+                                <td>
+                                    <form asp-action="UpdateUserRole" method="post" class="flex items-center gap-1">
+                                        <input type="hidden" name="id" value="@user.Id" />
+                                        <select name="role" class="select select-xs select-bordered">
+                                            @foreach (var role in UserRoles.All)
+                                            {
+                                                <option value="@role" selected="@(role == user.Role)">@role</option>
+                                            }
+                                        </select>
+                                        <button type="submit" class="btn btn-xs btn-ghost border border-base-300">Save</button>
+                                    </form>
+                                </td>
+                                <td>
+                                    <span class="badge badge-xs @(user.IsActive ? "badge-success" : "badge-error")">
+                                        @(user.IsActive ? "Active" : "Inactive")
+                                    </span>
+                                </td>
+                                <td class="text-right">
+                                    <form asp-action="ToggleUserActive" method="post" class="inline">
+                                        <input type="hidden" name="id" value="@user.Id" />
+                                        <button type="submit" class="btn btn-xs @(user.IsActive ? "btn-outline btn-error" : "btn-outline btn-success")">
+                                            @(user.IsActive ? "Deactivate" : "Activate")
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

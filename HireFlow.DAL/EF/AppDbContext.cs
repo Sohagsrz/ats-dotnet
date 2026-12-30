@@ -1,12 +1,12 @@
 using HireFlow.DAL.EF.Models;
 using HireFlow.DAL.EF.Seed;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace HireFlow.DAL.EF;
 
-public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<ApplicationUser>(options)
 {
-    public DbSet<ApplicationUser> Users { get; set; }
     public DbSet<CandidateProfile> CandidateProfiles { get; set; }
     public DbSet<CandidateProject> CandidateProjects { get; set; }
     public DbSet<CandidateSkill> CandidateSkills { get; set; }
@@ -18,6 +18,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<JobPosting> JobPostings { get; set; }
     public DbSet<JobRequiredSkill> JobRequiredSkills { get; set; }
     public DbSet<Notification> Notifications { get; set; }
+    public DbSet<Department> Departments { get; set; }
+    public DbSet<Skill> Skills { get; set; }
+    public DbSet<AuditLog> AuditLogs { get; set; }
     public DbSet<Interview> Interviews { get; set; }
     public DbSet<CandidateEvaluation> CandidateEvaluations { get; set; }
     public DbSet<JobOffer> JobOffers { get; set; }
