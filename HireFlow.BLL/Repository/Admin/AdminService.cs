@@ -25,17 +25,17 @@ public class AdminService : IAdminService
         _auditLogService = auditLogService;
     }
 
-    public async Task<List<UserSummaryDTO>> GetUsersAsync()
+    public List<UserSummaryDTO> GetUsers()
     {
-        var users = await _userManager.Users
+        var users = _userManager.Users
             .AsNoTracking()
             .OrderByDescending(u => u.CreatedAt)
-            .ToListAsync();
+            .ToList();
 
         var result = new List<UserSummaryDTO>(users.Count);
         foreach (var user in users)
         {
-            var roles = await _userManager.GetRolesAsync(user);
+            var roles = _userManager.GetRolesAsync(user).GetAwaiter().GetResult();
             result.Add(new UserSummaryDTO
             {
                 Id = user.Id,
@@ -50,17 +50,17 @@ public class AdminService : IAdminService
         return result;
     }
 
-    public async Task<(bool Success, UserSummaryDTO? User, string? Error)> CreateUserAsync(CreateUserRequestDTO request, string actorUserId)
+    public UserSummaryDTO CreateUser(CreateUserRequestDTO request, string actorUserId)
     {
         if (!UserRoles.All.Contains(request.Role))
         {
-            return (false, null, $"Invalid role '{request.Role}'.");
+            return new UserSummaryDTO { Error = $"Invalid role '{request.Role}'." };
         }
 
         var email = request.Email.Trim();
-        if (await _userManager.FindByEmailAsync(email) != null)
+        if (_userManager.FindByEmailAsync(email).GetAwaiter().GetResult() != null)
         {
-            return (false, null, "A user with this email already exists.");
+            return new UserSummaryDTO { Error = "A user with this email already exists." };
         }
 
         var user = new ApplicationUser
@@ -73,16 +73,16 @@ public class AdminService : IAdminService
             CreatedAt = DateTime.UtcNow
         };
 
-        var createResult = await _userManager.CreateAsync(user, request.Password);
+        var createResult = _userManager.CreateAsync(user, request.Password).GetAwaiter().GetResult();
         if (!createResult.Succeeded)
         {
-            return (false, null, string.Join("; ", createResult.Errors.Select(e => e.Description)));
+            return new UserSummaryDTO { Error = string.Join("; ", createResult.Errors.Select(e => e.Description)) };
         }
 
-        await _userManager.AddToRoleAsync(user, request.Role);
-        await _auditLogService.LogAsync(actorUserId, "CreateUser", "ApplicationUser", user.Id, $"Created {request.Role} account for {user.Email}");
+        _userManager.AddToRoleAsync(user, request.Role).GetAwaiter().GetResult();
+        _auditLogService.Log(actorUserId, "CreateUser", "ApplicationUser", user.Id, $"Created {request.Role} account for {user.Email}");
 
-        return (true, new UserSummaryDTO
+        return new UserSummaryDTO
         {
             Id = user.Id,
             FullName = user.FullName,
@@ -90,61 +90,56 @@ public class AdminService : IAdminService
             Role = request.Role,
             IsActive = user.IsActive,
             CreatedAt = user.CreatedAt
-        }, null);
+        };
     }
 
-    public async Task<(bool Success, string? Error)> ToggleUserActiveAsync(string targetUserId, string actorUserId)
+    public bool ToggleUserActive(string targetUserId, string actorUserId)
     {
-        var user = await _userManager.FindByIdAsync(targetUserId);
-        if (user == null)
+        var user = _userManager.FindByIdAsync(targetUserId).GetAwaiter().GetResult();
+        if (user == null || user.Id == actorUserId)
         {
-            return (false, "User not found.");
-        }
-
-        if (user.Id == actorUserId)
-        {
-            return (false, "You cannot deactivate your own admin account.");
+            return false;
         }
 
         user.IsActive = !user.IsActive;
-        await _userManager.UpdateAsync(user);
-        await _auditLogService.LogAsync(
+        _userManager.UpdateAsync(user).GetAwaiter().GetResult();
+        _auditLogService.Log(
             actorUserId,
             user.IsActive ? "ActivateUser" : "DeactivateUser",
             "ApplicationUser",
             user.Id,
             $"{(user.IsActive ? "Activated" : "Deactivated")} {user.Email}");
 
-        return (true, null);
+        return true;
     }
 
-    public async Task<(bool Success, string? Error)> UpdateUserRoleAsync(string targetUserId, string role, string actorUserId)
+    public bool UpdateUserRole(string targetUserId, string role, string actorUserId)
     {
         if (!UserRoles.All.Contains(role))
         {
-            return (false, $"Invalid role '{role}'.");
+            return false;
         }
 
-        var user = await _userManager.FindByIdAsync(targetUserId);
+        var user = _userManager.FindByIdAsync(targetUserId).GetAwaiter().GetResult();
         if (user == null)
         {
-            return (false, "User not found.");
+            return false;
         }
 
-        var existingRoles = await _userManager.GetRolesAsync(user);
+        var existingRoles = _userManager.GetRolesAsync(user).GetAwaiter().GetResult();
         if (existingRoles.Count > 0)
         {
-            await _userManager.RemoveFromRolesAsync(user, existingRoles);
+            _userManager.RemoveFromRolesAsync(user, existingRoles).GetAwaiter().GetResult();
         }
 
-        await _userManager.AddToRoleAsync(user, role);
-        await _auditLogService.LogAsync(actorUserId, "UpdateRole", "ApplicationUser", user.Id, $"Changed role for {user.Email} to {role}");
-        return (true, null);
+        _userManager.AddToRoleAsync(user, role).GetAwaiter().GetResult();
+        _auditLogService.Log(actorUserId, "UpdateRole", "ApplicationUser", user.Id, $"Changed role for {user.Email} to {role}");
+        return true;
     }
 
-    public async Task<List<DepartmentDTO>> GetDepartmentsAsync()
+    public List<DepartmentDTO> GetDepartments()
     {
-        return await _db.Departments
+        return _db.Departments
             .AsNoTracking()
             .OrderBy(d => d.Name)
             .Select(d => new DepartmentDTO
@@ -154,12 +149,12 @@ public class AdminService : IAdminService
                 Description = d.Description,
                 CreatedAt = d.CreatedAt
             })
-            .ToListAsync();
+            .ToList();
     }
 
-    public async Task<DepartmentDTO?> GetDepartmentByIdAsync(int id)
+    public DepartmentDTO? GetDepartmentById(int id)
     {
-        return await _db.Departments
+        return _db.Departments
             .AsNoTracking()
             .Where(d => d.Id == id)
             .Select(d => new DepartmentDTO
@@ -169,10 +164,10 @@ public class AdminService : IAdminService
                 Description = d.Description,
                 CreatedAt = d.CreatedAt
             })
-            .FirstOrDefaultAsync();
+            .FirstOrDefault();
     }
 
-    public async Task<DepartmentDTO> CreateDepartmentAsync(DepartmentUpsertDTO dto, string actorUserId)
+    public DepartmentDTO CreateDepartment(DepartmentUpsertDTO dto, string actorUserId)
     {
         var entity = new Department
         {
@@ -181,8 +176,8 @@ public class AdminService : IAdminService
             CreatedAt = DateTime.UtcNow
         };
         _db.Departments.Add(entity);
-        await _db.SaveChangesAsync();
-        await _auditLogService.LogAsync(actorUserId, "CreateDepartment", "Department", entity.Id.ToString(), $"Created department {entity.Name}");
+        _db.SaveChanges();
+        _auditLogService.Log(actorUserId, "CreateDepartment", "Department", entity.Id.ToString(), $"Created department {entity.Name}");
 
         return new DepartmentDTO
         {
@@ -193,32 +188,32 @@ public class AdminService : IAdminService
         };
     }
 
-    public async Task<bool> UpdateDepartmentAsync(int id, DepartmentUpsertDTO dto, string actorUserId)
+    public bool UpdateDepartment(int id, DepartmentUpsertDTO dto, string actorUserId)
     {
-        var entity = await _db.Departments.FindAsync(id);
+        var entity = _db.Departments.Find(id);
         if (entity == null) return false;
 
         entity.Name = dto.Name.Trim();
         entity.Description = dto.Description?.Trim();
-        await _db.SaveChangesAsync();
-        await _auditLogService.LogAsync(actorUserId, "UpdateDepartment", "Department", id.ToString(), $"Updated department {entity.Name}");
+        _db.SaveChanges();
+        _auditLogService.Log(actorUserId, "UpdateDepartment", "Department", id.ToString(), $"Updated department {entity.Name}");
         return true;
     }
 
-    public async Task<bool> DeleteDepartmentAsync(int id, string actorUserId)
+    public bool DeleteDepartment(int id, string actorUserId)
     {
-        var entity = await _db.Departments.FindAsync(id);
+        var entity = _db.Departments.Find(id);
         if (entity == null) return false;
 
         _db.Departments.Remove(entity);
-        await _db.SaveChangesAsync();
-        await _auditLogService.LogAsync(actorUserId, "DeleteDepartment", "Department", id.ToString(), $"Deleted department {entity.Name}");
+        _db.SaveChanges();
+        _auditLogService.Log(actorUserId, "DeleteDepartment", "Department", id.ToString(), $"Deleted department {entity.Name}");
         return true;
     }
 
-    public async Task<List<SkillDTO>> GetSkillsAsync()
+    public List<SkillDTO> GetSkills()
     {
-        return await _db.Skills
+        return _db.Skills
             .AsNoTracking()
             .OrderBy(s => s.Category)
             .ThenBy(s => s.Name)
@@ -229,12 +224,12 @@ public class AdminService : IAdminService
                 Category = s.Category,
                 CreatedAt = s.CreatedAt
             })
-            .ToListAsync();
+            .ToList();
     }
 
-    public async Task<SkillDTO?> GetSkillByIdAsync(int id)
+    public SkillDTO? GetSkillById(int id)
     {
-        return await _db.Skills
+        return _db.Skills
             .AsNoTracking()
             .Where(s => s.Id == id)
             .Select(s => new SkillDTO
@@ -244,10 +239,10 @@ public class AdminService : IAdminService
                 Category = s.Category,
                 CreatedAt = s.CreatedAt
             })
-            .FirstOrDefaultAsync();
+            .FirstOrDefault();
     }
 
-    public async Task<SkillDTO> CreateSkillAsync(SkillUpsertDTO dto, string actorUserId)
+    public SkillDTO CreateSkill(SkillUpsertDTO dto, string actorUserId)
     {
         var entity = new Skill
         {
@@ -256,8 +251,8 @@ public class AdminService : IAdminService
             CreatedAt = DateTime.UtcNow
         };
         _db.Skills.Add(entity);
-        await _db.SaveChangesAsync();
-        await _auditLogService.LogAsync(actorUserId, "CreateSkill", "Skill", entity.Id.ToString(), $"Created skill {entity.Name} ({entity.Category})");
+        _db.SaveChanges();
+        _auditLogService.Log(actorUserId, "CreateSkill", "Skill", entity.Id.ToString(), $"Created skill {entity.Name} ({entity.Category})");
 
         return new SkillDTO
         {
@@ -268,40 +263,40 @@ public class AdminService : IAdminService
         };
     }
 
-    public async Task<bool> UpdateSkillAsync(int id, SkillUpsertDTO dto, string actorUserId)
+    public bool UpdateSkill(int id, SkillUpsertDTO dto, string actorUserId)
     {
-        var entity = await _db.Skills.FindAsync(id);
+        var entity = _db.Skills.Find(id);
         if (entity == null) return false;
 
         entity.Name = dto.Name.Trim();
         entity.Category = dto.Category.Trim();
-        await _db.SaveChangesAsync();
-        await _auditLogService.LogAsync(actorUserId, "UpdateSkill", "Skill", id.ToString(), $"Updated skill {entity.Name}");
+        _db.SaveChanges();
+        _auditLogService.Log(actorUserId, "UpdateSkill", "Skill", id.ToString(), $"Updated skill {entity.Name}");
         return true;
     }
 
-    public async Task<bool> DeleteSkillAsync(int id, string actorUserId)
+    public bool DeleteSkill(int id, string actorUserId)
     {
-        var entity = await _db.Skills.FindAsync(id);
+        var entity = _db.Skills.Find(id);
         if (entity == null) return false;
 
         _db.Skills.Remove(entity);
-        await _db.SaveChangesAsync();
-        await _auditLogService.LogAsync(actorUserId, "DeleteSkill", "Skill", id.ToString(), $"Deleted skill {entity.Name}");
+        _db.SaveChanges();
+        _auditLogService.Log(actorUserId, "DeleteSkill", "Skill", id.ToString(), $"Deleted skill {entity.Name}");
         return true;
     }
 
-    public async Task<AdminAnalyticsDTO> GetAnalyticsAsync()
+    public AdminAnalyticsDTO GetAnalytics()
     {
-        var totalUsers = await _db.Users.CountAsync();
-        var activeUsers = await _db.Users.CountAsync(u => u.IsActive);
-        var totalJobs = await _db.JobPostings.CountAsync();
-        var openJobs = await _db.JobPostings.CountAsync(j => j.Status == (int)JobStatus.Active);
+        var totalUsers = _db.Users.Count();
+        var activeUsers = _db.Users.Count(u => u.IsActive);
+        var totalJobs = _db.JobPostings.Count();
+        var openJobs = _db.JobPostings.Count(j => j.Status == (int)JobStatus.Active);
 
-        var applications = await _db.JobApplications
+        var applications = _db.JobApplications
             .AsNoTracking()
             .Select(a => a.CurrentStage)
-            .ToListAsync();
+            .ToList();
 
         var totalApplications = applications.Count;
         var shortlistedCount = applications.Count(s => s.HasValue && s.Value >= ApplicationStage.Shortlisted && s.Value != ApplicationStage.Rejected);
@@ -332,13 +327,13 @@ public class AdminService : IAdminService
         };
     }
 
-    public async Task<string> ExportHiringReportCsvAsync()
+    public string ExportHiringReportCsv()
     {
-        var rows = await _db.JobPostings
+        var rows = _db.JobPostings
             .AsNoTracking()
             .Include(j => j.Applications)
             .OrderByDescending(j => j.CreatedAt)
-            .ToListAsync();
+            .ToList();
 
         var sb = new StringBuilder();
         sb.AppendLine("JobId,Title,DepartmentId,Location,Status,TotalApplications,Shortlisted,Hired,CreatedAt");
@@ -360,9 +355,9 @@ public class AdminService : IAdminService
         return sb.ToString();
     }
 
-    public async Task<List<SystemSettingDTO>> GetSettingsAsync()
+    public List<SystemSettingDTO> GetSettings()
     {
-        return await _db.SystemSettings
+        return _db.SystemSettings
             .AsNoTracking()
             .OrderBy(s => s.Key)
             .Select(s => new SystemSettingDTO
@@ -373,13 +368,13 @@ public class AdminService : IAdminService
                 Description = s.Description,
                 UpdatedAt = s.UpdatedAt
             })
-            .ToListAsync();
+            .ToList();
     }
 
-    public async Task<SystemSettingDTO> UpsertSettingAsync(SystemSettingUpsertDTO dto, string actorUserId)
+    public SystemSettingDTO UpsertSetting(SystemSettingUpsertDTO dto, string actorUserId)
     {
         var key = dto.Key.Trim();
-        var existing = await _db.SystemSettings.FirstOrDefaultAsync(s => s.Key == key);
+        var existing = _db.SystemSettings.FirstOrDefault(s => s.Key == key);
         if (existing == null)
         {
             existing = new SystemSetting
@@ -390,8 +385,8 @@ public class AdminService : IAdminService
                 UpdatedAt = DateTime.UtcNow
             };
             _db.SystemSettings.Add(existing);
-            await _db.SaveChangesAsync();
-            await _auditLogService.LogAsync(actorUserId, "CreateSetting", "SystemSetting", existing.Id.ToString(), $"Created setting {existing.Key}={existing.Value}");
+            _db.SaveChanges();
+            _auditLogService.Log(actorUserId, "CreateSetting", "SystemSetting", existing.Id.ToString(), $"Created setting {existing.Key}={existing.Value}");
         }
         else
         {
@@ -401,8 +396,8 @@ public class AdminService : IAdminService
                 existing.Description = dto.Description.Trim();
             }
             existing.UpdatedAt = DateTime.UtcNow;
-            await _db.SaveChangesAsync();
-            await _auditLogService.LogAsync(actorUserId, "UpdateSetting", "SystemSetting", existing.Id.ToString(), $"Updated setting {existing.Key}={existing.Value}");
+            _db.SaveChanges();
+            _auditLogService.Log(actorUserId, "UpdateSetting", "SystemSetting", existing.Id.ToString(), $"Updated setting {existing.Key}={existing.Value}");
         }
 
         return new SystemSettingDTO
@@ -415,14 +410,14 @@ public class AdminService : IAdminService
         };
     }
 
-    public async Task<bool> DeleteSettingAsync(int id, string actorUserId)
+    public bool DeleteSetting(int id, string actorUserId)
     {
-        var entity = await _db.SystemSettings.FindAsync(id);
+        var entity = _db.SystemSettings.Find(id);
         if (entity == null) return false;
 
         _db.SystemSettings.Remove(entity);
-        await _db.SaveChangesAsync();
-        await _auditLogService.LogAsync(actorUserId, "DeleteSetting", "SystemSetting", id.ToString(), $"Deleted setting {entity.Key}");
+        _db.SaveChanges();
+        _auditLogService.Log(actorUserId, "DeleteSetting", "SystemSetting", id.ToString(), $"Deleted setting {entity.Key}");
         return true;
     }
 }

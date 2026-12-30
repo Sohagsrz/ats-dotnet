@@ -4,6 +4,6 @@ namespace HireFlow.BLL.Repository.Auth;
 
 public interface IAuthService
 {
-    Task<(bool Success, AuthResponseDTO? Response, string? Error)> LoginAsync(LoginRequestDTO request);
-    Task<(bool Success, AuthResponseDTO? Response, string? Error)> RegisterAsync(RegisterRequestDTO request);
+    AuthResponseDTO Login(LoginRequestDTO request);
+    AuthResponseDTO Register(RegisterRequestDTO request);
 }

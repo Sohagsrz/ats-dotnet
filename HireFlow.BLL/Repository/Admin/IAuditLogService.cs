@@ -4,6 +4,6 @@ namespace HireFlow.BLL.Repository.Admin;
 
 public interface IAuditLogService
 {
-    Task LogAsync(string userId, string action, string entityName, string? entityId = null, string? details = null);
-    Task<List<AuditLogDTO>> GetRecentAsync(int take = 100);
+    void Log(string userId, string action, string entityName, string? entityId = null, string? details = null);
+    List<AuditLogDTO> GetRecent(int take = 100);
 }

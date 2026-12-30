@@ -14,7 +14,7 @@ public class AuditLogService : IAuditLogService
         _db = db;
     }
 
-    public async Task LogAsync(string userId, string action, string entityName, string? entityId = null, string? details = null)
+    public void Log(string userId, string action, string entityName, string? entityId = null, string? details = null)
     {
         var entry = new AuditLog
         {
@@ -27,13 +27,13 @@ public class AuditLogService : IAuditLogService
         };
 
         _db.AuditLogs.Add(entry);
-        await _db.SaveChangesAsync();
+        _db.SaveChanges();
     }
 
-    public async Task<List<AuditLogDTO>> GetRecentAsync(int take = 100)
+    public List<AuditLogDTO> GetRecent(int take = 100)
     {
         var count = Math.Clamp(take, 1, 500);
-        return await _db.AuditLogs
+        return _db.AuditLogs
             .AsNoTracking()
             .OrderByDescending(a => a.Timestamp)
             .Take(count)
@@ -47,6 +47,6 @@ public class AuditLogService : IAuditLogService
                 Details = a.Details,
                 Timestamp = a.Timestamp
             })
-            .ToListAsync();
+            .ToList();
     }
 }

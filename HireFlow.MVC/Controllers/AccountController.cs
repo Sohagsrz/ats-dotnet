@@ -25,7 +25,7 @@ public class AccountController : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> Login(LoginRequestDTO model, string? returnUrl = null)
+    public IActionResult Login(LoginRequestDTO model, string? returnUrl = null)
     {
         if (!ModelState.IsValid)
         {
@@ -33,15 +33,15 @@ public class AccountController : Controller
             return View(model);
         }
 
-        var (success, data, error) = await _authClient.LoginAsync(model);
-        if (!success || data == null)
+        var data = _authClient.Login(model);
+        if (!data.Success)
         {
-            ModelState.AddModelError(string.Empty, error ?? "Invalid login attempt.");
+            ModelState.AddModelError(string.Empty, data.Error ?? "Invalid login attempt.");
             ViewBag.ReturnUrl = returnUrl;
             return View(model);
         }
 
-        await SignInCookieAsync(data);
+        SignInCookie(data);
 
         if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
         {
@@ -64,29 +64,29 @@ public class AccountController : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> Register(RegisterRequestDTO model)
+    public IActionResult Register(RegisterRequestDTO model)
     {
         if (!ModelState.IsValid)
         {
             return View(model);
         }
 
-        var (success, data, error) = await _authClient.RegisterAsync(model);
-        if (!success || data == null)
+        var data = _authClient.Register(model);
+        if (!data.Success)
         {
-            ModelState.AddModelError(string.Empty, error ?? "Registration failed.");
+            ModelState.AddModelError(string.Empty, data.Error ?? "Registration failed.");
             return View(model);
         }
 
-        await SignInCookieAsync(data);
+        SignInCookie(data);
         return RedirectToAction("Index", "Home", new { userId = data.UserId });
     }
 
     [HttpGet]
     [HttpPost]
-    public async Task<IActionResult> Logout()
+    public IActionResult Logout()
     {
-        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme).GetAwaiter().GetResult();
         return RedirectToAction("Login", "Account");
     }
 
@@ -96,7 +96,7 @@ public class AccountController : Controller
         return View();
     }
 
-    private async Task SignInCookieAsync(AuthResponseDTO auth)
+    private void SignInCookie(AuthResponseDTO auth)
     {
         var claims = new List<Claim>
         {
@@ -110,13 +110,13 @@ public class AccountController : Controller
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         var principal = new ClaimsPrincipal(identity);
 
-        await HttpContext.SignInAsync(
+        HttpContext.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
             principal,
             new AuthenticationProperties
             {
                 IsPersistent = true,
                 ExpiresUtc = auth.ExpiresAt
-            });
+            }).GetAwaiter().GetResult();
     }
 }

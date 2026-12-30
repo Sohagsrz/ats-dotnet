@@ -16,7 +16,7 @@ public class AIService : IAIService
         _settings = settings;
     }
 
-    public async Task<AIResponseDTO> GenerateTextAsync(AIRequestDTO request, CancellationToken cancellationToken = default)
+    public AIResponseDTO GenerateText(AIRequestDTO request)
     {
         if (string.IsNullOrWhiteSpace(_settings.ApiKey))
         {
@@ -52,7 +52,7 @@ public class AIService : IAIService
 
         try
         {
-            using var response = await _httpClient.PostAsJsonAsync(endpoint, payload, cancellationToken);
+            using var response = _httpClient.PostAsJsonAsync(endpoint, payload).GetAwaiter().GetResult();
             if (!response.IsSuccessStatusCode)
             {
                 return new AIResponseDTO
@@ -63,8 +63,8 @@ public class AIService : IAIService
                 };
             }
 
-            using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
-            using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
+            using var stream = response.Content.ReadAsStream();
+            using var doc = JsonDocument.Parse(stream);
 
             var text = doc.RootElement
                 .GetProperty("candidates")[0]

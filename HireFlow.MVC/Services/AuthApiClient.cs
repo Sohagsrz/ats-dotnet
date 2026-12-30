@@ -14,37 +14,43 @@ public class AuthApiClient
         _http = http;
     }
 
-    public async Task<(bool Success, AuthResponseDTO? Data, string? Error)> LoginAsync(LoginRequestDTO request)
+    public AuthResponseDTO Login(LoginRequestDTO request)
     {
-        var response = await _http.PostAsJsonAsync("api/auth/login", request);
+        var response = _http.PostAsJsonAsync("api/auth/login", request).GetAwaiter().GetResult();
         if (!response.IsSuccessStatusCode)
         {
-            var err = await ReadErrorAsync(response);
-            return (false, null, err ?? "Invalid email or password.");
+            return new AuthResponseDTO
+            {
+                Success = false,
+                Error = ReadError(response) ?? "Invalid email or password."
+            };
         }
 
-        var data = await response.Content.ReadFromJsonAsync<AuthResponseDTO>(JsonOptions);
-        return (data != null, data, data == null ? "Empty response from auth server." : null);
+        return response.Content.ReadFromJsonAsync<AuthResponseDTO>(JsonOptions).GetAwaiter().GetResult()
+            ?? new AuthResponseDTO { Success = false, Error = "Empty response from auth server." };
     }
 
-    public async Task<(bool Success, AuthResponseDTO? Data, string? Error)> RegisterAsync(RegisterRequestDTO request)
+    public AuthResponseDTO Register(RegisterRequestDTO request)
     {
-        var response = await _http.PostAsJsonAsync("api/auth/register", request);
+        var response = _http.PostAsJsonAsync("api/auth/register", request).GetAwaiter().GetResult();
         if (!response.IsSuccessStatusCode)
         {
-            var err = await ReadErrorAsync(response);
-            return (false, null, err ?? "Registration failed.");
+            return new AuthResponseDTO
+            {
+                Success = false,
+                Error = ReadError(response) ?? "Registration failed."
+            };
         }
 
-        var data = await response.Content.ReadFromJsonAsync<AuthResponseDTO>(JsonOptions);
-        return (data != null, data, data == null ? "Empty response from auth server." : null);
+        return response.Content.ReadFromJsonAsync<AuthResponseDTO>(JsonOptions).GetAwaiter().GetResult()
+            ?? new AuthResponseDTO { Success = false, Error = "Empty response from auth server." };
     }
 
-    private static async Task<string?> ReadErrorAsync(HttpResponseMessage response)
+    private static string? ReadError(HttpResponseMessage response)
     {
         try
         {
-            var json = await response.Content.ReadAsStringAsync();
+            var json = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
             using var doc = JsonDocument.Parse(json);
             if (doc.RootElement.TryGetProperty("message", out var msg))
             {

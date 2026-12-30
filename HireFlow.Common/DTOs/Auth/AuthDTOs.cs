@@ -29,6 +29,8 @@ public class RegisterRequestDTO
 
 public class AuthResponseDTO
 {
+    public bool Success { get; set; } = true;
+    public string? Error { get; set; }
     public string UserId { get; set; } = string.Empty;
     public string FullName { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
@@ -45,6 +47,7 @@ public class UserSummaryDTO
     public string Role { get; set; } = string.Empty;
     public bool IsActive { get; set; }
     public DateTime CreatedAt { get; set; }
+    public string? Error { get; set; }
 }
 
 public class CreateUserRequestDTO

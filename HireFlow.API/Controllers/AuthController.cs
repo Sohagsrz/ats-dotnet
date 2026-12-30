@@ -18,12 +18,12 @@ public class AuthController : ControllerBase
 
     [HttpPost("login")]
     [AllowAnonymous]
-    public async Task<IActionResult> Login([FromBody] LoginRequestDTO request)
+    public IActionResult Login([FromBody] LoginRequestDTO request)
     {
-        var (success, response, error) = await _authService.LoginAsync(request);
-        if (!success)
+        var response = _authService.Login(request);
+        if (!response.Success)
         {
-            return Unauthorized(new { message = error });
+            return Unauthorized(new { message = response.Error });
         }
 
         return Ok(response);
@@ -31,12 +31,12 @@ public class AuthController : ControllerBase
 
     [HttpPost("register")]
     [AllowAnonymous]
-    public async Task<IActionResult> Register([FromBody] RegisterRequestDTO request)
+    public IActionResult Register([FromBody] RegisterRequestDTO request)
     {
-        var (success, response, error) = await _authService.RegisterAsync(request);
-        if (!success)
+        var response = _authService.Register(request);
+        if (!response.Success)
         {
-            return BadRequest(new { message = error });
+            return BadRequest(new { message = response.Error });
         }
 
         return Ok(response);

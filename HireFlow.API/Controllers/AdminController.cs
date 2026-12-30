@@ -33,145 +33,146 @@ public class AdminController : ControllerBase
         User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "admin";
 
     [HttpGet("users")]
-    public async Task<IActionResult> GetUsers()
+    public IActionResult GetUsers()
     {
-        return Ok(await _adminService.GetUsersAsync());
+        return Ok(_adminService.GetUsers());
     }
 
     [HttpPost("users")]
-    public async Task<IActionResult> CreateUser([FromBody] CreateUserRequestDTO request)
+    public IActionResult CreateUser([FromBody] CreateUserRequestDTO request)
     {
-        var (success, user, error) = await _adminService.CreateUserAsync(request, ActorUserId);
-        if (!success)
-            return BadRequest(new { message = error });
+        var user = _adminService.CreateUser(request, ActorUserId);
+        if (!string.IsNullOrEmpty(user.Error))
+            return BadRequest(new { message = user.Error });
 
         return Ok(user);
     }
 
     [HttpPatch("users/{id}/toggle-active")]
-    public async Task<IActionResult> ToggleUserActive(string id)
+    public IActionResult ToggleUserActive(string id)
     {
-        var (success, error) = await _adminService.ToggleUserActiveAsync(id, ActorUserId);
-        if (!success)
-            return BadRequest(new { message = error });
+        if (!_adminService.ToggleUserActive(id, ActorUserId))
+            return BadRequest(new { message = "Unable to update user status." });
 
         return Ok(new { message = "User status updated." });
     }
 
     [HttpPatch("users/{id}/role")]
-    public async Task<IActionResult> UpdateUserRole(string id, [FromBody] UpdateUserRoleDTO request)
+    public IActionResult UpdateUserRole(string id, [FromBody] UpdateUserRoleDTO request)
     {
-        var (success, error) = await _adminService.UpdateUserRoleAsync(id, request.Role, ActorUserId);
-        if (!success)
-            return BadRequest(new { message = error });
+        if (!_adminService.UpdateUserRole(id, request.Role, ActorUserId))
+            return BadRequest(new { message = "Unable to update user role." });
 
         return Ok(new { message = "User role updated." });
     }
 
     [HttpGet("departments")]
-    public async Task<IActionResult> GetDepartments()
+    public IActionResult GetDepartments()
     {
-        return Ok(await _adminService.GetDepartmentsAsync());
+        return Ok(_adminService.GetDepartments());
     }
 
     [HttpPost("departments")]
-    public async Task<IActionResult> CreateDepartment([FromBody] DepartmentUpsertDTO dto)
+    public IActionResult CreateDepartment([FromBody] DepartmentUpsertDTO dto)
     {
-        var created = await _adminService.CreateDepartmentAsync(dto, ActorUserId);
-        return Ok(created);
+        return Ok(_adminService.CreateDepartment(dto, ActorUserId));
     }
 
     [HttpPut("departments/{id:int}")]
-    public async Task<IActionResult> UpdateDepartment(int id, [FromBody] DepartmentUpsertDTO dto)
+    public IActionResult UpdateDepartment(int id, [FromBody] DepartmentUpsertDTO dto)
     {
-        var updated = await _adminService.UpdateDepartmentAsync(id, dto, ActorUserId);
-        return updated ? Ok(new { message = "Department updated." }) : NotFound();
+        return _adminService.UpdateDepartment(id, dto, ActorUserId)
+            ? Ok(new { message = "Department updated." })
+            : NotFound();
     }
 
     [HttpDelete("departments/{id:int}")]
-    public async Task<IActionResult> DeleteDepartment(int id)
+    public IActionResult DeleteDepartment(int id)
     {
-        var deleted = await _adminService.DeleteDepartmentAsync(id, ActorUserId);
-        return deleted ? Ok(new { message = "Department deleted." }) : NotFound();
+        return _adminService.DeleteDepartment(id, ActorUserId)
+            ? Ok(new { message = "Department deleted." })
+            : NotFound();
     }
 
     [HttpGet("skills")]
-    public async Task<IActionResult> GetSkills()
+    public IActionResult GetSkills()
     {
-        return Ok(await _adminService.GetSkillsAsync());
+        return Ok(_adminService.GetSkills());
     }
 
     [HttpPost("skills")]
-    public async Task<IActionResult> CreateSkill([FromBody] SkillUpsertDTO dto)
+    public IActionResult CreateSkill([FromBody] SkillUpsertDTO dto)
     {
-        var created = await _adminService.CreateSkillAsync(dto, ActorUserId);
-        return Ok(created);
+        return Ok(_adminService.CreateSkill(dto, ActorUserId));
     }
 
     [HttpPut("skills/{id:int}")]
-    public async Task<IActionResult> UpdateSkill(int id, [FromBody] SkillUpsertDTO dto)
+    public IActionResult UpdateSkill(int id, [FromBody] SkillUpsertDTO dto)
     {
-        var updated = await _adminService.UpdateSkillAsync(id, dto, ActorUserId);
-        return updated ? Ok(new { message = "Skill updated." }) : NotFound();
+        return _adminService.UpdateSkill(id, dto, ActorUserId)
+            ? Ok(new { message = "Skill updated." })
+            : NotFound();
     }
 
     [HttpDelete("skills/{id:int}")]
-    public async Task<IActionResult> DeleteSkill(int id)
+    public IActionResult DeleteSkill(int id)
     {
-        var deleted = await _adminService.DeleteSkillAsync(id, ActorUserId);
-        return deleted ? Ok(new { message = "Skill deleted." }) : NotFound();
+        return _adminService.DeleteSkill(id, ActorUserId)
+            ? Ok(new { message = "Skill deleted." })
+            : NotFound();
     }
 
     [HttpGet("analytics")]
-    public async Task<IActionResult> GetAnalytics()
+    public IActionResult GetAnalytics()
     {
-        return Ok(await _adminService.GetAnalyticsAsync());
+        return Ok(_adminService.GetAnalytics());
     }
 
     [HttpGet("reports/export")]
-    public async Task<IActionResult> ExportHiringReport()
+    public IActionResult ExportHiringReport()
     {
-        var csv = await _adminService.ExportHiringReportCsvAsync();
-        await _auditLogService.LogAsync(ActorUserId, "ExportReport", "JobPosting", null, "Exported hiring report CSV");
+        var csv = _adminService.ExportHiringReportCsv();
+        _auditLogService.Log(ActorUserId, "ExportReport", "JobPosting", null, "Exported hiring report CSV");
         var bytes = Encoding.UTF8.GetBytes(csv);
         return File(bytes, "text/csv", $"hireflow-hiring-report-{DateTime.UtcNow:yyyyMMddHHmmss}.csv");
     }
 
     [HttpGet("audit-logs")]
-    public async Task<IActionResult> GetAuditLogs([FromQuery] int take = 100)
+    public IActionResult GetAuditLogs([FromQuery] int take = 100)
     {
-        return Ok(await _auditLogService.GetRecentAsync(take));
+        return Ok(_auditLogService.GetRecent(take));
     }
 
     [HttpPost("audit-logs")]
-    public async Task<IActionResult> CreateAuditLog([FromBody] AuditLogCreateDTO dto)
+    public IActionResult CreateAuditLog([FromBody] AuditLogCreateDTO dto)
     {
-        await _auditLogService.LogAsync(dto.UserId, dto.Action, dto.EntityName, dto.EntityId, dto.Details);
+        _auditLogService.Log(dto.UserId, dto.Action, dto.EntityName, dto.EntityId, dto.Details);
         return Ok(new { message = "Audit log recorded." });
     }
 
     [HttpPost("ai/generate")]
-    public async Task<IActionResult> GenerateAI([FromBody] AIRequestDTO request, CancellationToken cancellationToken)
+    public IActionResult GenerateAI([FromBody] AIRequestDTO request)
     {
-        return Ok(await _aiService.GenerateTextAsync(request, cancellationToken));
+        return Ok(_aiService.GenerateText(request));
     }
 
     [HttpGet("settings")]
-    public async Task<IActionResult> GetSettings()
+    public IActionResult GetSettings()
     {
-        return Ok(await _adminService.GetSettingsAsync());
+        return Ok(_adminService.GetSettings());
     }
 
     [HttpPost("settings")]
-    public async Task<IActionResult> UpsertSetting([FromBody] SystemSettingUpsertDTO dto)
+    public IActionResult UpsertSetting([FromBody] SystemSettingUpsertDTO dto)
     {
-        return Ok(await _adminService.UpsertSettingAsync(dto, ActorUserId));
+        return Ok(_adminService.UpsertSetting(dto, ActorUserId));
     }
 
     [HttpDelete("settings/{id:int}")]
-    public async Task<IActionResult> DeleteSetting(int id)
+    public IActionResult DeleteSetting(int id)
     {
-        var deleted = await _adminService.DeleteSettingAsync(id, ActorUserId);
-        return deleted ? Ok(new { message = "Setting deleted." }) : NotFound();
+        return _adminService.DeleteSetting(id, ActorUserId)
+            ? Ok(new { message = "Setting deleted." })
+            : NotFound();
     }
 }

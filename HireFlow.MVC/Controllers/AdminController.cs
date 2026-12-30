@@ -18,21 +18,19 @@ public class AdminController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Index()
+    public IActionResult Index()
     {
-        var analytics = await _adminClient.GetAnalyticsAsync();
-        return View(analytics);
+        return View(_adminClient.GetAnalytics());
     }
 
     [HttpGet]
-    public async Task<IActionResult> Users()
+    public IActionResult Users()
     {
-        var users = await _adminClient.GetUsersAsync();
-        return View(users);
+        return View(_adminClient.GetUsers());
     }
 
     [HttpPost]
-    public async Task<IActionResult> CreateUser(CreateUserRequestDTO model)
+    public IActionResult CreateUser(CreateUserRequestDTO model)
     {
         if (!ModelState.IsValid)
         {
@@ -40,39 +38,38 @@ public class AdminController : Controller
             return RedirectToAction(nameof(Users));
         }
 
-        var (success, error) = await _adminClient.CreateUserAsync(model);
-        TempData[success ? "Success" : "Error"] = success
+        var user = _adminClient.CreateUser(model);
+        TempData[string.IsNullOrEmpty(user.Error) ? "Success" : "Error"] = string.IsNullOrEmpty(user.Error)
             ? $"Created {model.Role} account for {model.Email}."
-            : $"Could not create user: {error}";
+            : $"Could not create user: {user.Error}";
 
         return RedirectToAction(nameof(Users));
     }
 
     [HttpPost]
-    public async Task<IActionResult> ToggleUserActive(string id)
+    public IActionResult ToggleUserActive(string id)
     {
-        var ok = await _adminClient.ToggleUserActiveAsync(id);
+        var ok = _adminClient.ToggleUserActive(id);
         TempData[ok ? "Success" : "Error"] = ok ? "User status updated." : "Unable to update user status.";
         return RedirectToAction(nameof(Users));
     }
 
     [HttpPost]
-    public async Task<IActionResult> UpdateUserRole(string id, string role)
+    public IActionResult UpdateUserRole(string id, string role)
     {
-        var ok = await _adminClient.UpdateUserRoleAsync(id, role);
+        var ok = _adminClient.UpdateUserRole(id, role);
         TempData[ok ? "Success" : "Error"] = ok ? $"Updated user role to {role}." : "Unable to update role.";
         return RedirectToAction(nameof(Users));
     }
 
     [HttpGet]
-    public async Task<IActionResult> Departments()
+    public IActionResult Departments()
     {
-        var departments = await _adminClient.GetDepartmentsAsync();
-        return View(departments);
+        return View(_adminClient.GetDepartments());
     }
 
     [HttpPost]
-    public async Task<IActionResult> CreateDepartment(DepartmentUpsertDTO model)
+    public IActionResult CreateDepartment(DepartmentUpsertDTO model)
     {
         if (!ModelState.IsValid)
         {
@@ -80,36 +77,35 @@ public class AdminController : Controller
             return RedirectToAction(nameof(Departments));
         }
 
-        var ok = await _adminClient.CreateDepartmentAsync(model);
+        var ok = _adminClient.CreateDepartment(model);
         TempData[ok ? "Success" : "Error"] = ok ? "Department created." : "Failed to create department.";
         return RedirectToAction(nameof(Departments));
     }
 
     [HttpPost]
-    public async Task<IActionResult> UpdateDepartment(int id, DepartmentUpsertDTO model)
+    public IActionResult UpdateDepartment(int id, DepartmentUpsertDTO model)
     {
-        var ok = await _adminClient.UpdateDepartmentAsync(id, model);
+        var ok = _adminClient.UpdateDepartment(id, model);
         TempData[ok ? "Success" : "Error"] = ok ? "Department updated." : "Failed to update department.";
         return RedirectToAction(nameof(Departments));
     }
 
     [HttpPost]
-    public async Task<IActionResult> DeleteDepartment(int id)
+    public IActionResult DeleteDepartment(int id)
     {
-        var ok = await _adminClient.DeleteDepartmentAsync(id);
+        var ok = _adminClient.DeleteDepartment(id);
         TempData[ok ? "Success" : "Error"] = ok ? "Department deleted." : "Failed to delete department.";
         return RedirectToAction(nameof(Departments));
     }
 
     [HttpGet]
-    public async Task<IActionResult> Skills()
+    public IActionResult Skills()
     {
-        var skills = await _adminClient.GetSkillsAsync();
-        return View(skills);
+        return View(_adminClient.GetSkills());
     }
 
     [HttpPost]
-    public async Task<IActionResult> CreateSkill(SkillUpsertDTO model)
+    public IActionResult CreateSkill(SkillUpsertDTO model)
     {
         if (!ModelState.IsValid)
         {
@@ -117,50 +113,48 @@ public class AdminController : Controller
             return RedirectToAction(nameof(Skills));
         }
 
-        var ok = await _adminClient.CreateSkillAsync(model);
+        var ok = _adminClient.CreateSkill(model);
         TempData[ok ? "Success" : "Error"] = ok ? "Skill added." : "Failed to add skill.";
         return RedirectToAction(nameof(Skills));
     }
 
     [HttpPost]
-    public async Task<IActionResult> UpdateSkill(int id, SkillUpsertDTO model)
+    public IActionResult UpdateSkill(int id, SkillUpsertDTO model)
     {
-        var ok = await _adminClient.UpdateSkillAsync(id, model);
+        var ok = _adminClient.UpdateSkill(id, model);
         TempData[ok ? "Success" : "Error"] = ok ? "Skill updated." : "Failed to update skill.";
         return RedirectToAction(nameof(Skills));
     }
 
     [HttpPost]
-    public async Task<IActionResult> DeleteSkill(int id)
+    public IActionResult DeleteSkill(int id)
     {
-        var ok = await _adminClient.DeleteSkillAsync(id);
+        var ok = _adminClient.DeleteSkill(id);
         TempData[ok ? "Success" : "Error"] = ok ? "Skill deleted." : "Failed to delete skill.";
         return RedirectToAction(nameof(Skills));
     }
 
     [HttpGet]
-    public async Task<IActionResult> AuditLogs()
+    public IActionResult AuditLogs()
     {
-        var logs = await _adminClient.GetAuditLogsAsync(150);
-        return View(logs);
+        return View(_adminClient.GetAuditLogs(150));
     }
 
     [HttpGet]
-    public async Task<IActionResult> ExportReport()
+    public IActionResult ExportReport()
     {
-        var bytes = await _adminClient.ExportHiringReportCsvAsync();
+        var bytes = _adminClient.ExportHiringReportCsv();
         return File(bytes, "text/csv", $"hireflow-hiring-report-{DateTime.UtcNow:yyyyMMddHHmmss}.csv");
     }
 
     [HttpGet]
-    public async Task<IActionResult> Settings()
+    public IActionResult Settings()
     {
-        var settings = await _adminClient.GetSettingsAsync();
-        return View(settings);
+        return View(_adminClient.GetSettings());
     }
 
     [HttpPost]
-    public async Task<IActionResult> SaveSetting(SystemSettingUpsertDTO model)
+    public IActionResult SaveSetting(SystemSettingUpsertDTO model)
     {
         if (!ModelState.IsValid)
         {
@@ -168,15 +162,15 @@ public class AdminController : Controller
             return RedirectToAction(nameof(Settings));
         }
 
-        var ok = await _adminClient.UpsertSettingAsync(model);
+        var ok = _adminClient.UpsertSetting(model);
         TempData[ok ? "Success" : "Error"] = ok ? $"Saved setting '{model.Key}'." : "Failed to save setting.";
         return RedirectToAction(nameof(Settings));
     }
 
     [HttpPost]
-    public async Task<IActionResult> DeleteSetting(int id)
+    public IActionResult DeleteSetting(int id)
     {
-        var ok = await _adminClient.DeleteSettingAsync(id);
+        var ok = _adminClient.DeleteSetting(id);
         TempData[ok ? "Success" : "Error"] = ok ? "Setting deleted." : "Failed to delete setting.";
         return RedirectToAction(nameof(Settings));
     }

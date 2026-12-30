@@ -27,40 +27,39 @@ public class AuthService : IAuthService
         _auditLogService = auditLogService;
     }
 
-    public async Task<(bool Success, AuthResponseDTO? Response, string? Error)> LoginAsync(LoginRequestDTO request)
+    public AuthResponseDTO Login(LoginRequestDTO request)
     {
-        var user = await _userManager.FindByEmailAsync(request.Email.Trim());
+        var user = _userManager.FindByEmailAsync(request.Email.Trim()).GetAwaiter().GetResult();
         if (user == null)
         {
-            return (false, null, "Invalid email or password.");
+            return new AuthResponseDTO { Success = false, Error = "Invalid email or password." };
         }
 
         if (!user.IsActive)
         {
-            return (false, null, "Your account is deactivated. Please contact an administrator.");
+            return new AuthResponseDTO { Success = false, Error = "Your account is deactivated. Please contact an administrator." };
         }
 
-        var validPassword = await _userManager.CheckPasswordAsync(user, request.Password);
+        var validPassword = _userManager.CheckPasswordAsync(user, request.Password).GetAwaiter().GetResult();
         if (!validPassword)
         {
-            return (false, null, "Invalid email or password.");
+            return new AuthResponseDTO { Success = false, Error = "Invalid email or password." };
         }
 
-        var roles = await _userManager.GetRolesAsync(user);
+        var roles = _userManager.GetRolesAsync(user).GetAwaiter().GetResult();
         var role = roles.FirstOrDefault() ?? UserRoles.Applicant;
 
-        await _auditLogService.LogAsync(user.Id, "Login", "ApplicationUser", user.Id, $"User {user.Email} logged in ({role})");
-
-        return (true, BuildAuthResponse(user, role), null);
+        _auditLogService.Log(user.Id, "Login", "ApplicationUser", user.Id, $"User {user.Email} logged in ({role})");
+        return BuildAuthResponse(user, role);
     }
 
-    public async Task<(bool Success, AuthResponseDTO? Response, string? Error)> RegisterAsync(RegisterRequestDTO request)
+    public AuthResponseDTO Register(RegisterRequestDTO request)
     {
         var email = request.Email.Trim();
-        var existing = await _userManager.FindByEmailAsync(email);
+        var existing = _userManager.FindByEmailAsync(email).GetAwaiter().GetResult();
         if (existing != null)
         {
-            return (false, null, "An account with this email already exists.");
+            return new AuthResponseDTO { Success = false, Error = "An account with this email already exists." };
         }
 
         var user = new ApplicationUser
@@ -73,17 +72,20 @@ public class AuthService : IAuthService
             CreatedAt = DateTime.UtcNow
         };
 
-        var createResult = await _userManager.CreateAsync(user, request.Password);
+        var createResult = _userManager.CreateAsync(user, request.Password).GetAwaiter().GetResult();
         if (!createResult.Succeeded)
         {
-            var errors = string.Join("; ", createResult.Errors.Select(e => e.Description));
-            return (false, null, errors);
+            return new AuthResponseDTO
+            {
+                Success = false,
+                Error = string.Join("; ", createResult.Errors.Select(e => e.Description))
+            };
         }
 
-        await _userManager.AddToRoleAsync(user, UserRoles.Applicant);
-        await _auditLogService.LogAsync(user.Id, "Register", "ApplicationUser", user.Id, $"New applicant registered: {user.Email}");
+        _userManager.AddToRoleAsync(user, UserRoles.Applicant).GetAwaiter().GetResult();
+        _auditLogService.Log(user.Id, "Register", "ApplicationUser", user.Id, $"New applicant registered: {user.Email}");
 
-        return (true, BuildAuthResponse(user, UserRoles.Applicant), null);
+        return BuildAuthResponse(user, UserRoles.Applicant);
     }
 
     private AuthResponseDTO BuildAuthResponse(ApplicationUser user, string role)
@@ -116,6 +118,7 @@ public class AuthService : IAuthService
 
         return new AuthResponseDTO
         {
+            Success = true,
             UserId = user.Id,
             FullName = user.FullName,
             Email = user.Email ?? string.Empty,

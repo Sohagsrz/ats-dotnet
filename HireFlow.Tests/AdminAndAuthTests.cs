@@ -39,13 +39,13 @@ public class AdminAndAuthTests
     }
 
     [Fact]
-    public async Task AuditLogService_LogsAndReturnsRecentEntries()
+    public void AuditLogService_LogsAndReturnsRecentEntries()
     {
-        await using var db = CreateInMemoryDb(nameof(AuditLogService_LogsAndReturnsRecentEntries));
+        using var db = CreateInMemoryDb(nameof(AuditLogService_LogsAndReturnsRecentEntries));
         var service = new AuditLogService(db);
 
-        await service.LogAsync("admin-1", "CreateDepartment", "Department", "10", "Created Engineering");
-        var logs = await service.GetRecentAsync(10);
+        service.Log("admin-1", "CreateDepartment", "Department", "10", "Created Engineering");
+        var logs = service.GetRecent(10);
 
         Assert.Single(logs);
         Assert.Equal("CreateDepartment", logs[0].Action);
@@ -54,37 +54,37 @@ public class AdminAndAuthTests
     }
 
     [Fact]
-    public async Task AdminService_DepartmentAndSkillCrud_WorksAndLogs()
+    public void AdminService_DepartmentAndSkillCrud_WorksAndLogs()
     {
-        await using var db = CreateInMemoryDb(nameof(AdminService_DepartmentAndSkillCrud_WorksAndLogs));
+        using var db = CreateInMemoryDb(nameof(AdminService_DepartmentAndSkillCrud_WorksAndLogs));
         var audit = new AuditLogService(db);
         var admin = new AdminService(db, CreateNullUserManager(), audit);
 
-        var dept = await admin.CreateDepartmentAsync(new DepartmentUpsertDTO { Name = "Security", Description = "AppSec" }, "admin-1");
+        var dept = admin.CreateDepartment(new DepartmentUpsertDTO { Name = "Security", Description = "AppSec" }, "admin-1");
         Assert.Equal("Security", dept.Name);
 
-        var updatedDept = await admin.UpdateDepartmentAsync(dept.Id, new DepartmentUpsertDTO { Name = "Cybersecurity", Description = "InfoSec" }, "admin-1");
+        var updatedDept = admin.UpdateDepartment(dept.Id, new DepartmentUpsertDTO { Name = "Cybersecurity", Description = "InfoSec" }, "admin-1");
         Assert.True(updatedDept);
 
-        var skill = await admin.CreateSkillAsync(new SkillUpsertDTO { Name = "GraphQL", Category = "API" }, "admin-1");
+        var skill = admin.CreateSkill(new SkillUpsertDTO { Name = "GraphQL", Category = "API" }, "admin-1");
         Assert.Equal("GraphQL", skill.Name);
 
-        var departments = await admin.GetDepartmentsAsync();
-        var skills = await admin.GetSkillsAsync();
+        var departments = admin.GetDepartments();
+        var skills = admin.GetSkills();
         Assert.Single(departments);
         Assert.Equal("Cybersecurity", departments[0].Name);
         Assert.Single(skills);
 
-        Assert.True(await admin.DeleteDepartmentAsync(dept.Id, "admin-1"));
-        Assert.True(await admin.DeleteSkillAsync(skill.Id, "admin-1"));
-        Assert.Empty(await admin.GetDepartmentsAsync());
-        Assert.Empty(await admin.GetSkillsAsync());
+        Assert.True(admin.DeleteDepartment(dept.Id, "admin-1"));
+        Assert.True(admin.DeleteSkill(skill.Id, "admin-1"));
+        Assert.Empty(admin.GetDepartments());
+        Assert.Empty(admin.GetSkills());
     }
 
     [Fact]
-    public async Task AdminService_AnalyticsAndCsvExport_ComputesMetricsCorrectly()
+    public void AdminService_AnalyticsAndCsvExport_ComputesMetricsCorrectly()
     {
-        await using var db = CreateInMemoryDb(nameof(AdminService_AnalyticsAndCsvExport_ComputesMetricsCorrectly));
+        using var db = CreateInMemoryDb(nameof(AdminService_AnalyticsAndCsvExport_ComputesMetricsCorrectly));
         db.Users.Add(new ApplicationUser { Id = "u1", Email = "a@b.com", FullName = "A", IsActive = true });
         db.JobPostings.Add(new JobPosting
         {
@@ -100,10 +100,10 @@ public class AdminAndAuthTests
             new JobApplication { Id = 2, JobPostingId = 1, CandidateProfileId = 2, CurrentStage = ApplicationStage.Shortlisted },
             new JobApplication { Id = 3, JobPostingId = 1, CandidateProfileId = 3, CurrentStage = ApplicationStage.Hired }
         );
-        await db.SaveChangesAsync();
+        db.SaveChanges();
 
         var admin = new AdminService(db, CreateNullUserManager(), new AuditLogService(db));
-        var analytics = await admin.GetAnalyticsAsync();
+        var analytics = admin.GetAnalytics();
 
         Assert.Equal(1, analytics.TotalJobs);
         Assert.Equal(1, analytics.OpenJobs);
@@ -112,28 +112,28 @@ public class AdminAndAuthTests
         Assert.Equal(1, analytics.HiredCount);
         Assert.Equal(66.7, analytics.ShortlistRate);
 
-        var csv = await admin.ExportHiringReportCsvAsync();
+        var csv = admin.ExportHiringReportCsv();
         Assert.Contains("Backend Engineer", csv);
         Assert.Contains("JobId,Title,DepartmentId", csv);
     }
 
     [Fact]
-    public async Task AIService_ReturnsHelpfulError_WhenApiKeyIsMissing()
+    public void AIService_ReturnsHelpfulError_WhenApiKeyIsMissing()
     {
         var ai = new AIService(new HttpClient(), new GeminiSettings { ApiKey = "" });
-        var result = await ai.GenerateTextAsync(new AIRequestDTO { Prompt = "Hello" });
+        var result = ai.GenerateText(new AIRequestDTO { Prompt = "Hello" });
 
         Assert.False(result.Success);
         Assert.Contains("ApiKey", result.Error);
     }
 
     [Fact]
-    public async Task AdminService_SystemSettings_UpsertAndDelete_Works()
+    public void AdminService_SystemSettings_UpsertAndDelete_Works()
     {
-        await using var db = CreateInMemoryDb(nameof(AdminService_SystemSettings_UpsertAndDelete_Works));
+        using var db = CreateInMemoryDb(nameof(AdminService_SystemSettings_UpsertAndDelete_Works));
         var admin = new AdminService(db, CreateNullUserManager(), new AuditLogService(db));
 
-        var created = await admin.UpsertSettingAsync(new SystemSettingUpsertDTO
+        var created = admin.UpsertSetting(new SystemSettingUpsertDTO
         {
             Key = "MaxResumeSizeMb",
             Value = "5",
@@ -141,17 +141,17 @@ public class AdminAndAuthTests
         }, "admin-1");
         Assert.Equal("5", created.Value);
 
-        var updated = await admin.UpsertSettingAsync(new SystemSettingUpsertDTO
+        var updated = admin.UpsertSetting(new SystemSettingUpsertDTO
         {
             Key = "MaxResumeSizeMb",
             Value = "10"
         }, "admin-1");
         Assert.Equal("10", updated.Value);
 
-        var all = await admin.GetSettingsAsync();
+        var all = admin.GetSettings();
         Assert.Single(all);
-        Assert.True(await admin.DeleteSettingAsync(created.Id, "admin-1"));
-        Assert.Empty(await admin.GetSettingsAsync());
+        Assert.True(admin.DeleteSetting(created.Id, "admin-1"));
+        Assert.Empty(admin.GetSettings());
     }
 
     private sealed class TestUserStore : IUserStore<ApplicationUser>

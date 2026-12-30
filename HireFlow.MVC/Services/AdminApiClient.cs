@@ -1,6 +1,5 @@
 using HireFlow.Common.DTOs.Admin;
 using HireFlow.Common.DTOs.Auth;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 
@@ -9,146 +8,113 @@ namespace HireFlow.MVC.Services;
 public class AdminApiClient
 {
     private readonly HttpClient _http;
-    private readonly IHttpContextAccessor _httpContextAccessor;
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
-    public AdminApiClient(HttpClient http, IHttpContextAccessor httpContextAccessor)
+    public AdminApiClient(HttpClient http)
     {
         _http = http;
-        _httpContextAccessor = httpContextAccessor;
     }
 
-    private void AttachToken()
+    public AdminAnalyticsDTO GetAnalytics()
     {
-        var token = _httpContextAccessor.HttpContext?.User?.FindFirst("AccessToken")?.Value;
-        _http.DefaultRequestHeaders.Authorization = !string.IsNullOrWhiteSpace(token)
-            ? new AuthenticationHeaderValue("Bearer", token)
-            : null;
-    }
-
-    public async Task<AdminAnalyticsDTO> GetAnalyticsAsync()
-    {
-        AttachToken();
-        return await _http.GetFromJsonAsync<AdminAnalyticsDTO>("api/admin/analytics", JsonOptions)
+        return _http.GetFromJsonAsync<AdminAnalyticsDTO>("api/admin/analytics", JsonOptions).GetAwaiter().GetResult()
             ?? new AdminAnalyticsDTO();
     }
 
-    public async Task<List<UserSummaryDTO>> GetUsersAsync()
+    public List<UserSummaryDTO> GetUsers()
     {
-        AttachToken();
-        return await _http.GetFromJsonAsync<List<UserSummaryDTO>>("api/admin/users", JsonOptions)
+        return _http.GetFromJsonAsync<List<UserSummaryDTO>>("api/admin/users", JsonOptions).GetAwaiter().GetResult()
             ?? new List<UserSummaryDTO>();
     }
 
-    public async Task<(bool Success, string? Error)> CreateUserAsync(CreateUserRequestDTO request)
+    public UserSummaryDTO CreateUser(CreateUserRequestDTO request)
     {
-        AttachToken();
-        var response = await _http.PostAsJsonAsync("api/admin/users", request);
-        if (response.IsSuccessStatusCode) return (true, null);
-        return (false, await response.Content.ReadAsStringAsync());
+        var response = _http.PostAsJsonAsync("api/admin/users", request).GetAwaiter().GetResult();
+        if (response.IsSuccessStatusCode)
+        {
+            return response.Content.ReadFromJsonAsync<UserSummaryDTO>(JsonOptions).GetAwaiter().GetResult()
+                ?? new UserSummaryDTO();
+        }
+
+        return new UserSummaryDTO { Error = response.Content.ReadAsStringAsync().GetAwaiter().GetResult() };
     }
 
-    public async Task<bool> ToggleUserActiveAsync(string id)
+    public bool ToggleUserActive(string id)
     {
-        AttachToken();
-        var response = await _http.PatchAsync($"api/admin/users/{id}/toggle-active", null);
-        return response.IsSuccessStatusCode;
+        return _http.PatchAsync($"api/admin/users/{id}/toggle-active", null).GetAwaiter().GetResult().IsSuccessStatusCode;
     }
 
-    public async Task<bool> UpdateUserRoleAsync(string id, string role)
+    public bool UpdateUserRole(string id, string role)
     {
-        AttachToken();
-        var response = await _http.PatchAsJsonAsync($"api/admin/users/{id}/role", new UpdateUserRoleDTO { Role = role });
-        return response.IsSuccessStatusCode;
+        return _http.PatchAsJsonAsync($"api/admin/users/{id}/role", new UpdateUserRoleDTO { Role = role }).GetAwaiter().GetResult().IsSuccessStatusCode;
     }
 
-    public async Task<List<DepartmentDTO>> GetDepartmentsAsync()
+    public List<DepartmentDTO> GetDepartments()
     {
-        AttachToken();
-        return await _http.GetFromJsonAsync<List<DepartmentDTO>>("api/admin/departments", JsonOptions)
+        return _http.GetFromJsonAsync<List<DepartmentDTO>>("api/admin/departments", JsonOptions).GetAwaiter().GetResult()
             ?? new List<DepartmentDTO>();
     }
 
-    public async Task<bool> CreateDepartmentAsync(DepartmentUpsertDTO dto)
+    public bool CreateDepartment(DepartmentUpsertDTO dto)
     {
-        AttachToken();
-        var response = await _http.PostAsJsonAsync("api/admin/departments", dto);
-        return response.IsSuccessStatusCode;
+        return _http.PostAsJsonAsync("api/admin/departments", dto).GetAwaiter().GetResult().IsSuccessStatusCode;
     }
 
-    public async Task<bool> UpdateDepartmentAsync(int id, DepartmentUpsertDTO dto)
+    public bool UpdateDepartment(int id, DepartmentUpsertDTO dto)
     {
-        AttachToken();
-        var response = await _http.PutAsJsonAsync($"api/admin/departments/{id}", dto);
-        return response.IsSuccessStatusCode;
+        return _http.PutAsJsonAsync($"api/admin/departments/{id}", dto).GetAwaiter().GetResult().IsSuccessStatusCode;
     }
 
-    public async Task<bool> DeleteDepartmentAsync(int id)
+    public bool DeleteDepartment(int id)
     {
-        AttachToken();
-        var response = await _http.DeleteAsync($"api/admin/departments/{id}");
-        return response.IsSuccessStatusCode;
+        return _http.DeleteAsync($"api/admin/departments/{id}").GetAwaiter().GetResult().IsSuccessStatusCode;
     }
 
-    public async Task<List<SkillDTO>> GetSkillsAsync()
+    public List<SkillDTO> GetSkills()
     {
-        AttachToken();
-        return await _http.GetFromJsonAsync<List<SkillDTO>>("api/admin/skills", JsonOptions)
+        return _http.GetFromJsonAsync<List<SkillDTO>>("api/admin/skills", JsonOptions).GetAwaiter().GetResult()
             ?? new List<SkillDTO>();
     }
 
-    public async Task<bool> CreateSkillAsync(SkillUpsertDTO dto)
+    public bool CreateSkill(SkillUpsertDTO dto)
     {
-        AttachToken();
-        var response = await _http.PostAsJsonAsync("api/admin/skills", dto);
-        return response.IsSuccessStatusCode;
+        return _http.PostAsJsonAsync("api/admin/skills", dto).GetAwaiter().GetResult().IsSuccessStatusCode;
     }
 
-    public async Task<bool> UpdateSkillAsync(int id, SkillUpsertDTO dto)
+    public bool UpdateSkill(int id, SkillUpsertDTO dto)
     {
-        AttachToken();
-        var response = await _http.PutAsJsonAsync($"api/admin/skills/{id}", dto);
-        return response.IsSuccessStatusCode;
+        return _http.PutAsJsonAsync($"api/admin/skills/{id}", dto).GetAwaiter().GetResult().IsSuccessStatusCode;
     }
 
-    public async Task<bool> DeleteSkillAsync(int id)
+    public bool DeleteSkill(int id)
     {
-        AttachToken();
-        var response = await _http.DeleteAsync($"api/admin/skills/{id}");
-        return response.IsSuccessStatusCode;
+        return _http.DeleteAsync($"api/admin/skills/{id}").GetAwaiter().GetResult().IsSuccessStatusCode;
     }
 
-    public async Task<List<AuditLogDTO>> GetAuditLogsAsync(int take = 100)
+    public List<AuditLogDTO> GetAuditLogs(int take = 100)
     {
-        AttachToken();
-        return await _http.GetFromJsonAsync<List<AuditLogDTO>>($"api/admin/audit-logs?take={take}", JsonOptions)
+        return _http.GetFromJsonAsync<List<AuditLogDTO>>($"api/admin/audit-logs?take={take}", JsonOptions).GetAwaiter().GetResult()
             ?? new List<AuditLogDTO>();
     }
 
-    public async Task<byte[]> ExportHiringReportCsvAsync()
+    public byte[] ExportHiringReportCsv()
     {
-        AttachToken();
-        return await _http.GetByteArrayAsync("api/admin/reports/export");
+        return _http.GetByteArrayAsync("api/admin/reports/export").GetAwaiter().GetResult();
     }
 
-    public async Task<List<SystemSettingDTO>> GetSettingsAsync()
+    public List<SystemSettingDTO> GetSettings()
     {
-        AttachToken();
-        return await _http.GetFromJsonAsync<List<SystemSettingDTO>>("api/admin/settings", JsonOptions)
+        return _http.GetFromJsonAsync<List<SystemSettingDTO>>("api/admin/settings", JsonOptions).GetAwaiter().GetResult()
             ?? new List<SystemSettingDTO>();
     }
 
-    public async Task<bool> UpsertSettingAsync(SystemSettingUpsertDTO dto)
+    public bool UpsertSetting(SystemSettingUpsertDTO dto)
     {
-        AttachToken();
-        var response = await _http.PostAsJsonAsync("api/admin/settings", dto);
-        return response.IsSuccessStatusCode;
+        return _http.PostAsJsonAsync("api/admin/settings", dto).GetAwaiter().GetResult().IsSuccessStatusCode;
     }
 
-    public async Task<bool> DeleteSettingAsync(int id)
+    public bool DeleteSetting(int id)
     {
-        AttachToken();
-        var response = await _http.DeleteAsync($"api/admin/settings/{id}");
-        return response.IsSuccessStatusCode;
+        return _http.DeleteAsync($"api/admin/settings/{id}").GetAwaiter().GetResult().IsSuccessStatusCode;
     }
 }

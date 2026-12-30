@@ -5,27 +5,27 @@ namespace HireFlow.BLL.Repository.Admin;
 
 public interface IAdminService
 {
-    Task<List<UserSummaryDTO>> GetUsersAsync();
-    Task<(bool Success, UserSummaryDTO? User, string? Error)> CreateUserAsync(CreateUserRequestDTO request, string actorUserId);
-    Task<(bool Success, string? Error)> ToggleUserActiveAsync(string targetUserId, string actorUserId);
-    Task<(bool Success, string? Error)> UpdateUserRoleAsync(string targetUserId, string role, string actorUserId);
+    List<UserSummaryDTO> GetUsers();
+    UserSummaryDTO CreateUser(CreateUserRequestDTO request, string actorUserId);
+    bool ToggleUserActive(string targetUserId, string actorUserId);
+    bool UpdateUserRole(string targetUserId, string role, string actorUserId);
 
-    Task<List<DepartmentDTO>> GetDepartmentsAsync();
-    Task<DepartmentDTO?> GetDepartmentByIdAsync(int id);
-    Task<DepartmentDTO> CreateDepartmentAsync(DepartmentUpsertDTO dto, string actorUserId);
-    Task<bool> UpdateDepartmentAsync(int id, DepartmentUpsertDTO dto, string actorUserId);
-    Task<bool> DeleteDepartmentAsync(int id, string actorUserId);
+    List<DepartmentDTO> GetDepartments();
+    DepartmentDTO? GetDepartmentById(int id);
+    DepartmentDTO CreateDepartment(DepartmentUpsertDTO dto, string actorUserId);
+    bool UpdateDepartment(int id, DepartmentUpsertDTO dto, string actorUserId);
+    bool DeleteDepartment(int id, string actorUserId);
 
-    Task<List<SkillDTO>> GetSkillsAsync();
-    Task<SkillDTO?> GetSkillByIdAsync(int id);
-    Task<SkillDTO> CreateSkillAsync(SkillUpsertDTO dto, string actorUserId);
-    Task<bool> UpdateSkillAsync(int id, SkillUpsertDTO dto, string actorUserId);
-    Task<bool> DeleteSkillAsync(int id, string actorUserId);
+    List<SkillDTO> GetSkills();
+    SkillDTO? GetSkillById(int id);
+    SkillDTO CreateSkill(SkillUpsertDTO dto, string actorUserId);
+    bool UpdateSkill(int id, SkillUpsertDTO dto, string actorUserId);
+    bool DeleteSkill(int id, string actorUserId);
 
-    Task<AdminAnalyticsDTO> GetAnalyticsAsync();
-    Task<string> ExportHiringReportCsvAsync();
+    AdminAnalyticsDTO GetAnalytics();
+    string ExportHiringReportCsv();
 
-    Task<List<SystemSettingDTO>> GetSettingsAsync();
-    Task<SystemSettingDTO> UpsertSettingAsync(SystemSettingUpsertDTO dto, string actorUserId);
-    Task<bool> DeleteSettingAsync(int id, string actorUserId);
+    List<SystemSettingDTO> GetSettings();
+    SystemSettingDTO UpsertSetting(SystemSettingUpsertDTO dto, string actorUserId);
+    bool DeleteSetting(int id, string actorUserId);
 }
