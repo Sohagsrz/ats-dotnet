@@ -7,4 +7,5 @@
   <Project Path="HireFlow.Common/HireFlow.Common.csproj" />
   <Project Path="HireFlow.DAL/HireFlow.DAL.csproj" />
   <Project Path="HireFlow.MVC/HireFlow.MVC.csproj" />
+  <Project Path="HireFlow.Tests/HireFlow.Tests.csproj" Id="d767e751-bf62-46b4-beff-4236a8634282" />
 </Solution>

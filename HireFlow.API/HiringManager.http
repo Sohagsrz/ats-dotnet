@@ -1,0 +1,48 @@
+﻿@baseUrl = http://localhost:5174
+
+### 1. Create Interview
+POST {{baseUrl}}/api/Interviews
+Content-Type: application/json
+
+{
+  "jobApplicationId": 1,
+  "interviewerId": "HM001",
+  "scheduledDate": "2027-01-05T00:00:00",
+  "startTime": "09:00:00",
+  "endTime": "10:00:00",
+  "mode": "Online",
+  "meetingLinkOrLocation": "Google Meet",
+  "notes": "Technical Interview"
+}
+
+### 2. Get All Interviews
+GET {{baseUrl}}/api/Interviews
+
+### 3. Create Candidate Evaluation
+POST {{baseUrl}}/api/CandidateEvaluations
+Content-Type: application/json
+
+{
+  "interviewId": 1,
+  "evaluatorId": "HM001",
+  "technicalScore": 5,
+  "communicationScore": 4,
+  "problemSolvingScore": 5,
+  "culturalFitScore": 4,
+  "comments": "Good performance"
+}
+
+### 4. Get All Job Offers
+GET {{baseUrl}}/api/JobOffers
+
+### 5. Create Job Offer
+POST {{baseUrl}}/api/JobOffers
+Content-Type: application/json
+
+{
+  "jobApplicationId": 1,
+  "offeredSalary": 50000,
+  "joiningDate": "2027-02-01T00:00:00",
+  "offerTerms": "Full-time position"
+}
+

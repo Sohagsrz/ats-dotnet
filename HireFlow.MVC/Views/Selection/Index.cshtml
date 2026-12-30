@@ -1,0 +1,36 @@
+﻿@model List<HireFlow.Common.DTOs.Selection.CandidateDecisionDto>
+
+<h2>Candidate Selection & Rejection</h2>
+
+<a asp-controller="Selection"
+   asp-action="Create"
+   class="btn btn-primary mb-3">
+    Make Decision
+</a>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Application ID</th>
+            <th>Decision</th>
+            <th>Remarks</th>
+            <th>Decision By</th>
+            <th>Decision Date</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Id</td>
+                <td>@item.JobApplicationId</td>
+                <td>@item.Decision</td>
+                <td>@item.Remarks</td>
+                <td>@item.DecisionBy</td>
+                <td>@item.DecisionDate.ToString("dd-MM-yyyy")</td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,66 @@
+﻿@model HireFlow.Common.DTOs.JobOffer.CreateJobOfferDto
+
+@{
+    ViewData["Title"] = "Create Job Offer";
+}
+
+<h2>Create New Job Offer</h2>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">
+        @ViewBag.Error
+    </div>
+}
+
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3">
+        <label>Job Application ID</label>
+        <input asp-for="JobApplicationId"
+               type="number"
+               class="form-control"
+               required />
+        <span asp-validation-for="JobApplicationId" class="text-danger"></span>
+    </div>
+    
+    <div class="mb-3">
+        <label>Offered Salary</label>
+        <input asp-for="OfferedSalary"
+               type="number"
+               step="0.01"
+               min="0.01"
+               class="form-control"
+               required />
+        <span asp-validation-for="OfferedSalary" class="text-danger"></span>
+    </div>
+    </div>
+
+    <div class="mb-3">
+        <label>Joining Date</label>
+        <input asp-for="JoiningDate"
+               type="date"
+               class="form-control"
+               min="@DateTime.Today.ToString("yyyy-MM-dd")"
+               required />
+        <span asp-validation-for="JoiningDate" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label>Offer Terms</label>
+        <textarea asp-for="OfferTerms"
+                  class="form-control"
+                  rows="4"
+                  placeholder="Enter offer terms"></textarea>
+    <span asp-validation-for="OfferTerms" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Create Job Offer
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Back
+    </a>
+
+</form>

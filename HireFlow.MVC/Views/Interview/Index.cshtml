@@ -1,0 +1,98 @@
+﻿@model List<HireFlow.Common.DTOs.Interview.InterviewDto>
+
+@{
+    ViewData["Title"] = "Interview Management";
+}
+
+<h2 class="mb-3">Interview Management</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<a asp-action="Create" class="btn btn-primary mb-3">
+    Schedule New Interview
+</a>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Application ID</th>
+            <th>Interviewer</th>
+            <th>Date</th>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th>Mode</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @if (Model.Count > 0)
+        {
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Id</td>
+                    <td>@item.JobApplicationId</td>
+                    <td>@item.InterviewerId</td>
+                    <td>@item.ScheduledDate.ToString("dd-MM-yyyy")</td>
+                    <td>@item.StartTime</td>
+                    <td>@item.EndTime</td>
+                    <td>@item.Mode</td>
+                    <td>@item.Status</td>
+                    <td>
+                        @if (item.Status != "Cancelled")
+                        {
+                            <a asp-action="Reschedule"
+                               asp-route-id="@item.Id"
+                               class="btn btn-warning btn-sm">
+                                Reschedule
+                            </a>
+
+                            <form asp-action="Cancel"
+                                  asp-route-id="@item.Id"
+                                  method="post"
+                                  style="display:inline">
+
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit"
+                                        class="btn btn-danger btn-sm"
+                                        onclick="return confirm('Cancel this interview?')">
+                                    Cancel
+                                </button>
+                            </form>
+                            
+                            <a asp-controller="Evaluation"
+                               asp-action="Index"
+                               asp-route-interviewId="@item.Id"
+                               class="btn btn-info btn-sm">
+                                Evaluation
+                            </a>
+                        }
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="9" class="text-center">
+                    No interviews found.
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a asp-controller="Dashboard"
+   asp-action="Index"
+   class="btn btn-secondary">
+    Back to Dashboard
+</a>

@@ -1,0 +1,68 @@
+﻿@model List<HireFlow.Common.DTOs.Evaluation.CandidateEvaluationDto>
+
+@{
+    ViewData["Title"] = "Candidate Evaluations";
+}
+
+<h2 class="mb-3">Candidate Evaluations</h2>
+
+<p>
+    Interview ID:
+    <strong>@ViewBag.InterviewId</strong>
+</p>
+
+<a asp-action="Create"
+   asp-route-interviewId="@ViewBag.InterviewId"
+   class="btn btn-primary mb-3">
+    Add Evaluation
+</a>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Evaluator</th>
+            <th>Technical</th>
+            <th>Communication</th>
+            <th>Problem Solving</th>
+            <th>Cultural Fit</th>
+            <th>Overall Score</th>
+            <th>Recommendation</th>
+            <th>Comments</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @if (Model.Count > 0)
+        {
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Id</td>
+                    <td>@item.EvaluatorId</td>
+                    <td>@item.TechnicalScore</td>
+                    <td>@item.CommunicationScore</td>
+                    <td>@item.ProblemSolvingScore</td>
+                    <td>@item.CulturalFitScore</td>
+                    <td>@item.OverallScore</td>
+                    <td>@item.Recommendation</td>
+                    <td>@item.Comments</td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="9" class="text-center">
+                    No evaluations found.
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a asp-controller="Interview"
+   asp-action="Index"
+   class="btn btn-secondary">
+    Back to Interviews
+</a>

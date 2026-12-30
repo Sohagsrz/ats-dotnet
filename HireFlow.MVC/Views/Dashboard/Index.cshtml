@@ -1,0 +1,75 @@
+﻿@{
+    ViewData["Title"] = "Hiring Manager Dashboard";
+}
+
+<h2 class="mb-4">Hiring Manager Dashboard</h2>
+
+<div class="row">
+
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm p-3">
+            <h5>Total Interviews</h5>
+            <h2>@ViewBag.TotalInterviews</h2>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm p-3">
+            <h5>Upcoming Interviews</h5>
+            <h2>@ViewBag.UpcomingInterviews</h2>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm p-3">
+            <h5>Pending Evaluations</h5>
+            <h2>@ViewBag.PendingEvaluations</h2>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm p-3">
+            <h5>Total Job Offers</h5>
+            <h2>@ViewBag.TotalOffers</h2>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm p-3">
+            <h5>Pending Offers</h5>
+            <h2>@ViewBag.PendingOffers</h2>
+        </div>
+    </div>
+
+</div>
+
+<hr />
+
+<h4>Hiring Manager Activities</h4>
+
+<div class="list-group mt-3">
+
+    <a asp-controller="Interview"
+       asp-action="Index"
+       class="list-group-item list-group-item-action">
+        Interview Management
+    </a>
+
+    <a asp-controller="Evaluation"
+       asp-action="Index"
+       class="list-group-item list-group-item-action">
+        Candidate Evaluation
+    </a>
+
+    <a asp-controller="JobOffer"
+       asp-action="Index"
+       class="list-group-item list-group-item-action">
+        Job Offer Management
+    </a>
+    <a asp-controller="CandidateDecision"
+       asp-action="Index"
+       class="btn btn-primary">
+        Selection / Rejection
+    </a>
+
+</div>

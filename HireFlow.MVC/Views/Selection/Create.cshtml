@@ -1,0 +1,63 @@
+﻿@model HireFlow.Common.DTOs.Selection.CreateCandidateDecisionDto
+
+<h2>Make Candidate Decision</h2>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">
+        @ViewBag.Error
+    </div>
+}
+
+<form asp-controller="Selection"
+      asp-action="Create"
+      method="post">
+
+    <div class="mb-3">
+        <label class="form-label">Job Application ID</label>
+        <input asp-for="JobApplicationId"
+               type="number"
+               class="form-control"
+               required
+               min="1" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Decision</label>
+
+        <select asp-for="Decision" class="form-control" required>
+            <option value="">Select Decision</option>
+            <option value="Selected">Selected</option>
+            <option value="Rejected">Rejected</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Remarks</label>
+        <textarea asp-for="Remarks"
+                  class="form-control"
+                  rows="3"></textarea>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Decision By</label>
+        <input asp-for="DecisionBy"
+               class="form-control"
+               required />
+    </div>
+
+    <button type="submit" class="btn btn-success">
+        Save Decision
+    </button>
+
+    <a asp-controller="Selection"
+       asp-action="Index"
+       class="btn btn-secondary">
+        Back
+    </a>
+    <a asp-controller="Selection"
+       asp-action="Index"
+       class="btn btn-primary">
+        Candidate Selection
+    </a>
+</form>

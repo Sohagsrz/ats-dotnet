@@ -1,0 +1,94 @@
+﻿@model HireFlow.Common.DTOs.Evaluation.CreateCandidateEvaluationDto
+
+@{
+    ViewData["Title"] = "Create Evaluation";
+}
+
+<h2>Candidate Evaluation Form</h2>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">
+        @ViewBag.Error
+    </div>
+}
+
+<form asp-action="Create" method="post">
+
+
+    <input type="hidden" asp-for="InterviewId" />
+
+    <div class="mb-3">
+        <label>Interview ID</label>
+        <input value="@Model.InterviewId"
+               class="form-control"
+               readonly />
+    </div>
+
+    <div class="mb-3">
+        <label>Evaluator ID</label>
+        <input asp-for="EvaluatorId"
+               class="form-control"
+               placeholder="Enter Evaluator ID"
+               required />
+    </div>
+
+    <div class="mb-3">
+        <label>Technical Score (1-5)</label>
+        <input asp-for="TechnicalScore"
+               type="number"
+               min="1"
+               max="5"
+               class="form-control"
+               required />
+    </div>
+
+    <div class="mb-3">
+        <label>Communication Score (1-5)</label>
+        <input asp-for="CommunicationScore"
+               type="number"
+               min="1"
+               max="5"
+               class="form-control"
+               required />
+    </div>
+
+    <div class="mb-3">
+        <label>Problem Solving Score (1-5)</label>
+        <input asp-for="ProblemSolvingScore"
+               type="number"
+               min="1"
+               max="5"
+               class="form-control"
+               required />
+    </div>
+
+    <div class="mb-3">
+        <label>Cultural Fit Score (1-5)</label>
+        <input asp-for="CulturalFitScore"
+               type="number"
+               min="1"
+               max="5"
+               class="form-control"
+               required />
+    </div>
+
+    <div class="mb-3">
+        <label>Comments</label>
+        <textarea asp-for="Comments"
+                  class="form-control"
+                  rows="4"
+                  placeholder="Write evaluation comments"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Submit Evaluation
+    </button>
+
+    <a asp-controller="Interview"
+       asp-action="Index"
+       class="btn btn-secondary">
+        Back
+    </a>
+
+</form>

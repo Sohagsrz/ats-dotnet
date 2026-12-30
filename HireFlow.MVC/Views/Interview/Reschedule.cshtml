@@ -1,0 +1,90 @@
+﻿@model HireFlow.Common.DTOs.Interview.CreateInterviewDto
+
+@{
+    ViewData["Title"] = "Reschedule Interview";
+}
+
+<h2>Reschedule Interview</h2>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">
+        @ViewBag.Error
+    </div>
+}
+
+<form asp-action="Reschedule"
+      asp-route-id="@ViewBag.InterviewId"
+      method="post">
+
+
+    <div class="mb-3">
+        <label>Job Application ID</label>
+        <input asp-for="JobApplicationId"
+               type="number"
+               class="form-control"
+               readonly />
+    </div>
+
+    <div class="mb-3">
+        <label>Interviewer ID</label>
+        <input asp-for="InterviewerId"
+               class="form-control"
+               readonly />
+    </div>
+
+    <div class="mb-3">
+        <label>Scheduled Date</label>
+        <input asp-for="ScheduledDate"
+               type="date"
+               class="form-control"
+               required />
+    </div>
+
+    <div class="mb-3">
+        <label>Start Time</label>
+        <input name="StartTime"
+               type="time"
+               class="form-control"
+               value="@Model.StartTime.ToString(@"hh\:mm")"
+               required />
+    </div>
+
+    <div class="mb-3">
+        <label>End Time</label>
+        <input name="EndTime"
+               type="time"
+               class="form-control"
+               value="@Model.EndTime.ToString(@"hh\:mm")"
+               required />
+    </div>
+
+    <div class="mb-3">
+        <label>Interview Mode</label>
+        <select asp-for="Mode" class="form-control" required>
+            <option value="Online">Online</option>
+            <option value="Onsite">Onsite</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Meeting Link / Location</label>
+        <input asp-for="MeetingLinkOrLocation"
+               class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Notes</label>
+        <textarea asp-for="Notes"
+                  class="form-control"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-warning">
+        Update Interview
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Back
+    </a>
+
+</form>
