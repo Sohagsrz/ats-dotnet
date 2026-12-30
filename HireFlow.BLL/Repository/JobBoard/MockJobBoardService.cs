@@ -14,6 +14,7 @@
 // =============================================================================
 
 using HireFlow.Common.DTOs;
+using HireFlow.Common.Enums;
 using HireFlow.DAL.EF;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -33,15 +34,7 @@ namespace HireFlow.BLL.Repository.JobBoard
             new DepartmentReadDTO { Id = 3, Name = "Data & Cloud", Description = "Cloud infrastructure and data systems" }
         };
 
-        private static readonly List<SkillReadDTO> Skills = new List<SkillReadDTO>
-        {
-            new SkillReadDTO { Id = 1, Name = "C#", Category = "Backend" },
-            new SkillReadDTO { Id = 2, Name = "ASP.NET Core", Category = "Backend" },
-            new SkillReadDTO { Id = 3, Name = "SQL Server", Category = "Database" },
-            new SkillReadDTO { Id = 4, Name = "Entity Framework Core", Category = "Database" },
-            new SkillReadDTO { Id = 5, Name = "JavaScript", Category = "Frontend" },
-            new SkillReadDTO { Id = 6, Name = "React", Category = "Frontend" }
-        };
+        private static readonly List<SkillReadDTO> Skills = SkillCatalog.GetAll();
 
         private static readonly List<JobPostingReadDTO> Jobs = BuildSeedJobs();
 

@@ -15,15 +15,7 @@ namespace HireFlow.BLL.Repository.Recruiter
         private readonly AppDbContext dbContext;
         private readonly INotificationService notificationService;
 
-        private static readonly Dictionary<int, string> KnownSkills = new Dictionary<int, string>
-        {
-            { 1, "C#" },
-            { 2, "ASP.NET Core" },
-            { 3, "SQL Server" },
-            { 4, "Entity Framework Core" },
-            { 5, "JavaScript" },
-            { 6, "React" }
-        };
+        private static readonly IReadOnlyDictionary<int, string> KnownSkills = SkillCatalog.GetNameMap();
 
         public PipelineService(AppDbContext dbContext, INotificationService notificationService)
         {

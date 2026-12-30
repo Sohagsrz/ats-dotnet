@@ -1,11 +1,14 @@
 @model HireFlow.Common.DTOs.CandidateProfileUpdateDTO
 @using HireFlow.Common.DTOs
+@using HireFlow.Common.Enums
 @using HireFlow.MVC.Models
 
 @{
     ViewData["Title"] = "Edit Candidate Profile";
     var userId = ViewBag.UserId as string;
-    var allSkills = ViewBag.Skills as List<SkillReadDTO> ?? new List<SkillReadDTO>();
+    var allSkills = (ViewBag.Skills as List<SkillReadDTO> is { Count: > 0 } sList)
+        ? sList
+        : SkillCatalog.GetAll();
     var crumbs = new BreadcrumbViewModel
     {
         Items = new List<BreadcrumbItem>
@@ -124,55 +127,11 @@
                 <button type="button" data-add class="btn btn-outline-secondary btn-sm">Add project</button>
             </fieldset>
 
-            <fieldset class="mb-2" data-list="SelectedSkillIds" data-limit="5" data-min="0">
+            <fieldset class="mb-2">
                 <legend>Skills (up to 5)</legend>
                 <span asp-validation-for="SelectedSkillIds" class="text-danger d-block mb-1"></span>
-                <div data-rows>
-                    @for (int i = 0; i < Model.SelectedSkillIds.Count; i++)
-                    {
-                        <div data-row class="border rounded p-2 mb-2">
-                            @if (allSkills.Count > 0)
-                            {
-                                <label class="d-block mb-1">
-                                    Skill
-                                    <select name="SelectedSkillIds[@i]" class="form-select">
-                                        @foreach (var s in allSkills)
-                                        {
-                                            <option value="@s.Id" selected="@(Model.SelectedSkillIds[i] == s.Id)">@s.Name (@s.Category)</option>
-                                        }
-                                    </select>
-                                </label>
-                            }
-                            else
-                            {
-                                <label class="d-block mb-1">Skill ID<input asp-for="SelectedSkillIds[i]" type="number" class="form-control" /></label>
-                            }
-                            <button type="button" data-remove class="btn btn-link text-danger p-0">Remove</button>
-                        </div>
-                    }
-                </div>
-                <template>
-                    <div data-row class="border rounded p-2 mb-2">
-                        @if (allSkills.Count > 0)
-                        {
-                            <label class="d-block mb-1">
-                                Skill
-                                <select name="SelectedSkillIds[0]" class="form-select">
-                                    @foreach (var s in allSkills)
-                                    {
-                                        <option value="@s.Id">@s.Name (@s.Category)</option>
-                                    }
-                                </select>
-                            </label>
-                        }
-                        else
-                        {
-                            <label class="d-block mb-1">Skill ID<input name="SelectedSkillIds[0]" type="number" class="form-control" required /></label>
-                        }
-                        <button type="button" data-remove class="btn btn-link text-danger p-0">Remove</button>
-                    </div>
-                </template>
-                <button type="button" data-add class="btn btn-outline-secondary btn-sm">Add skill</button>
+                <partial name="Partials/_SkillSelector"
+                         model="@(new SkillSelectorViewModel { Id = "edit-profile-skills", InputName = "SelectedSkillIds", Skills = allSkills, SelectedIds = Model.SelectedSkillIds, MaxItems = 5, Placeholder = "Search and select up to 5 skills..." })" />
             </fieldset>
 
             <fieldset class="mb-2" data-list="Education" data-limit="3" data-min="1">

@@ -7,7 +7,9 @@
     ViewData["Title"] = "Edit Job Posting";
     var jobId = (int)(ViewBag.JobId ?? 0);
     var departments = ViewBag.Departments as List<DepartmentReadDTO> ?? new List<DepartmentReadDTO>();
-    var skills = ViewBag.Skills as List<SkillReadDTO> ?? new List<SkillReadDTO>();
+    var skills = (ViewBag.Skills as List<SkillReadDTO> is { Count: > 0 } sList)
+        ? sList
+        : SkillCatalog.GetAll();
     var crumbs = new BreadcrumbViewModel
     {
         Items = new List<BreadcrumbItem>
@@ -98,16 +100,8 @@
 
             <fieldset class="mb-3">
                 <legend>Required Skills</legend>
-                <div class="flex flex-wrap gap-3">
-                    @foreach (var s in skills)
-                    {
-                        var isChecked = Model.RequiredSkillIds.Contains(s.Id);
-                        <label class="inline-flex items-center gap-1.5 text-sm cursor-pointer">
-                            <input type="checkbox" name="RequiredSkillIds" value="@s.Id" checked="@isChecked" class="checkbox checkbox-sm checkbox-primary" />
-                            <span>@s.Name</span>
-                        </label>
-                    }
-                </div>
+                <partial name="Partials/_SkillSelector"
+                         model="@(new SkillSelectorViewModel { Id = "edit-job-skills", InputName = "RequiredSkillIds", Skills = skills, SelectedIds = Model.RequiredSkillIds, Placeholder = "Search and select required skills..." })" />
             </fieldset>
 
             <div class="flex items-center gap-2">

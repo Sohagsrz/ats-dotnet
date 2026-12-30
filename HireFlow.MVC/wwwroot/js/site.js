@@ -407,4 +407,254 @@ document.addEventListener("DOMContentLoaded", () => {
             pendingForm = null;
         });
     }
+
+    // Reusable searchable multi-select skill dropdown
+    const skillSelectors = Array.from(document.querySelectorAll("[data-hf-skill-selector]"));
+    const closeAllSkillMenus = except => {
+        skillSelectors.forEach(root => {
+            if (root === except) return;
+            const menu = root.querySelector("[data-hf-skill-menu]");
+            const trigger = root.querySelector("[data-hf-skill-trigger]");
+            const chevron = root.querySelector("[data-hf-skill-chevron]");
+            if (menu) menu.classList.add("hidden");
+            if (trigger) trigger.setAttribute("aria-expanded", "false");
+            if (chevron) chevron.classList.remove("rotate-180");
+        });
+    };
+
+    skillSelectors.forEach(root => {
+        const inputName = root.getAttribute("data-input-name") || "SelectedSkillIds";
+        const rawMax = root.getAttribute("data-max-items");
+        const maxItems = rawMax ? Number(rawMax) : null;
+        const trigger = root.querySelector("[data-hf-skill-trigger]");
+        const chevron = root.querySelector("[data-hf-skill-chevron]");
+        const menu = root.querySelector("[data-hf-skill-menu]");
+        const searchInput = root.querySelector("[data-hf-skill-search]");
+        const inputsWrap = root.querySelector("[data-hf-skill-inputs]");
+        const chipsWrap = root.querySelector("[data-hf-skill-chips]");
+        const placeholderEl = root.querySelector("[data-hf-skill-placeholder]");
+        const countEl = root.querySelector("[data-hf-skill-count]");
+        const clearBtn = root.querySelector("[data-hf-skill-clear]");
+        const limitMsg = root.querySelector("[data-hf-skill-limit-msg]");
+        const emptyMsg = root.querySelector("[data-hf-skill-empty]");
+        const catButtons = Array.from(root.querySelectorAll("[data-hf-skill-cat]"));
+        const options = Array.from(root.querySelectorAll("[data-hf-skill-option]"));
+
+        const skillNameById = new Map();
+        options.forEach(opt => {
+            skillNameById.set(opt.getAttribute("data-skill-id"), opt.getAttribute("data-skill-name") || "");
+        });
+
+        const selected = new Set(
+            Array.from(inputsWrap ? inputsWrap.querySelectorAll("input[type='hidden']") : [])
+                .map(el => el.value)
+                .filter(id => skillNameById.has(id))
+        );
+
+        let activeCategory = "";
+
+        const syncState = () => {
+            if (inputsWrap) {
+                inputsWrap.innerHTML = "";
+                selected.forEach(id => {
+                    const input = document.createElement("input");
+                    input.type = "hidden";
+                    input.name = inputName;
+                    input.value = id;
+                    inputsWrap.appendChild(input);
+                });
+            }
+
+            if (chipsWrap) {
+                chipsWrap.innerHTML = "";
+                selected.forEach(id => {
+                    const name = skillNameById.get(id) || id;
+                    const chip = document.createElement("span");
+                    chip.className = "badge badge-sm badge-soft badge-primary gap-1 py-2.5 font-medium";
+                    chip.setAttribute("data-chip-id", id);
+
+                    const text = document.createElement("span");
+                    text.textContent = name;
+
+                    const removeBtn = document.createElement("button");
+                    removeBtn.type = "button";
+                    removeBtn.setAttribute("data-hf-skill-remove", id);
+                    removeBtn.className = "hover:opacity-70 font-bold leading-none ml-0.5 cursor-pointer";
+                    removeBtn.setAttribute("aria-label", `Remove ${name}`);
+                    removeBtn.innerHTML = "&times;";
+
+                    chip.appendChild(text);
+                    chip.appendChild(removeBtn);
+                    chipsWrap.appendChild(chip);
+                });
+            }
+
+            if (placeholderEl) {
+                placeholderEl.classList.toggle("hidden", selected.size > 0);
+            }
+
+            if (countEl) {
+                if (maxItems) {
+                    countEl.textContent = `${selected.size} / ${maxItems}`;
+                    countEl.classList.remove("hidden");
+                } else if (selected.size > 0) {
+                    countEl.textContent = `${selected.size} selected`;
+                    countEl.classList.remove("hidden");
+                } else {
+                    countEl.textContent = "";
+                    countEl.classList.add("hidden");
+                }
+            }
+
+            if (clearBtn) {
+                clearBtn.classList.toggle("hidden", selected.size === 0);
+            }
+
+            const atLimit = Boolean(maxItems && selected.size >= maxItems);
+            if (limitMsg) {
+                limitMsg.classList.toggle("hidden", !atLimit);
+            }
+
+            options.forEach(opt => {
+                const id = opt.getAttribute("data-skill-id");
+                const isSel = selected.has(id);
+                const checkBox = opt.querySelector("[data-hf-skill-check]");
+                const checkSvg = checkBox ? checkBox.querySelector("svg") : null;
+
+                opt.setAttribute("aria-pressed", isSel ? "true" : "false");
+                opt.classList.toggle("opacity-50", atLimit && !isSel);
+
+                if (checkBox) {
+                    checkBox.classList.toggle("bg-primary", isSel);
+                    checkBox.classList.toggle("border-primary", isSel);
+                    checkBox.classList.toggle("text-primary-content", isSel);
+                    checkBox.classList.toggle("border-base-300", !isSel);
+                    checkBox.classList.toggle("bg-base-100", !isSel);
+                }
+                if (checkSvg) {
+                    checkSvg.classList.toggle("hidden", !isSel);
+                }
+            });
+        };
+
+        const applyFilter = () => {
+            const query = (searchInput ? searchInput.value : "").trim().toLowerCase();
+            let visibleCount = 0;
+
+            options.forEach(opt => {
+                const name = (opt.getAttribute("data-skill-name") || "").toLowerCase();
+                const cat = opt.getAttribute("data-skill-category") || "";
+                const catMatch = !activeCategory || cat === activeCategory;
+                const textMatch = !query || name.includes(query) || cat.toLowerCase().includes(query);
+                const show = catMatch && textMatch;
+                opt.classList.toggle("hidden", !show);
+                if (show) visibleCount++;
+            });
+
+            if (emptyMsg) {
+                emptyMsg.classList.toggle("hidden", visibleCount > 0);
+            }
+        };
+
+        const toggleMenu = forceOpen => {
+            if (!menu || !trigger) return;
+            const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : menu.classList.contains("hidden");
+            if (shouldOpen) {
+                closeAllSkillMenus(root);
+                menu.classList.remove("hidden");
+                trigger.setAttribute("aria-expanded", "true");
+                if (chevron) chevron.classList.add("rotate-180");
+                if (searchInput) {
+                    setTimeout(() => searchInput.focus(), 10);
+                }
+            } else {
+                menu.classList.add("hidden");
+                trigger.setAttribute("aria-expanded", "false");
+                if (chevron) chevron.classList.remove("rotate-180");
+            }
+        };
+
+        if (trigger) {
+            trigger.addEventListener("click", event => {
+                if (event.target.closest("[data-hf-skill-remove]")) return;
+                toggleMenu();
+            });
+            trigger.addEventListener("keydown", event => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    toggleMenu();
+                }
+            });
+        }
+
+        if (searchInput) {
+            searchInput.addEventListener("input", applyFilter);
+            searchInput.addEventListener("keydown", event => {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                }
+            });
+        }
+
+        catButtons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                activeCategory = btn.getAttribute("data-hf-skill-cat") || "";
+                catButtons.forEach(b => {
+                    const isActive = b === btn;
+                    b.classList.toggle("btn-primary", isActive);
+                    b.classList.toggle("btn-ghost", !isActive);
+                });
+                applyFilter();
+            });
+        });
+
+        root.addEventListener("click", event => {
+            const removeBtn = event.target.closest("[data-hf-skill-remove]");
+            if (removeBtn) {
+                event.stopPropagation();
+                selected.delete(removeBtn.getAttribute("data-hf-skill-remove"));
+                syncState();
+                return;
+            }
+
+            const optionBtn = event.target.closest("[data-hf-skill-option]");
+            if (optionBtn) {
+                const id = optionBtn.getAttribute("data-skill-id");
+                if (selected.has(id)) {
+                    selected.delete(id);
+                } else {
+                    if (maxItems && selected.size >= maxItems) {
+                        if (limitMsg) limitMsg.classList.remove("hidden");
+                        return;
+                    }
+                    selected.add(id);
+                }
+                syncState();
+            }
+        });
+
+        if (clearBtn) {
+            clearBtn.addEventListener("click", () => {
+                selected.clear();
+                syncState();
+            });
+        }
+
+        syncState();
+        applyFilter();
+    });
+
+    if (skillSelectors.length > 0) {
+        document.addEventListener("click", event => {
+            if (!event.target.closest("[data-hf-skill-selector]")) {
+                closeAllSkillMenus(null);
+            }
+        });
+
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape") {
+                closeAllSkillMenus(null);
+            }
+        });
+    }
 });

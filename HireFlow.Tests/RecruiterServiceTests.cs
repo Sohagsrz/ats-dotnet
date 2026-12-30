@@ -136,5 +136,23 @@ namespace HireFlow.Tests
             var afterNotifCount = notificationService.GetAllByUserId(tanvirApp.UserId).Count;
             Assert.Equal(beforeNotifCount + 1, afterNotifCount);
         }
+
+        [Fact]
+        public void SkillCatalog_Has200PlusSkills_AcrossAllCategories_AndPreservesSeededIds()
+        {
+            var skills = SkillCatalog.GetAll();
+            Assert.True(skills.Count >= 200, $"Expected 200+ skills, found {skills.Count}.");
+
+            Assert.Contains(skills, s => s.Category == "Programming");
+            Assert.Contains(skills, s => s.Category == "Business");
+            Assert.Contains(skills, s => s.Category == "Soft Skills");
+
+            Assert.Equal("C#", SkillCatalog.GetById(1)?.Name);
+            Assert.Equal("ASP.NET Core", SkillCatalog.GetById(2)?.Name);
+            Assert.Equal("SQL Server", SkillCatalog.GetById(3)?.Name);
+            Assert.Equal("Entity Framework Core", SkillCatalog.GetById(4)?.Name);
+            Assert.Equal("JavaScript", SkillCatalog.GetById(5)?.Name);
+            Assert.Equal("React", SkillCatalog.GetById(6)?.Name);
+        }
     }
 }
