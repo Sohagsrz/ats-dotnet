@@ -1,5 +1,5 @@
 using AutoMapper;
-using HireFlow.Common.DTO.JobPosting;
+using HireFlow.Common.DTOs;
 using HireFlow.DAL.EF.Models;
 using System.Linq;
 

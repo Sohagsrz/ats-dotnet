@@ -1,6 +1,6 @@
 using HireFlow.BLL.Repository.Recruiter;
 using HireFlow.BLL.Repository.Storage;
-using HireFlow.Common.DTO.Pipeline;
+using HireFlow.Common.DTOs;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HireFlow.API.Controllers

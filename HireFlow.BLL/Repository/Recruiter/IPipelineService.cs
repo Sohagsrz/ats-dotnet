@@ -1,4 +1,4 @@
-using HireFlow.Common.DTO.Pipeline;
+using HireFlow.Common.DTOs;
 using HireFlow.Common.Enums;
 using System.Collections.Generic;
 

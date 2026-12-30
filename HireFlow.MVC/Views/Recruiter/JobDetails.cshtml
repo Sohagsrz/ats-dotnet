@@ -1,4 +1,4 @@
-@model HireFlow.Common.DTO.JobPosting.JobPostingDTO
+@model HireFlow.Common.DTOs.JobPostingDTO
 @using HireFlow.Common.DTOs
 @using HireFlow.Common.Enums
 @using HireFlow.MVC.Models
@@ -8,6 +8,13 @@
     var departments = ViewBag.Departments as List<DepartmentReadDTO> ?? new List<DepartmentReadDTO>();
     var skills = ViewBag.Skills as List<SkillReadDTO> ?? new List<SkillReadDTO>();
     var deptName = departments.FirstOrDefault(d => d.Id == Model.DepartmentId)?.Name ?? $"Dept #{Model.DepartmentId}";
+    var hiringManagerName = Model.HiringManagerId switch
+    {
+        2 => "Jannatul (Hiring Manager)",
+        3 => "Sohag (Hiring Manager)",
+        int id => $"Manager #{id}",
+        _ => "Unassigned"
+    };
     var skillMap = skills.ToDictionary(s => s.Id, s => s.Name);
     var badgeClass = Model.Status switch
     {
@@ -39,7 +46,7 @@
                     <span class="badge badge-sm @badgeClass">@Model.Status</span>
                 </div>
                 <div class="text-sm text-ink-secondary mt-0.5">
-                    @deptName &bull; @Model.Location &bull; @Model.JobType
+                    @deptName &bull; @Model.Location &bull; @Model.JobType &bull; Hiring Manager: @hiringManagerName
                     @if (Model.Deadline.HasValue)
                     {
                         <span> &bull; Deadline @Model.Deadline.Value.ToString("MMM d, yyyy")</span>

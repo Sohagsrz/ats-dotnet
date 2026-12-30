@@ -45,6 +45,16 @@ namespace HireFlow.MVC.Controllers
             var jobs = await _jobBoardClient.BrowseAsync(null, null, null, null, null);
             var jobMap = jobs.ToDictionary(j => j.Id);
 
+            foreach (var app in applications)
+            {
+                if (!jobMap.ContainsKey(app.JobPostingId))
+                {
+                    var missingJob = await _jobBoardClient.GetByIdAsync(app.JobPostingId);
+                    if (missingJob != null)
+                        jobMap[app.JobPostingId] = missingJob;
+                }
+            }
+
             var cards = applications.Select(a =>
             {
                 jobMap.TryGetValue(a.JobPostingId, out var job);
