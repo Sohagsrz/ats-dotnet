@@ -6,7 +6,7 @@ using HireFlow.Common.Enums;
 using HireFlow.DAL.EF;
 using HireFlow.DAL.EF.Models;
 
-namespace HireFlow.BLL.Repository.Application
+namespace HireFlow.BLL.Repository.Candidate
 {
     public class JobApplicationService : IJobApplicationService
     {

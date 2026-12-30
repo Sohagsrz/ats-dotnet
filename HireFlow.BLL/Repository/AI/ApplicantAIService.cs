@@ -1,5 +1,4 @@
 using HireFlow.BLL.Repository.Candidate;
-using HireFlow.BLL.Repository.JobBoard;
 using HireFlow.BLL.Repository.Storage;
 using HireFlow.Common.Configuration;
 using HireFlow.Common.DTOs;

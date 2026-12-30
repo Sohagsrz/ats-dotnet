@@ -1,0 +1,91 @@
+﻿@model List<HireFlow.Common.DTOs.CandidateEvaluationDto>
+@using HireFlow.MVC.Models
+
+@{
+    ViewData["Title"] = "Candidate Evaluations";
+    var interviewId = ViewBag.InterviewId as int?;
+    var crumbs = new BreadcrumbViewModel
+    {
+        Items = new List<BreadcrumbItem>
+        {
+            new BreadcrumbItem { Label = "Home", Url = Url.Action("Index", "Home") },
+            new BreadcrumbItem { Label = "Hiring Manager", Url = Url.Action("Index", "Dashboard") },
+            new BreadcrumbItem { Label = "Evaluations" }
+        }
+    };
+}
+
+<partial name="Partials/_Breadcrumb" model="crumbs" />
+
+<div class="space-y-3">
+    <div class="flex items-center justify-between gap-3 flex-wrap">
+        <div class="flex items-center gap-2">
+            <h1>Candidate Evaluations</h1>
+            <span class="badge badge-sm badge-ghost">@Model.Count</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <a asp-controller="Interview" asp-action="Index" class="btn btn-sm btn-outline">Interviews</a>
+            <a asp-action="Create" asp-route-interviewId="@interviewId" class="btn btn-sm btn-primary">+ New Evaluation</a>
+        </div>
+    </div>
+
+    <div class="card bg-base-100 border border-base-300">
+        <div class="card-body p-4">
+            @if (Model.Count == 0)
+            {
+                <p class="text-sm text-ink-secondary m-0">No evaluations submitted yet.</p>
+            }
+            else
+            {
+                <div class="overflow-x-auto">
+                    <table class="table table-sm w-full">
+                        <thead>
+                            <tr class="text-xs text-ink-muted border-base-200">
+                                <th>Candidate</th>
+                                <th>Job</th>
+                                <th>Evaluator</th>
+                                <th>Tech</th>
+                                <th>Comm</th>
+                                <th>Problem</th>
+                                <th>Culture</th>
+                                <th>Overall</th>
+                                <th>Recommendation</th>
+                                <th class="text-right">Next</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                var recBadge = item.Recommendation switch
+                                {
+                                    "Strong Hire" or "Hire" => "badge-soft badge-success",
+                                    "Hold" => "badge-soft badge-warning",
+                                    _ => "badge-soft badge-error"
+                                };
+                                <tr class="border-base-200">
+                                    <td class="font-semibold text-ink">
+                                        @(string.IsNullOrWhiteSpace(item.CandidateName) ? $"Interview #{item.InterviewId}" : item.CandidateName)
+                                    </td>
+                                    <td class="text-sm text-ink-secondary">@item.JobTitle</td>
+                                    <td class="text-sm text-ink-secondary">@item.EvaluatorId</td>
+                                    <td>@item.TechnicalScore</td>
+                                    <td>@item.CommunicationScore</td>
+                                    <td>@item.ProblemSolvingScore</td>
+                                    <td>@item.CulturalFitScore</td>
+                                    <td class="font-semibold text-ink">@item.OverallScore.ToString("0.00")</td>
+                                    <td><span class="badge badge-sm @recBadge">@item.Recommendation</span></td>
+                                    <td class="text-right">
+                                        @if (item.JobApplicationId > 0)
+                                        {
+                                            <a asp-controller="CandidateDecision" asp-action="Create" asp-route-applicationId="@item.JobApplicationId" class="btn btn-xs btn-outline">Decide</a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,81 @@
+﻿@model HireFlow.Common.DTOs.CreateCandidateDecisionDto
+@using HireFlow.Common.DTOs
+@using HireFlow.MVC.Models
+
+@{
+    ViewData["Title"] = "Make Candidate Decision";
+    var applicants = ViewBag.Applicants as List<ApplicantDTO> ?? new List<ApplicantDTO>();
+    var crumbs = new BreadcrumbViewModel
+    {
+        Items = new List<BreadcrumbItem>
+        {
+            new BreadcrumbItem { Label = "Home", Url = Url.Action("Index", "Home") },
+            new BreadcrumbItem { Label = "Hiring Manager", Url = Url.Action("Index", "Dashboard") },
+            new BreadcrumbItem { Label = "Decisions", Url = Url.Action("Index", "CandidateDecision") },
+            new BreadcrumbItem { Label = "Create" }
+        }
+    };
+}
+
+<partial name="Partials/_Breadcrumb" model="crumbs" />
+
+<div class="card bg-base-100 border border-base-300 max-w-3xl">
+    <div class="card-body p-4">
+        <div class="flex items-center justify-between mb-3">
+            <h1>@ViewData["Title"]</h1>
+            <a asp-action="Index" class="btn btn-sm btn-outline">Cancel</a>
+        </div>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-error alert-soft text-sm mb-3">@ViewBag.Error</div>
+        }
+
+        <form asp-action="Create" method="post" class="hf-default-form">
+            @Html.AntiForgeryToken()
+
+            <div class="mb-2.5">
+                <label asp-for="JobApplicationId" class="form-label">Candidate Application</label>
+                @if (applicants.Count > 0)
+                {
+                    <select asp-for="JobApplicationId" class="form-select" required>
+                        <option value="">-- Select candidate --</option>
+                        @foreach (var app in applicants)
+                        {
+                            <option value="@app.Id">@app.ApplicantName — @app.JobTitle (@app.Stage)</option>
+                        }
+                    </select>
+                }
+                else
+                {
+                    <input asp-for="JobApplicationId" type="number" min="1" class="form-control" required />
+                }
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-2.5">
+                    <label asp-for="Decision" class="form-label">Decision</label>
+                    <select asp-for="Decision" class="form-select" required>
+                        <option value="">-- Select decision --</option>
+                        <option value="Selected">Selected</option>
+                        <option value="Rejected">Rejected</option>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-2.5">
+                    <label asp-for="DecisionBy" class="form-label">Decision By</label>
+                    <input asp-for="DecisionBy" class="form-control" placeholder="e.g. Jannatul Ferdous" required />
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Remarks" class="form-label">Remarks</label>
+                <textarea asp-for="Remarks" rows="3" class="form-control"></textarea>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button type="submit" class="btn btn-sm btn-primary">Submit Decision</button>
+                <a asp-action="Index" class="btn btn-sm btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,9 +1,12 @@
 using AutoMapper;
 using HireFlow.BLL.Mapping;
-using HireFlow.BLL.Repository.JobBoard;
+using HireFlow.BLL.Repository.Candidate;
+using HireFlow.BLL.Repository.HiringManager;
 using HireFlow.BLL.Repository.Notification;
 using HireFlow.BLL.Repository.Recruiter;
+using HireFlow.Common.DTOs;
 using HireFlow.Common.Enums;
+using System.Threading.Tasks;
 using HireFlow.DAL.EF;
 using HireFlow.DAL.EF.Models;
 using Microsoft.EntityFrameworkCore;
@@ -153,6 +156,66 @@ namespace HireFlow.Tests
             Assert.Equal("Entity Framework Core", SkillCatalog.GetById(4)?.Name);
             Assert.Equal("JavaScript", SkillCatalog.GetById(5)?.Name);
             Assert.Equal("React", SkillCatalog.GetById(6)?.Name);
+        }
+
+        [Fact]
+        public async Task FullHiringJourney_UpdatesApplicationStagesAndSendsNotifications()
+        {
+            using var ctx = CreateTestContext();
+            var mapper = CreateMapper();
+            INotificationService notifService = new NotificationService(ctx, mapper);
+            IInterviewService interviewService = new InterviewService(ctx, notifService);
+            ICandidateEvaluationService evalService = new CandidateEvaluationService(ctx, notifService);
+            IJobOfferService offerService = new JobOfferService(ctx, notifService);
+            IApplicantPortalService portalService = new ApplicantPortalService(ctx, notifService);
+
+            var interview = await interviewService.ScheduleAsync(new CreateInterviewDto
+            {
+                JobApplicationId = 1,
+                InterviewerId = "Jannatul (HM)",
+                ScheduledDate = new DateTime(2027, 1, 15),
+                StartTime = new TimeSpan(14, 0, 0),
+                EndTime = new TimeSpan(15, 0, 0),
+                Mode = "Online",
+                MeetingLinkOrLocation = "https://meet.google.com/test-hf"
+            });
+
+            Assert.Equal(ApplicationStage.InterviewScheduled, ctx.JobApplications.Find(1)!.CurrentStage);
+
+            var eval = await evalService.CreateAsync(new CreateCandidateEvaluationDto
+            {
+                InterviewId = interview.Id,
+                EvaluatorId = "Jannatul (HM)",
+                TechnicalScore = 5,
+                CommunicationScore = 5,
+                ProblemSolvingScore = 4,
+                CulturalFitScore = 5,
+                Comments = "Great candidate"
+            });
+
+            Assert.Equal(4.75, eval.OverallScore);
+            Assert.Equal("Strong Hire", eval.Recommendation);
+            Assert.Equal(ApplicationStage.Evaluated, ctx.JobApplications.Find(1)!.CurrentStage);
+
+            var offer = await offerService.CreateAsync(new CreateJobOfferDto
+            {
+                JobApplicationId = 1,
+                OfferedSalary = 95000,
+                JoiningDate = new DateTime(2027, 2, 1),
+                OfferTerms = "Full-Time"
+            });
+
+            Assert.Equal("Pending", offer.Status);
+            Assert.Equal(ApplicationStage.OfferSent, ctx.JobApplications.Find(1)!.CurrentStage);
+
+            var fetchedOffer = portalService.GetOffer("seed-candidate-1", 1);
+            Assert.NotNull(fetchedOffer);
+            Assert.Equal(offer.Id, fetchedOffer!.Id);
+
+            var response = portalService.RespondToOffer("seed-candidate-1", 1, accept: true);
+            Assert.True(response.Success);
+            Assert.Equal("Accepted", response.Data!.Status);
+            Assert.Equal(ApplicationStage.Hired, ctx.JobApplications.Find(1)!.CurrentStage);
         }
     }
 }

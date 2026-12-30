@@ -1,4 +1,4 @@
-using HireFlow.BLL.Repository.Application;
+using HireFlow.BLL.Repository.Candidate;
 using HireFlow.BLL.Repository.Storage;
 using HireFlow.Common.DTOs;
 using Microsoft.AspNetCore.Mvc;

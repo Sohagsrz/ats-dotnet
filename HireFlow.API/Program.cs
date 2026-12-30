@@ -1,8 +1,7 @@
 using HireFlow.BLL.Mapping;
 using HireFlow.BLL.Repository.AI;
-using HireFlow.BLL.Repository.Application;
 using HireFlow.BLL.Repository.Candidate;
-using HireFlow.BLL.Repository.JobBoard;
+using HireFlow.BLL.Repository.HiringManager;
 using HireFlow.BLL.Repository.Notification;
 using HireFlow.BLL.Repository.Recruiter;
 using HireFlow.BLL.Repository.Storage;
@@ -35,7 +34,7 @@ builder.Services.AddScoped<IFileStorageService, FileStorageService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ICandidateProfileService, CandidateProfileService>();
 builder.Services.AddScoped<IJobApplicationService, JobApplicationService>();
-builder.Services.AddScoped<IApplicantPortalService, MockApplicantPortalService>();
+builder.Services.AddScoped<IApplicantPortalService, ApplicantPortalService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 var geminiSettings = builder.Configuration.GetSection("Gemini").Get<GeminiSettings>() ?? new GeminiSettings();
 builder.Services.AddSingleton(geminiSettings);
@@ -43,6 +42,10 @@ builder.Services.AddHttpClient<IApplicantAIService, ApplicantAIService>();
 builder.Services.AddScoped<IJobBoardService, JobBoardService>();
 builder.Services.AddScoped<IJobService, JobService>();
 builder.Services.AddScoped<IPipelineService, PipelineService>();
+builder.Services.AddScoped<IInterviewService, InterviewService>();
+builder.Services.AddScoped<ICandidateEvaluationService, CandidateEvaluationService>();
+builder.Services.AddScoped<IJobOfferService, JobOfferService>();
+builder.Services.AddScoped<ICandidateDecisionService, CandidateDecisionService>();
 
 var app = builder.Build();
 

@@ -7,7 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace HireFlow.BLL.Repository.JobBoard
+namespace HireFlow.BLL.Repository.Candidate
 {
     public class JobBoardService : IJobBoardService
     {

@@ -234,6 +234,38 @@ namespace HireFlow.DAL.Migrations
                         });
                 });
 
+            modelBuilder.Entity("HireFlow.DAL.EF.Models.CandidateDecision", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Decision")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DecisionBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("DecisionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("JobApplicationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Remarks")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JobApplicationId");
+
+                    b.ToTable("CandidateDecisions");
+                });
+
             modelBuilder.Entity("HireFlow.DAL.EF.Models.CandidateEducation", b =>
                 {
                     b.Property<int>("Id")
@@ -305,6 +337,53 @@ namespace HireFlow.DAL.Migrations
                             PassingYear = 2026,
                             Result = "CGPA 3.65/4.00"
                         });
+                });
+
+            modelBuilder.Entity("HireFlow.DAL.EF.Models.CandidateEvaluation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Comments")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("CommunicationScore")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CulturalFitScore")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("EvaluatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EvaluatorId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("InterviewId")
+                        .HasColumnType("int");
+
+                    b.Property<double>("OverallScore")
+                        .HasColumnType("float");
+
+                    b.Property<int>("ProblemSolvingScore")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Recommendation")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TechnicalScore")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InterviewId");
+
+                    b.ToTable("CandidateEvaluations");
                 });
 
             modelBuilder.Entity("HireFlow.DAL.EF.Models.CandidateLink", b =>
@@ -582,6 +661,84 @@ namespace HireFlow.DAL.Migrations
                         });
                 });
 
+            modelBuilder.Entity("HireFlow.DAL.EF.Models.Interview", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<TimeSpan>("EndTime")
+                        .HasColumnType("time");
+
+                    b.Property<string>("InterviewerId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("JobApplicationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("MeetingLinkOrLocation")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Mode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ScheduledDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<TimeSpan>("StartTime")
+                        .HasColumnType("time");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JobApplicationId");
+
+                    b.ToTable("Interviews");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 12, 26, 10, 0, 0, 0, DateTimeKind.Utc),
+                            EndTime = new TimeSpan(0, 12, 0, 0, 0),
+                            InterviewerId = "Mahmudul Hasan (Engineering Lead)",
+                            JobApplicationId = 1,
+                            MeetingLinkOrLocation = "https://meet.google.com/hireflow-bd-dotnet",
+                            Mode = "Online",
+                            Notes = "Technical system design and ASP.NET Core Web API discussion.",
+                            ScheduledDate = new DateTime(2027, 1, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            StartTime = new TimeSpan(0, 11, 0, 0, 0),
+                            Status = "Scheduled"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2026, 12, 26, 11, 0, 0, 0, DateTimeKind.Utc),
+                            EndTime = new TimeSpan(0, 15, 45, 0, 0),
+                            InterviewerId = "Sadia Afrin (Senior Backend Engineer)",
+                            JobApplicationId = 3,
+                            MeetingLinkOrLocation = "Level 6, Navana Tower, Gulshan-1, Dhaka",
+                            Mode = "Onsite",
+                            Notes = "Please bring your university transcript and a valid photo ID.",
+                            ScheduledDate = new DateTime(2027, 1, 8, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            StartTime = new TimeSpan(0, 15, 0, 0, 0),
+                            Status = "Scheduled"
+                        });
+                });
+
             modelBuilder.Entity("HireFlow.DAL.EF.Models.JobApplication", b =>
                 {
                     b.Property<int>("Id")
@@ -670,6 +827,44 @@ namespace HireFlow.DAL.Migrations
                             SubmissionStatus = 2,
                             UpdatedAt = new DateTime(2026, 12, 20, 0, 0, 0, 0, DateTimeKind.Utc)
                         });
+                });
+
+            modelBuilder.Entity("HireFlow.DAL.EF.Models.JobOffer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("JobApplicationId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("JoiningDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("OfferTerms")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("OfferedSalary")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("RespondedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("SentAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JobApplicationId");
+
+                    b.ToTable("JobOffers");
                 });
 
             modelBuilder.Entity("HireFlow.DAL.EF.Models.JobPosting", b =>
@@ -986,6 +1181,17 @@ namespace HireFlow.DAL.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("HireFlow.DAL.EF.Models.CandidateDecision", b =>
+                {
+                    b.HasOne("HireFlow.DAL.EF.Models.JobApplication", "JobApplication")
+                        .WithMany()
+                        .HasForeignKey("JobApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("JobApplication");
+                });
+
             modelBuilder.Entity("HireFlow.DAL.EF.Models.CandidateEducation", b =>
                 {
                     b.HasOne("HireFlow.DAL.EF.Models.CandidateProfile", null)
@@ -993,6 +1199,17 @@ namespace HireFlow.DAL.Migrations
                         .HasForeignKey("CandidateProfileId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("HireFlow.DAL.EF.Models.CandidateEvaluation", b =>
+                {
+                    b.HasOne("HireFlow.DAL.EF.Models.Interview", "Interview")
+                        .WithMany()
+                        .HasForeignKey("InterviewId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Interview");
                 });
 
             modelBuilder.Entity("HireFlow.DAL.EF.Models.CandidateLink", b =>
@@ -1035,6 +1252,17 @@ namespace HireFlow.DAL.Migrations
                     b.Navigation("CandidateProfile");
                 });
 
+            modelBuilder.Entity("HireFlow.DAL.EF.Models.Interview", b =>
+                {
+                    b.HasOne("HireFlow.DAL.EF.Models.JobApplication", "JobApplication")
+                        .WithMany()
+                        .HasForeignKey("JobApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("JobApplication");
+                });
+
             modelBuilder.Entity("HireFlow.DAL.EF.Models.JobApplication", b =>
                 {
                     b.HasOne("HireFlow.DAL.EF.Models.CandidateProfile", "CandidateProfile")
@@ -1050,6 +1278,17 @@ namespace HireFlow.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("CandidateProfile");
+                });
+
+            modelBuilder.Entity("HireFlow.DAL.EF.Models.JobOffer", b =>
+                {
+                    b.HasOne("HireFlow.DAL.EF.Models.JobApplication", "JobApplication")
+                        .WithMany()
+                        .HasForeignKey("JobApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("JobApplication");
                 });
 
             modelBuilder.Entity("HireFlow.DAL.EF.Models.JobRequiredSkill", b =>

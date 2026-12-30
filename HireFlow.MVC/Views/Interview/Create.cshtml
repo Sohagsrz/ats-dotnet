@@ -1,0 +1,101 @@
+﻿@model HireFlow.Common.DTOs.CreateInterviewDto
+@using HireFlow.Common.DTOs
+@using HireFlow.MVC.Models
+
+@{
+    ViewData["Title"] = "Schedule Interview";
+    var applicants = ViewBag.Applicants as List<ApplicantDTO> ?? new List<ApplicantDTO>();
+    var crumbs = new BreadcrumbViewModel
+    {
+        Items = new List<BreadcrumbItem>
+        {
+            new BreadcrumbItem { Label = "Home", Url = Url.Action("Index", "Home") },
+            new BreadcrumbItem { Label = "Hiring Manager", Url = Url.Action("Index", "Dashboard") },
+            new BreadcrumbItem { Label = "Interviews", Url = Url.Action("Index", "Interview") },
+            new BreadcrumbItem { Label = "Schedule" }
+        }
+    };
+}
+
+<partial name="Partials/_Breadcrumb" model="crumbs" />
+
+<div class="card bg-base-100 border border-base-300 max-w-3xl">
+    <div class="card-body p-4">
+        <div class="flex items-center justify-between mb-3">
+            <h1>@ViewData["Title"]</h1>
+            <a asp-action="Index" class="btn btn-sm btn-outline">Cancel</a>
+        </div>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-error alert-soft text-sm mb-3">@ViewBag.Error</div>
+        }
+
+        <form asp-action="Create" method="post" class="hf-default-form">
+            @Html.AntiForgeryToken()
+
+            <div class="mb-2.5">
+                <label asp-for="JobApplicationId" class="form-label">Candidate Application</label>
+                @if (applicants.Count > 0)
+                {
+                    <select asp-for="JobApplicationId" class="form-select" required>
+                        <option value="">-- Select candidate --</option>
+                        @foreach (var app in applicants)
+                        {
+                            <option value="@app.Id">@app.ApplicantName — @app.JobTitle (@app.Stage)</option>
+                        }
+                    </select>
+                }
+                else
+                {
+                    <input asp-for="JobApplicationId" type="number" min="1" class="form-control" required />
+                }
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-2.5">
+                    <label asp-for="InterviewerId" class="form-label">Interviewer Name / ID</label>
+                    <input asp-for="InterviewerId" class="form-control" placeholder="e.g. Mahmudul Hasan" required />
+                </div>
+                <div class="col-md-6 mb-2.5">
+                    <label asp-for="Mode" class="form-label">Mode</label>
+                    <select asp-for="Mode" class="form-select" required>
+                        <option value="Online">Online</option>
+                        <option value="Onsite">Onsite</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-2.5">
+                    <label asp-for="ScheduledDate" class="form-label">Date</label>
+                    <partial name="Partials/_DatePicker"
+                             model="@(new DatePickerViewModel { Id = "ScheduledDate", Name = "ScheduledDate", Value = (Model?.ScheduledDate ?? DateTime.Today.AddDays(2)).ToString("yyyy-MM-dd"), Placeholder = "Select date" })" />
+                </div>
+                <div class="col-md-4 mb-2.5">
+                    <label for="StartTime" class="form-label">Start Time</label>
+                    <input id="StartTime" name="StartTime" type="time" class="form-control" value="@(Model?.StartTime.ToString(@"hh\:mm") ?? "10:00")" required />
+                </div>
+                <div class="col-md-4 mb-2.5">
+                    <label for="EndTime" class="form-label">End Time</label>
+                    <input id="EndTime" name="EndTime" type="time" class="form-control" value="@(Model?.EndTime.ToString(@"hh\:mm") ?? "11:00")" required />
+                </div>
+            </div>
+
+            <div class="mb-2.5">
+                <label asp-for="MeetingLinkOrLocation" class="form-label">Meeting Link / Location</label>
+                <input asp-for="MeetingLinkOrLocation" class="form-control" placeholder="https://meet.google.com/... or Room / Office address" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Notes" class="form-label">Notes</label>
+                <textarea asp-for="Notes" rows="3" class="form-control"></textarea>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button type="submit" class="btn btn-sm btn-primary">Schedule Interview</button>
+                <a asp-action="Index" class="btn btn-sm btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

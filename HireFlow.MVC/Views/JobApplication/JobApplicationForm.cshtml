@@ -240,7 +240,7 @@
                 </div>
             }
 
-            @if (offer != null && !string.Equals(offer.Status, "Pending", StringComparison.OrdinalIgnoreCase))
+            @if (offer != null)
             {
                 var offerBadge = offer.Status switch
                 {

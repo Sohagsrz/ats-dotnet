@@ -1,0 +1,138 @@
+﻿@using HireFlow.Common.DTOs
+@using HireFlow.MVC.Models
+
+@{
+    ViewData["Title"] = "Hiring Manager Dashboard";
+    var shortlisted = ViewBag.ShortlistedAwaiting as List<ApplicantDTO> ?? new List<ApplicantDTO>();
+    var upcoming = ViewBag.UpcomingList as List<InterviewDto> ?? new List<InterviewDto>();
+    var crumbs = new BreadcrumbViewModel
+    {
+        Items = new List<BreadcrumbItem>
+        {
+            new BreadcrumbItem { Label = "Home", Url = Url.Action("Index", "Home") },
+            new BreadcrumbItem { Label = "Hiring Manager" }
+        }
+    };
+}
+
+<partial name="Partials/_Breadcrumb" model="crumbs" />
+
+<div class="space-y-4">
+    <div class="flex items-center justify-between gap-3 flex-wrap">
+        <div>
+            <h1>Hiring Manager Dashboard</h1>
+            <p class="text-sm text-ink-secondary m-0 mt-0.5">Schedule interviews, evaluate candidates, make final decisions, and send offers.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <a asp-controller="Interview" asp-action="Index" class="btn btn-sm btn-outline">Interviews</a>
+            <a asp-controller="Evaluation" asp-action="Index" class="btn btn-sm btn-outline">Evaluations</a>
+            <a asp-controller="CandidateDecision" asp-action="Index" class="btn btn-sm btn-outline">Decisions</a>
+            <a asp-controller="JobOffer" asp-action="Index" class="btn btn-sm btn-outline">Offers</a>
+            <a asp-controller="Interview" asp-action="Create" class="btn btn-sm btn-primary">+ Schedule Interview</a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="card bg-base-100 border border-base-300">
+            <div class="card-body p-4 gap-1">
+                <span class="text-xs text-ink-muted font-medium">Total Interviews</span>
+                <span class="text-2xl font-bold text-ink">@ViewBag.TotalInterviews</span>
+            </div>
+        </div>
+        <div class="card bg-base-100 border border-base-300">
+            <div class="card-body p-4 gap-1">
+                <span class="text-xs text-ink-muted font-medium">Upcoming</span>
+                <span class="text-2xl font-bold main-blue">@ViewBag.UpcomingInterviews</span>
+            </div>
+        </div>
+        <div class="card bg-base-100 border border-base-300">
+            <div class="card-body p-4 gap-1">
+                <span class="text-xs text-ink-muted font-medium">Pending Evaluations</span>
+                <span class="text-2xl font-bold text-warning">@ViewBag.PendingEvaluations</span>
+            </div>
+        </div>
+        <div class="card bg-base-100 border border-base-300">
+            <div class="card-body p-4 gap-1">
+                <span class="text-xs text-ink-muted font-medium">Total Offers</span>
+                <span class="text-2xl font-bold text-ink">@ViewBag.TotalOffers</span>
+            </div>
+        </div>
+        <div class="card bg-base-100 border border-base-300">
+            <div class="card-body p-4 gap-1">
+                <span class="text-xs text-ink-muted font-medium">Pending Offers</span>
+                <span class="text-2xl font-bold text-success">@ViewBag.PendingOffers</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+        <div class="card bg-base-100 border border-base-300">
+            <div class="card-body p-4 gap-3">
+                <div class="flex items-center justify-between">
+                    <h2>Shortlisted Awaiting Interview</h2>
+                    <span class="badge badge-sm badge-soft badge-success">@shortlisted.Count</span>
+                </div>
+
+                @if (shortlisted.Count == 0)
+                {
+                    <p class="text-sm text-ink-secondary m-0">No shortlisted candidates waiting for scheduling.</p>
+                }
+                else
+                {
+                    <div class="divide-y divide-base-200">
+                        @foreach (var app in shortlisted)
+                        {
+                            <div class="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <div class="font-semibold text-sm text-ink truncate">@app.ApplicantName</div>
+                                    <div class="text-xs text-ink-secondary truncate">@app.JobTitle &bull; @app.MatchPercentage% match</div>
+                                </div>
+                                <a asp-controller="Interview" asp-action="Create" asp-route-applicationId="@app.Id" class="btn btn-xs btn-primary shrink-0">
+                                    Schedule
+                                </a>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card bg-base-100 border border-base-300">
+            <div class="card-body p-4 gap-3">
+                <div class="flex items-center justify-between">
+                    <h2>Upcoming Interviews</h2>
+                    <a asp-controller="Interview" asp-action="Index" class="link link-hover text-sm main-blue">View all</a>
+                </div>
+
+                @if (upcoming.Count == 0)
+                {
+                    <p class="text-sm text-ink-secondary m-0">No scheduled interviews yet.</p>
+                }
+                else
+                {
+                    <div class="divide-y divide-base-200">
+                        @foreach (var item in upcoming)
+                        {
+                            <div class="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <div class="font-semibold text-sm text-ink truncate">
+                                        @(string.IsNullOrWhiteSpace(item.CandidateName) ? $"Application #{item.JobApplicationId}" : item.CandidateName)
+                                    </div>
+                                    <div class="text-xs text-ink-secondary truncate">
+                                        @item.JobTitle &bull; @item.ScheduledDate.ToString("MMM d, yyyy") at @item.StartTime.ToString(@"hh\:mm")
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <span class="badge badge-xs badge-soft badge-primary">@item.Mode</span>
+                                    <a asp-controller="Evaluation" asp-action="Create" asp-route-interviewId="@item.Id" class="btn btn-xs btn-outline">
+                                        Evaluate
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

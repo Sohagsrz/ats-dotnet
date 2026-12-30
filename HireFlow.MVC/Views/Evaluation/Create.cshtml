@@ -1,0 +1,92 @@
+﻿@model HireFlow.Common.DTOs.CreateCandidateEvaluationDto
+@using HireFlow.Common.DTOs
+@using HireFlow.MVC.Models
+
+@{
+    ViewData["Title"] = "Evaluate Candidate";
+    var interviews = ViewBag.Interviews as List<InterviewDto> ?? new List<InterviewDto>();
+    var crumbs = new BreadcrumbViewModel
+    {
+        Items = new List<BreadcrumbItem>
+        {
+            new BreadcrumbItem { Label = "Home", Url = Url.Action("Index", "Home") },
+            new BreadcrumbItem { Label = "Hiring Manager", Url = Url.Action("Index", "Dashboard") },
+            new BreadcrumbItem { Label = "Evaluations", Url = Url.Action("Index", "Evaluation") },
+            new BreadcrumbItem { Label = "Create" }
+        }
+    };
+}
+
+<partial name="Partials/_Breadcrumb" model="crumbs" />
+
+<div class="card bg-base-100 border border-base-300 max-w-3xl">
+    <div class="card-body p-4">
+        <div class="flex items-center justify-between mb-3">
+            <h1>@ViewData["Title"]</h1>
+            <a asp-action="Index" class="btn btn-sm btn-outline">Cancel</a>
+        </div>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-error alert-soft text-sm mb-3">@ViewBag.Error</div>
+        }
+
+        <form asp-action="Create" method="post" class="hf-default-form">
+            @Html.AntiForgeryToken()
+
+            <div class="mb-2.5">
+                <label asp-for="InterviewId" class="form-label">Interview</label>
+                @if (interviews.Count > 0)
+                {
+                    <select asp-for="InterviewId" class="form-select" required>
+                        <option value="">-- Select interview --</option>
+                        @foreach (var iv in interviews)
+                        {
+                            <option value="@iv.Id">
+                                @(string.IsNullOrWhiteSpace(iv.CandidateName) ? $"App #{iv.JobApplicationId}" : iv.CandidateName) — @iv.JobTitle (@iv.ScheduledDate.ToString("MMM d, yyyy"))
+                            </option>
+                        }
+                    </select>
+                }
+                else
+                {
+                    <input asp-for="InterviewId" type="number" min="1" class="form-control" required />
+                }
+            </div>
+
+            <div class="mb-2.5">
+                <label asp-for="EvaluatorId" class="form-label">Evaluator Name / ID</label>
+                <input asp-for="EvaluatorId" class="form-control" placeholder="e.g. Jannatul Ferdous" required />
+            </div>
+
+            <div class="row">
+                <div class="col-md-3 mb-2.5">
+                    <label asp-for="TechnicalScore" class="form-label">Technical (1–5)</label>
+                    <input asp-for="TechnicalScore" type="number" min="1" max="5" class="form-control" required />
+                </div>
+                <div class="col-md-3 mb-2.5">
+                    <label asp-for="CommunicationScore" class="form-label">Communication (1–5)</label>
+                    <input asp-for="CommunicationScore" type="number" min="1" max="5" class="form-control" required />
+                </div>
+                <div class="col-md-3 mb-2.5">
+                    <label asp-for="ProblemSolvingScore" class="form-label">Problem Solving (1–5)</label>
+                    <input asp-for="ProblemSolvingScore" type="number" min="1" max="5" class="form-control" required />
+                </div>
+                <div class="col-md-3 mb-2.5">
+                    <label asp-for="CulturalFitScore" class="form-label">Cultural Fit (1–5)</label>
+                    <input asp-for="CulturalFitScore" type="number" min="1" max="5" class="form-control" required />
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Comments" class="form-label">Comments</label>
+                <textarea asp-for="Comments" rows="3" class="form-control"></textarea>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button type="submit" class="btn btn-sm btn-primary">Submit Evaluation</button>
+                <a asp-action="Index" class="btn btn-sm btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

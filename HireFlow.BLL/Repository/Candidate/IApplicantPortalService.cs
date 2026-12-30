@@ -1,7 +1,7 @@
 using HireFlow.Common.DTOs;
 using System.Collections.Generic;
 
-namespace HireFlow.BLL.Repository.Application
+namespace HireFlow.BLL.Repository.Candidate
 {
     public interface IApplicantPortalService
     {

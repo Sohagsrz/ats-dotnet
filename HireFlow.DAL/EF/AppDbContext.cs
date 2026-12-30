@@ -18,6 +18,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<JobPosting> JobPostings { get; set; }
     public DbSet<JobRequiredSkill> JobRequiredSkills { get; set; }
     public DbSet<Notification> Notifications { get; set; }
+    public DbSet<Interview> Interviews { get; set; }
+    public DbSet<CandidateEvaluation> CandidateEvaluations { get; set; }
+    public DbSet<JobOffer> JobOffers { get; set; }
+    public DbSet<CandidateDecision> CandidateDecisions { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -60,7 +64,36 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             .WithMany()
             .HasForeignKey(n => n.UserId);
 
+        modelBuilder.Entity<Interview>()
+            .HasOne(i => i.JobApplication)
+            .WithMany()
+            .HasForeignKey(i => i.JobApplicationId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<CandidateEvaluation>()
+            .HasOne(e => e.Interview)
+            .WithMany()
+            .HasForeignKey(e => e.InterviewId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<JobOffer>()
+            .Property(o => o.OfferedSalary)
+            .HasPrecision(18, 2);
+
+        modelBuilder.Entity<JobOffer>()
+            .HasOne(o => o.JobApplication)
+            .WithMany()
+            .HasForeignKey(o => o.JobApplicationId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<CandidateDecision>()
+            .HasOne(d => d.JobApplication)
+            .WithMany()
+            .HasForeignKey(d => d.JobApplicationId)
+            .OnDelete(DeleteBehavior.Cascade);
+
         RecruiterDataSeeder.Seed(modelBuilder);
         CandidateDataSeeder.Seed(modelBuilder);
+        HiringManagerDataSeeder.Seed(modelBuilder);
     }
 }

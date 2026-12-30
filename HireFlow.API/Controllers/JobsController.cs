@@ -1,4 +1,4 @@
-using HireFlow.BLL.Repository.JobBoard;
+using HireFlow.BLL.Repository.Candidate;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HireFlow.API.Controllers
