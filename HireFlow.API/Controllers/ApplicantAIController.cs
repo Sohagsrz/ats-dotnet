@@ -1,5 +1,7 @@
 using HireFlow.BLL.Repository.AI;
 using HireFlow.Common.DTOs;
+using HireFlow.Common.Enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
@@ -10,6 +12,7 @@ namespace HireFlow.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize(Roles = $"{UserRoles.Applicant},{UserRoles.Admin}")]
     public class ApplicantAIController : ControllerBase
     {
         private readonly IApplicantAIService _applicantAIService;

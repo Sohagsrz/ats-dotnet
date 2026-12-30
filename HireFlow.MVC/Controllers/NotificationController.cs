@@ -1,4 +1,5 @@
 using HireFlow.MVC.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -6,6 +7,7 @@ using System.Threading.Tasks;
 namespace HireFlow.MVC.Controllers
 {
     [Route("notifications")]
+    [Authorize]
     public class NotificationController : Controller
     {
         private readonly NotificationApiClient _apiClient;

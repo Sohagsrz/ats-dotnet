@@ -25,33 +25,10 @@ public static class DbInitializer
             }
         }
 
-        const string adminEmail = "admin@hireflow.local";
-        var adminUser = await userManager.FindByEmailAsync(adminEmail);
-        if (adminUser == null)
-        {
-            adminUser = new ApplicationUser
-            {
-                Id = "admin-user-1",
-                UserName = adminEmail,
-                Email = adminEmail,
-                NormalizedUserName = adminEmail.ToUpperInvariant(),
-                NormalizedEmail = adminEmail.ToUpperInvariant(),
-                FullName = "Sohag (Admin)",
-                EmailConfirmed = true,
-                IsActive = true,
-                CreatedAt = DateTime.UtcNow
-            };
-
-            var result = await userManager.CreateAsync(adminUser, "Admin@123!");
-            if (result.Succeeded)
-            {
-                await userManager.AddToRoleAsync(adminUser, UserRoles.Admin);
-            }
-        }
-        else if (!await userManager.IsInRoleAsync(adminUser, UserRoles.Admin))
-        {
-            await userManager.AddToRoleAsync(adminUser, UserRoles.Admin);
-        }
+        await EnsureUserAsync(userManager, "admin-user-1", "admin@hireflow.local", "Sohag (Admin)", "Admin@123!", UserRoles.Admin);
+        await EnsureUserAsync(userManager, "recruiter-user-1", "recruiter@hireflow.local", "Nirzor (Recruiter)", "Recruiter@123!", UserRoles.Recruiter);
+        await EnsureUserAsync(userManager, "hm-user-1", "hm@hireflow.local", "Jannatul (Hiring Manager)", "Manager@123!", UserRoles.HiringManager);
+        await EnsureUserAsync(userManager, "applicant-user-1", "applicant@hireflow.local", "Zubayer (Applicant)", "Applicant@123!", UserRoles.Applicant);
 
         // Ensure seeded candidate users have Applicant role if they have no roles yet
         var users = await userManager.Users.ToListAsync();
@@ -86,6 +63,40 @@ public static class DbInitializer
                 new Skill { Name = "Docker", Category = "DevOps" }
             );
             await context.SaveChangesAsync();
+        }
+    }
+
+    private static async Task EnsureUserAsync(
+        UserManager<ApplicationUser> userManager,
+        string id,
+        string email,
+        string fullName,
+        string password,
+        string role)
+    {
+        var user = await userManager.FindByEmailAsync(email);
+        if (user == null)
+        {
+            user = new ApplicationUser
+            {
+                Id = id,
+                UserName = email,
+                Email = email,
+                NormalizedUserName = email.ToUpperInvariant(),
+                NormalizedEmail = email.ToUpperInvariant(),
+                FullName = fullName,
+                EmailConfirmed = true,
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            var result = await userManager.CreateAsync(user, password);
+            if (!result.Succeeded) return;
+        }
+
+        if (!await userManager.IsInRoleAsync(user, role))
+        {
+            await userManager.AddToRoleAsync(user, role);
         }
     }
 }

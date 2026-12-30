@@ -2,6 +2,8 @@ using AutoMapper;
 using HireFlow.BLL.Repository.Recruiter;
 using HireFlow.Common.DTOs;
 using HireFlow.DAL.EF.Models;
+using HireFlow.Common.Enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
 
@@ -9,6 +11,7 @@ namespace HireFlow.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Roles = $"{UserRoles.Recruiter},{UserRoles.HiringManager},{UserRoles.Admin}")]
     public class JobPostingController : ControllerBase
     {
         private readonly IJobService jobService;

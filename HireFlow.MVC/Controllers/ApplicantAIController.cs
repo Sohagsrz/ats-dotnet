@@ -1,6 +1,8 @@
 using HireFlow.Common.DTOs;
+using HireFlow.Common.Enums;
 using HireFlow.MVC.Models;
 using HireFlow.MVC.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -11,6 +13,7 @@ using System.Threading.Tasks;
 namespace HireFlow.MVC.Controllers
 {
     [Route("applicant-ai")]
+    [Authorize(Roles = $"{UserRoles.Applicant},{UserRoles.Admin}")]
     public class ApplicantAIController : Controller
     {
         private readonly CandidateProfileApiClient _candidateProfileApiClient;

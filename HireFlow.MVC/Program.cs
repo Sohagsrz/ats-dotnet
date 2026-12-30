@@ -15,6 +15,7 @@ var fileSettings = builder.Configuration.GetSection("FileStorage").Get<FileStora
 builder.Services.AddControllersWithViews();
 builder.Services.AddSingleton(fileSettings);
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddTransient<BearerTokenHandler>();
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -37,56 +38,56 @@ builder.Services.AddHttpClient<AdminApiClient>(client =>
     var baseUrl = builder.Configuration["ApiSettings:BaseUrl"]
         ?? throw new InvalidOperationException("ApiSettings:BaseUrl is missing in appsettings.json.");
     client.BaseAddress = new Uri(baseUrl);
-});
+}).AddHttpMessageHandler<BearerTokenHandler>();
 
 builder.Services.AddHttpClient<CandidateProfileApiClient>(client =>
 {
     var baseUrl = builder.Configuration["ApiSettings:BaseUrl"]
         ?? throw new InvalidOperationException("ApiSettings:BaseUrl is missing in appsettings.json.");
     client.BaseAddress = new Uri(baseUrl);
-});
+}).AddHttpMessageHandler<BearerTokenHandler>();
 
 builder.Services.AddHttpClient<JobApplicationApiClient>(client =>
 {
     var baseUrl = builder.Configuration["ApiSettings:BaseUrl"]
         ?? throw new InvalidOperationException("ApiSettings:BaseUrl is missing in appsettings.json.");
     client.BaseAddress = new Uri(baseUrl);
-});
+}).AddHttpMessageHandler<BearerTokenHandler>();
 
 builder.Services.AddHttpClient<NotificationApiClient>(client =>
 {
     var baseUrl = builder.Configuration["ApiSettings:BaseUrl"]
         ?? throw new InvalidOperationException("ApiSettings:BaseUrl is missing in appsettings.json.");
     client.BaseAddress = new Uri(baseUrl);
-});
+}).AddHttpMessageHandler<BearerTokenHandler>();
 
 builder.Services.AddHttpClient<JobBoardApiClient>(client =>
 {
     var baseUrl = builder.Configuration["ApiSettings:BaseUrl"]
         ?? throw new InvalidOperationException("ApiSettings:BaseUrl is missing in appsettings.json.");
     client.BaseAddress = new Uri(baseUrl);
-});
+}).AddHttpMessageHandler<BearerTokenHandler>();
 
 builder.Services.AddHttpClient<ApplicantAIApiClient>(client =>
 {
     var baseUrl = builder.Configuration["ApiSettings:BaseUrl"]
         ?? throw new InvalidOperationException("ApiSettings:BaseUrl is missing in appsettings.json.");
     client.BaseAddress = new Uri(baseUrl);
-});
+}).AddHttpMessageHandler<BearerTokenHandler>();
 
 builder.Services.AddHttpClient<RecruiterApiClient>(client =>
 {
     var baseUrl = builder.Configuration["ApiSettings:BaseUrl"]
         ?? throw new InvalidOperationException("ApiSettings:BaseUrl is missing in appsettings.json.");
     client.BaseAddress = new Uri(baseUrl);
-});
+}).AddHttpMessageHandler<BearerTokenHandler>();
 
 builder.Services.AddHttpClient<HiringManagerApiClient>(client =>
 {
     var baseUrl = builder.Configuration["ApiSettings:BaseUrl"]
         ?? throw new InvalidOperationException("ApiSettings:BaseUrl is missing in appsettings.json.");
     client.BaseAddress = new Uri(baseUrl);
-});
+}).AddHttpMessageHandler<BearerTokenHandler>();
 
 var app = builder.Build();
 

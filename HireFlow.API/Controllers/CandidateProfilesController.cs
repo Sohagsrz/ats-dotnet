@@ -2,6 +2,8 @@ using HireFlow.BLL.Repository.Candidate;
 using HireFlow.BLL.Repository.Storage;
 using HireFlow.BLL.Repository.User;
 using HireFlow.Common.DTOs;
+using HireFlow.Common.Enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.IO;
@@ -11,6 +13,7 @@ namespace HireFlow.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize(Roles = $"{UserRoles.Applicant},{UserRoles.Recruiter},{UserRoles.HiringManager},{UserRoles.Admin}")]
     public class CandidateProfilesController : ControllerBase
     {
         private readonly ICandidateProfileService _candidateProfileService;

@@ -1,10 +1,13 @@
 ﻿using HireFlow.Common.DTOs;
+using HireFlow.Common.Enums;
 using HireFlow.MVC.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 
 namespace HireFlow.MVC.Controllers
 {
+    [Authorize(Roles = $"{UserRoles.HiringManager},{UserRoles.Admin}")]
     public class CandidateDecisionController : Controller
     {
         private readonly HiringManagerApiClient _hmClient;

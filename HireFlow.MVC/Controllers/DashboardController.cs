@@ -1,5 +1,6 @@
 ﻿using HireFlow.Common.Enums;
 using HireFlow.MVC.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Linq;
@@ -7,6 +8,7 @@ using System.Threading.Tasks;
 
 namespace HireFlow.MVC.Controllers
 {
+    [Authorize(Roles = $"{UserRoles.HiringManager},{UserRoles.Admin}")]
     public class DashboardController : Controller
     {
         private readonly HiringManagerApiClient _hmClient;

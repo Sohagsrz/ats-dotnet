@@ -1,12 +1,15 @@
 using HireFlow.BLL.Repository.Recruiter;
 using HireFlow.BLL.Repository.Storage;
 using HireFlow.Common.DTOs;
+using HireFlow.Common.Enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HireFlow.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Roles = $"{UserRoles.Recruiter},{UserRoles.HiringManager},{UserRoles.Admin}")]
     public class PipelineController : ControllerBase
     {
         private readonly IPipelineService pipelineService;

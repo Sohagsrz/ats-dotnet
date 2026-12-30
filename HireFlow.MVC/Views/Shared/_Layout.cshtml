@@ -35,6 +35,11 @@
             string.Equals(currentController, "CandidateDecision", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(currentController, "JobOffer", StringComparison.OrdinalIgnoreCase);
         var isWorkspace = isRecruiter || isHiringManager;
+        var isAuthenticated = User.Identity?.IsAuthenticated == true;
+        var isRoleAdmin = User.IsInRole("Admin");
+        var isRoleRecruiter = User.IsInRole("Recruiter") || isRoleAdmin;
+        var isRoleHM = User.IsInRole("HiringManager") || isRoleAdmin;
+        var isRoleApplicant = User.IsInRole("Applicant") || isRoleAdmin;
     }
 
     @if (isWorkspace)
@@ -68,28 +73,42 @@
                                class="btn btn-ghost btn-xs px-2 text-ink-secondary hover:text-ink font-medium">Home</a>
                             <a asp-controller="Jobs" asp-action="Browse" asp-route-userId="@currentUserId"
                                class="btn btn-ghost btn-xs px-2 text-ink-secondary hover:text-ink font-medium">Job Board</a>
-                            <a asp-controller="JobApplication" asp-action="MyApplications" asp-route-userId="@currentUserId"
-                               class="btn btn-ghost btn-xs px-2 text-ink-secondary hover:text-ink font-medium">Applications</a>
-                            <a asp-controller="CandidateProfile" asp-action="Index" asp-route-userId="@currentUserId"
-                               class="btn btn-ghost btn-xs px-2 text-ink-secondary hover:text-ink font-medium">Profile</a>
+                            @if (isRoleApplicant)
+                            {
+                                <a asp-controller="JobApplication" asp-action="MyApplications" asp-route-userId="@currentUserId"
+                                   class="btn btn-ghost btn-xs px-2 text-ink-secondary hover:text-ink font-medium">Applications</a>
+                                <a asp-controller="CandidateProfile" asp-action="Index" asp-route-userId="@currentUserId"
+                                   class="btn btn-ghost btn-xs px-2 text-ink-secondary hover:text-ink font-medium">Profile</a>
+                            }
+                            @if (isRoleAdmin)
+                            {
+                                <a asp-controller="Admin" asp-action="Index"
+                                   class="btn btn-ghost btn-xs px-2 text-primary font-medium">Admin</a>
+                            }
                         </div>
 
-                        @await Component.InvokeAsync("NotificationBell")
+                        @if (isAuthenticated)
+                        {
+                            @await Component.InvokeAsync("NotificationBell")
+                        }
 
-                        @if (isHiringManager)
+                        @if (isHiringManager && isRoleHM)
                         {
                             <a asp-controller="Interview" asp-action="Create"
                                class="btn btn-sm btn-primary h-8 min-h-8 px-3 rounded-lg text-xs font-medium">
                                 + Schedule Interview
                             </a>
                         }
-                        else
+                        else if (isRoleRecruiter)
                         {
                             <a asp-controller="Recruiter" asp-action="CreateJob"
                                class="btn btn-sm btn-primary h-8 min-h-8 px-3 rounded-lg text-xs font-medium">
                                 + Create Job
                             </a>
                         }
+
+                        <a asp-controller="Account" asp-action="Logout"
+                           class="btn btn-ghost btn-xs text-error font-medium">Log out</a>
                     </div>
                 </header>
 
@@ -155,27 +174,36 @@
                        class="hf-nav-link @(isJobs ? "is-active" : "")">
                         Jobs
                     </a>
-                    <a asp-area="" asp-controller="JobApplication" asp-action="MyApplications" asp-route-userId="@currentUserId"
-                       data-hf-nav-skeleton
-                       class="hf-nav-link @(isApps ? "is-active" : "")">
-                        Applications
-                    </a>
-                    <a asp-area="" asp-controller="CandidateProfile" asp-action="Index" asp-route-userId="@currentUserId"
-                       data-hf-nav-skeleton
-                       class="hf-nav-link @(isProfile ? "is-active" : "")">
-                        Profile
-                    </a>
-                    <a asp-area="" asp-controller="Recruiter" asp-action="Dashboard"
-                       data-hf-nav-skeleton
-                       class="hf-nav-link @(isRecruiter ? "is-active" : "")">
-                        Recruiter
-                    </a>
-                    <a asp-area="" asp-controller="Dashboard" asp-action="Index"
-                       data-hf-nav-skeleton
-                       class="hf-nav-link @(isHiringManager ? "is-active" : "")">
-                        Hiring Manager
-                    </a>
-                    @if (User.IsInRole("Admin"))
+                    @if (isRoleApplicant)
+                    {
+                        <a asp-area="" asp-controller="JobApplication" asp-action="MyApplications" asp-route-userId="@currentUserId"
+                           data-hf-nav-skeleton
+                           class="hf-nav-link @(isApps ? "is-active" : "")">
+                            Applications
+                        </a>
+                        <a asp-area="" asp-controller="CandidateProfile" asp-action="Index" asp-route-userId="@currentUserId"
+                           data-hf-nav-skeleton
+                           class="hf-nav-link @(isProfile ? "is-active" : "")">
+                            Profile
+                        </a>
+                    }
+                    @if (isRoleRecruiter)
+                    {
+                        <a asp-area="" asp-controller="Recruiter" asp-action="Dashboard"
+                           data-hf-nav-skeleton
+                           class="hf-nav-link @(isRecruiter ? "is-active" : "")">
+                            Recruiter
+                        </a>
+                    }
+                    @if (isRoleHM)
+                    {
+                        <a asp-area="" asp-controller="Dashboard" asp-action="Index"
+                           data-hf-nav-skeleton
+                           class="hf-nav-link @(isHiringManager ? "is-active" : "")">
+                            Hiring Manager
+                        </a>
+                    }
+                    @if (isRoleAdmin)
                     {
                         <a asp-area="" asp-controller="Admin" asp-action="Index"
                            data-hf-nav-skeleton
@@ -186,51 +214,67 @@
                 </div>
 
                 <div class="flex items-center gap-1.5 shrink-0">
-                    @await Component.InvokeAsync("NotificationBell")
+                    @if (isAuthenticated)
+                    {
+                        @await Component.InvokeAsync("NotificationBell")
+                    }
 
-                    <a asp-controller="Recruiter" asp-action="CreateJob"
-                       title="Create Job Posting"
-                       class="btn btn-sm btn-ghost btn-square h-8 w-8 min-h-8 border border-base-300 bg-base-100 rounded-lg text-ink-secondary hover:text-primary hidden sm:inline-flex">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <line x1="12" y1="5" x2="12" y2="19"></line>
-                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                        </svg>
-                    </a>
+                    @if (isRoleRecruiter)
+                    {
+                        <a asp-controller="Recruiter" asp-action="CreateJob"
+                           title="Create Job Posting"
+                           class="btn btn-sm btn-ghost btn-square h-8 w-8 min-h-8 border border-base-300 bg-base-100 rounded-lg text-ink-secondary hover:text-primary hidden sm:inline-flex">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                        </a>
+                    }
 
-                    <div class="dropdown dropdown-end">
-                        <div tabindex="0" role="button" class="btn btn-ghost btn-sm gap-1.5 px-2 font-normal h-8 min-h-8">
-                            @if (!string.IsNullOrWhiteSpace(currentUserId))
-                            {
-                                <img src="@Url.Action("Photo", "CandidateProfile", new { userId = currentUserId })"
-                                     alt="Me"
-                                     class="w-6 h-6 rounded-full object-cover border border-base-300"
-                                     onerror="this.style.display='none';" />
-                            }
-                            <span class="text-xs text-ink font-medium">
-                                @(User.Identity?.IsAuthenticated == true ? User.Identity.Name : "Me") &#9662;
-                            </span>
-                        </div>
-                        <ul tabindex="0" class="dropdown-content menu menu-sm bg-base-100 border border-base-300 rounded-box z-50 mt-2 w-52 p-1.5 shadow-lg">
-                            @if (User.Identity?.IsAuthenticated == true)
-                            {
+                    @if (isAuthenticated)
+                    {
+                        <div class="dropdown dropdown-end">
+                            <div tabindex="0" role="button" class="btn btn-ghost btn-sm gap-1.5 px-2 font-normal h-8 min-h-8">
+                                @if (!string.IsNullOrWhiteSpace(currentUserId))
+                                {
+                                    <img src="@Url.Action("Photo", "CandidateProfile", new { userId = currentUserId })"
+                                         alt="Me"
+                                         class="w-6 h-6 rounded-full object-cover border border-base-300"
+                                         onerror="this.style.display='none';" />
+                                }
+                                <span class="text-xs text-ink font-medium">
+                                    @(User.Identity?.Name ?? "Account") &#9662;
+                                </span>
+                            </div>
+                            <ul tabindex="0" class="dropdown-content menu menu-sm bg-base-100 border border-base-300 rounded-box z-50 mt-2 w-52 p-1.5 shadow-lg">
                                 <li class="menu-title text-[11px]">
                                     <span>@(User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "User")</span>
                                 </li>
-                                @if (User.IsInRole("Admin"))
+                                @if (isRoleAdmin)
                                 {
                                     <li><a asp-controller="Admin" asp-action="Index">Admin Console</a></li>
                                 }
-                                <li><a asp-controller="CandidateProfile" asp-action="Index" asp-route-userId="@currentUserId">My Profile</a></li>
+                                @if (isRoleRecruiter)
+                                {
+                                    <li><a asp-controller="Recruiter" asp-action="Dashboard">Recruiter Workspace</a></li>
+                                }
+                                @if (isRoleHM)
+                                {
+                                    <li><a asp-controller="Dashboard" asp-action="Index">Hiring Manager</a></li>
+                                }
+                                @if (isRoleApplicant)
+                                {
+                                    <li><a asp-controller="CandidateProfile" asp-action="Index" asp-route-userId="@currentUserId">My Profile</a></li>
+                                }
                                 <li><a asp-controller="Account" asp-action="Logout" class="text-error">Log out</a></li>
-                            }
-                            else
-                            {
-                                <li><a asp-controller="CandidateProfile" asp-action="Index" asp-route-userId="@currentUserId">My Profile</a></li>
-                                <li><a asp-controller="Account" asp-action="Login">Sign In</a></li>
-                                <li><a asp-controller="Account" asp-action="Register">Register</a></li>
-                            }
-                        </ul>
-                    </div>
+                            </ul>
+                        </div>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-ghost btn-sm h-8 min-h-8 text-xs font-medium">Sign In</a>
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-sm h-8 min-h-8 text-xs font-medium">Register</a>
+                    }
                 </div>
             </nav>
         </header>

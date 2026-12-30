@@ -1,5 +1,7 @@
 ﻿using HireFlow.BLL.Repository.HiringManager;
 using HireFlow.Common.DTOs;
+using HireFlow.Common.Enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Threading.Tasks;
@@ -8,6 +10,7 @@ namespace HireFlow.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize(Roles = $"{UserRoles.HiringManager},{UserRoles.Admin}")]
     public class CandidateEvaluationsController : ControllerBase
     {
         private readonly ICandidateEvaluationService _evaluationService;
