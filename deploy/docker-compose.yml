@@ -1,0 +1,54 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: ats_sqlserver
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-HireFlow@2026!}"
+    volumes:
+      - ats_sql_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -C -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.api
+    container_name: ats_api
+    restart: unless-stopped
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Production"
+      ASPNETCORE_URLS: "http://+:8080"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=AtsRecruter;User Id=sa;Password=${MSSQL_SA_PASSWORD:-HireFlow@2026!};TrustServerCertificate=True;"
+      Jwt__Key: "${JWT_KEY:-HireFlowProductionSecretKey_ChangeMe_2026_32Chars!}"
+    ports:
+      - "127.0.0.1:5174:8080"
+    volumes:
+      - ats_uploads:/app/HireFlow.API/wwwroot/uploads
+
+  mvc:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.mvc
+    container_name: ats_mvc
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Production"
+      ASPNETCORE_URLS: "http://+:8080"
+      ApiSettings__BaseUrl: "http://api:8080/"
+    ports:
+      - "127.0.0.1:5025:8080"
+
+volumes:
+  ats_sql_data:
+  ats_uploads:

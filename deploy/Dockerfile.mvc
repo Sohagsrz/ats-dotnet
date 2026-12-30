@@ -1,0 +1,21 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+COPY HireFlow.Common/HireFlow.Common.csproj HireFlow.Common/
+COPY HireFlow.MVC/HireFlow.MVC.csproj HireFlow.MVC/
+RUN dotnet restore HireFlow.MVC/HireFlow.MVC.csproj
+
+COPY HireFlow.Common/ HireFlow.Common/
+COPY HireFlow.MVC/ HireFlow.MVC/
+COPY filestorage.json .
+
+RUN dotnet publish HireFlow.MVC/HireFlow.MVC.csproj -c Release -o /app/publish --no-restore
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+WORKDIR /app/HireFlow.MVC
+COPY --from=build /app/publish .
+COPY filestorage.json /app/filestorage.json
+
+ENV ASPNETCORE_URLS=http://+:8080
+EXPOSE 8080
+ENTRYPOINT ["dotnet", "HireFlow.MVC.dll"]
