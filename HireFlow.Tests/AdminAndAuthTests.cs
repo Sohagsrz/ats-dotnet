@@ -1,3 +1,5 @@
+using AutoMapper;
+using HireFlow.BLL.Mapping;
 using HireFlow.BLL.Repository.Admin;
 using HireFlow.BLL.Repository.AI;
 using HireFlow.Common.Configuration;
@@ -38,11 +40,17 @@ public class AdminAndAuthTests
             new LoggerFactory().CreateLogger<UserManager<ApplicationUser>>());
     }
 
+    private static IMapper CreateMapper()
+    {
+        var config = new MapperConfiguration(cfg => cfg.AddProfile<AdminMappingProfile>(), new LoggerFactory());
+        return config.CreateMapper();
+    }
+
     [Fact]
     public void AuditLogService_LogsAndReturnsRecentEntries()
     {
         using var db = CreateInMemoryDb(nameof(AuditLogService_LogsAndReturnsRecentEntries));
-        var service = new AuditLogService(db);
+        var service = new AuditLogService(db, CreateMapper());
 
         service.Log("admin-1", "CreateDepartment", "Department", "10", "Created Engineering");
         var logs = service.GetRecent(10);
@@ -57,8 +65,9 @@ public class AdminAndAuthTests
     public void AdminService_DepartmentAndSkillCrud_WorksAndLogs()
     {
         using var db = CreateInMemoryDb(nameof(AdminService_DepartmentAndSkillCrud_WorksAndLogs));
-        var audit = new AuditLogService(db);
-        var admin = new AdminService(db, CreateNullUserManager(), audit);
+        var mapper = CreateMapper();
+        var audit = new AuditLogService(db, mapper);
+        var admin = new AdminService(db, CreateNullUserManager(), audit, mapper);
 
         var dept = admin.CreateDepartment(new DepartmentUpsertDTO { Name = "Security", Description = "AppSec" }, "admin-1");
         Assert.Equal("Security", dept.Name);
@@ -102,7 +111,8 @@ public class AdminAndAuthTests
         );
         db.SaveChanges();
 
-        var admin = new AdminService(db, CreateNullUserManager(), new AuditLogService(db));
+        var mapper = CreateMapper();
+        var admin = new AdminService(db, CreateNullUserManager(), new AuditLogService(db, mapper), mapper);
         var analytics = admin.GetAnalytics();
 
         Assert.Equal(1, analytics.TotalJobs);
@@ -131,7 +141,8 @@ public class AdminAndAuthTests
     public void AdminService_SystemSettings_UpsertAndDelete_Works()
     {
         using var db = CreateInMemoryDb(nameof(AdminService_SystemSettings_UpsertAndDelete_Works));
-        var admin = new AdminService(db, CreateNullUserManager(), new AuditLogService(db));
+        var mapper = CreateMapper();
+        var admin = new AdminService(db, CreateNullUserManager(), new AuditLogService(db, mapper), mapper);
 
         var created = admin.UpsertSetting(new SystemSettingUpsertDTO
         {

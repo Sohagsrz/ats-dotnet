@@ -1,3 +1,4 @@
+using AutoMapper;
 using HireFlow.Common.DTOs.Admin;
 using HireFlow.DAL.EF;
 using HireFlow.DAL.EF.Models;
@@ -8,10 +9,12 @@ namespace HireFlow.BLL.Repository.Admin;
 public class AuditLogService : IAuditLogService
 {
     private readonly AppDbContext _db;
+    private readonly IMapper _mapper;
 
-    public AuditLogService(AppDbContext db)
+    public AuditLogService(AppDbContext db, IMapper mapper)
     {
         _db = db;
+        _mapper = mapper;
     }
 
     public void Log(string userId, string action, string entityName, string? entityId = null, string? details = null)
@@ -33,20 +36,12 @@ public class AuditLogService : IAuditLogService
     public List<AuditLogDTO> GetRecent(int take = 100)
     {
         var count = Math.Clamp(take, 1, 500);
-        return _db.AuditLogs
+        var logs = _db.AuditLogs
             .AsNoTracking()
             .OrderByDescending(a => a.Timestamp)
             .Take(count)
-            .Select(a => new AuditLogDTO
-            {
-                Id = a.Id,
-                UserId = a.UserId,
-                Action = a.Action,
-                EntityName = a.EntityName,
-                EntityId = a.EntityId,
-                Details = a.Details,
-                Timestamp = a.Timestamp
-            })
             .ToList();
+
+        return _mapper.Map<List<AuditLogDTO>>(logs);
     }
 }

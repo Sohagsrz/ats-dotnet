@@ -1,3 +1,4 @@
+using AutoMapper;
 using HireFlow.Common.DTOs.Admin;
 using HireFlow.Common.DTOs.Auth;
 using HireFlow.Common.Enums;
@@ -14,15 +15,18 @@ public class AdminService : IAdminService
     private readonly AppDbContext _db;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IAuditLogService _auditLogService;
+    private readonly IMapper _mapper;
 
     public AdminService(
         AppDbContext db,
         UserManager<ApplicationUser> userManager,
-        IAuditLogService auditLogService)
+        IAuditLogService auditLogService,
+        IMapper mapper)
     {
         _db = db;
         _userManager = userManager;
         _auditLogService = auditLogService;
+        _mapper = mapper;
     }
 
     public List<UserSummaryDTO> GetUsers()
@@ -139,53 +143,28 @@ public class AdminService : IAdminService
 
     public List<DepartmentDTO> GetDepartments()
     {
-        return _db.Departments
-            .AsNoTracking()
-            .OrderBy(d => d.Name)
-            .Select(d => new DepartmentDTO
-            {
-                Id = d.Id,
-                Name = d.Name,
-                Description = d.Description,
-                CreatedAt = d.CreatedAt
-            })
-            .ToList();
+        var list = _db.Departments.AsNoTracking().OrderBy(d => d.Name).ToList();
+        return _mapper.Map<List<DepartmentDTO>>(list);
     }
 
     public DepartmentDTO? GetDepartmentById(int id)
     {
-        return _db.Departments
-            .AsNoTracking()
-            .Where(d => d.Id == id)
-            .Select(d => new DepartmentDTO
-            {
-                Id = d.Id,
-                Name = d.Name,
-                Description = d.Description,
-                CreatedAt = d.CreatedAt
-            })
-            .FirstOrDefault();
+        var entity = _db.Departments.AsNoTracking().FirstOrDefault(d => d.Id == id);
+        return entity == null ? null : _mapper.Map<DepartmentDTO>(entity);
     }
 
     public DepartmentDTO CreateDepartment(DepartmentUpsertDTO dto, string actorUserId)
     {
-        var entity = new Department
-        {
-            Name = dto.Name.Trim(),
-            Description = dto.Description?.Trim(),
-            CreatedAt = DateTime.UtcNow
-        };
+        var entity = _mapper.Map<Department>(dto);
+        entity.Name = entity.Name.Trim();
+        entity.Description = entity.Description?.Trim();
+        entity.CreatedAt = DateTime.UtcNow;
+
         _db.Departments.Add(entity);
         _db.SaveChanges();
         _auditLogService.Log(actorUserId, "CreateDepartment", "Department", entity.Id.ToString(), $"Created department {entity.Name}");
 
-        return new DepartmentDTO
-        {
-            Id = entity.Id,
-            Name = entity.Name,
-            Description = entity.Description,
-            CreatedAt = entity.CreatedAt
-        };
+        return _mapper.Map<DepartmentDTO>(entity);
     }
 
     public bool UpdateDepartment(int id, DepartmentUpsertDTO dto, string actorUserId)
@@ -193,8 +172,9 @@ public class AdminService : IAdminService
         var entity = _db.Departments.Find(id);
         if (entity == null) return false;
 
-        entity.Name = dto.Name.Trim();
-        entity.Description = dto.Description?.Trim();
+        _mapper.Map(dto, entity);
+        entity.Name = entity.Name.Trim();
+        entity.Description = entity.Description?.Trim();
         _db.SaveChanges();
         _auditLogService.Log(actorUserId, "UpdateDepartment", "Department", id.ToString(), $"Updated department {entity.Name}");
         return true;
@@ -213,54 +193,28 @@ public class AdminService : IAdminService
 
     public List<SkillDTO> GetSkills()
     {
-        return _db.Skills
-            .AsNoTracking()
-            .OrderBy(s => s.Category)
-            .ThenBy(s => s.Name)
-            .Select(s => new SkillDTO
-            {
-                Id = s.Id,
-                Name = s.Name,
-                Category = s.Category,
-                CreatedAt = s.CreatedAt
-            })
-            .ToList();
+        var list = _db.Skills.AsNoTracking().OrderBy(s => s.Category).ThenBy(s => s.Name).ToList();
+        return _mapper.Map<List<SkillDTO>>(list);
     }
 
     public SkillDTO? GetSkillById(int id)
     {
-        return _db.Skills
-            .AsNoTracking()
-            .Where(s => s.Id == id)
-            .Select(s => new SkillDTO
-            {
-                Id = s.Id,
-                Name = s.Name,
-                Category = s.Category,
-                CreatedAt = s.CreatedAt
-            })
-            .FirstOrDefault();
+        var entity = _db.Skills.AsNoTracking().FirstOrDefault(s => s.Id == id);
+        return entity == null ? null : _mapper.Map<SkillDTO>(entity);
     }
 
     public SkillDTO CreateSkill(SkillUpsertDTO dto, string actorUserId)
     {
-        var entity = new Skill
-        {
-            Name = dto.Name.Trim(),
-            Category = dto.Category.Trim(),
-            CreatedAt = DateTime.UtcNow
-        };
+        var entity = _mapper.Map<Skill>(dto);
+        entity.Name = entity.Name.Trim();
+        entity.Category = entity.Category.Trim();
+        entity.CreatedAt = DateTime.UtcNow;
+
         _db.Skills.Add(entity);
         _db.SaveChanges();
         _auditLogService.Log(actorUserId, "CreateSkill", "Skill", entity.Id.ToString(), $"Created skill {entity.Name} ({entity.Category})");
 
-        return new SkillDTO
-        {
-            Id = entity.Id,
-            Name = entity.Name,
-            Category = entity.Category,
-            CreatedAt = entity.CreatedAt
-        };
+        return _mapper.Map<SkillDTO>(entity);
     }
 
     public bool UpdateSkill(int id, SkillUpsertDTO dto, string actorUserId)
@@ -268,8 +222,9 @@ public class AdminService : IAdminService
         var entity = _db.Skills.Find(id);
         if (entity == null) return false;
 
-        entity.Name = dto.Name.Trim();
-        entity.Category = dto.Category.Trim();
+        _mapper.Map(dto, entity);
+        entity.Name = entity.Name.Trim();
+        entity.Category = entity.Category.Trim();
         _db.SaveChanges();
         _auditLogService.Log(actorUserId, "UpdateSkill", "Skill", id.ToString(), $"Updated skill {entity.Name}");
         return true;
@@ -357,18 +312,8 @@ public class AdminService : IAdminService
 
     public List<SystemSettingDTO> GetSettings()
     {
-        return _db.SystemSettings
-            .AsNoTracking()
-            .OrderBy(s => s.Key)
-            .Select(s => new SystemSettingDTO
-            {
-                Id = s.Id,
-                Key = s.Key,
-                Value = s.Value,
-                Description = s.Description,
-                UpdatedAt = s.UpdatedAt
-            })
-            .ToList();
+        var list = _db.SystemSettings.AsNoTracking().OrderBy(s => s.Key).ToList();
+        return _mapper.Map<List<SystemSettingDTO>>(list);
     }
 
     public SystemSettingDTO UpsertSetting(SystemSettingUpsertDTO dto, string actorUserId)
@@ -377,13 +322,11 @@ public class AdminService : IAdminService
         var existing = _db.SystemSettings.FirstOrDefault(s => s.Key == key);
         if (existing == null)
         {
-            existing = new SystemSetting
-            {
-                Key = key,
-                Value = dto.Value.Trim(),
-                Description = dto.Description?.Trim(),
-                UpdatedAt = DateTime.UtcNow
-            };
+            existing = _mapper.Map<SystemSetting>(dto);
+            existing.Key = key;
+            existing.Value = dto.Value.Trim();
+            existing.Description = dto.Description?.Trim();
+            existing.UpdatedAt = DateTime.UtcNow;
             _db.SystemSettings.Add(existing);
             _db.SaveChanges();
             _auditLogService.Log(actorUserId, "CreateSetting", "SystemSetting", existing.Id.ToString(), $"Created setting {existing.Key}={existing.Value}");
@@ -400,14 +343,7 @@ public class AdminService : IAdminService
             _auditLogService.Log(actorUserId, "UpdateSetting", "SystemSetting", existing.Id.ToString(), $"Updated setting {existing.Key}={existing.Value}");
         }
 
-        return new SystemSettingDTO
-        {
-            Id = existing.Id,
-            Key = existing.Key,
-            Value = existing.Value,
-            Description = existing.Description,
-            UpdatedAt = existing.UpdatedAt
-        };
+        return _mapper.Map<SystemSettingDTO>(existing);
     }
 
     public bool DeleteSetting(int id, string actorUserId)
