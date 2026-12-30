@@ -64,6 +64,19 @@ public static class DbInitializer
             );
             await context.SaveChangesAsync();
         }
+
+        if (!await context.SystemSettings.AnyAsync())
+        {
+            context.SystemSettings.AddRange(
+                new SystemSetting { Key = "PlatformName", Value = "HireFlow ATS", Description = "Display name shown across the portal" },
+                new SystemSetting { Key = "SupportEmail", Value = "support@hireflow.local", Description = "Admin support contact email" },
+                new SystemSetting { Key = "AllowPublicRegistration", Value = "true", Description = "Allow new applicants to self-register" },
+                new SystemSetting { Key = "MaxResumeSizeMb", Value = "5", Description = "Maximum resume upload size in MB" },
+                new SystemSetting { Key = "AIProviderEnabled", Value = "true", Description = "Enable AI profile summary and skill-gap analysis" },
+                new SystemSetting { Key = "GeminiModel", Value = "gemini-2.5-flash-lite", Description = "Default Gemini model for shared AI service" }
+            );
+            await context.SaveChangesAsync();
+        }
     }
 
     private static async Task EnsureUserAsync(

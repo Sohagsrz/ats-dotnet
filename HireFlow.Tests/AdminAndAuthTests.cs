@@ -127,6 +127,33 @@ public class AdminAndAuthTests
         Assert.Contains("ApiKey", result.Error);
     }
 
+    [Fact]
+    public async Task AdminService_SystemSettings_UpsertAndDelete_Works()
+    {
+        await using var db = CreateInMemoryDb(nameof(AdminService_SystemSettings_UpsertAndDelete_Works));
+        var admin = new AdminService(db, CreateNullUserManager(), new AuditLogService(db));
+
+        var created = await admin.UpsertSettingAsync(new SystemSettingUpsertDTO
+        {
+            Key = "MaxResumeSizeMb",
+            Value = "5",
+            Description = "Max upload size"
+        }, "admin-1");
+        Assert.Equal("5", created.Value);
+
+        var updated = await admin.UpsertSettingAsync(new SystemSettingUpsertDTO
+        {
+            Key = "MaxResumeSizeMb",
+            Value = "10"
+        }, "admin-1");
+        Assert.Equal("10", updated.Value);
+
+        var all = await admin.GetSettingsAsync();
+        Assert.Single(all);
+        Assert.True(await admin.DeleteSettingAsync(created.Id, "admin-1"));
+        Assert.Empty(await admin.GetSettingsAsync());
+    }
+
     private sealed class TestUserStore : IUserStore<ApplicationUser>
     {
         public void Dispose() { }

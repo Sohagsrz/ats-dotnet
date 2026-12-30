@@ -151,4 +151,33 @@ public class AdminController : Controller
         var bytes = await _adminClient.ExportHiringReportCsvAsync();
         return File(bytes, "text/csv", $"hireflow-hiring-report-{DateTime.UtcNow:yyyyMMddHHmmss}.csv");
     }
+
+    [HttpGet]
+    public async Task<IActionResult> Settings()
+    {
+        var settings = await _adminClient.GetSettingsAsync();
+        return View(settings);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> SaveSetting(SystemSettingUpsertDTO model)
+    {
+        if (!ModelState.IsValid)
+        {
+            TempData["Error"] = "Setting key and value are required.";
+            return RedirectToAction(nameof(Settings));
+        }
+
+        var ok = await _adminClient.UpsertSettingAsync(model);
+        TempData[ok ? "Success" : "Error"] = ok ? $"Saved setting '{model.Key}'." : "Failed to save setting.";
+        return RedirectToAction(nameof(Settings));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> DeleteSetting(int id)
+    {
+        var ok = await _adminClient.DeleteSettingAsync(id);
+        TempData[ok ? "Success" : "Error"] = ok ? "Setting deleted." : "Failed to delete setting.";
+        return RedirectToAction(nameof(Settings));
+    }
 }

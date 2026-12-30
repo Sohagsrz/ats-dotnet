@@ -130,4 +130,25 @@ public class AdminApiClient
         AttachToken();
         return await _http.GetByteArrayAsync("api/admin/reports/export");
     }
+
+    public async Task<List<SystemSettingDTO>> GetSettingsAsync()
+    {
+        AttachToken();
+        return await _http.GetFromJsonAsync<List<SystemSettingDTO>>("api/admin/settings", JsonOptions)
+            ?? new List<SystemSettingDTO>();
+    }
+
+    public async Task<bool> UpsertSettingAsync(SystemSettingUpsertDTO dto)
+    {
+        AttachToken();
+        var response = await _http.PostAsJsonAsync("api/admin/settings", dto);
+        return response.IsSuccessStatusCode;
+    }
+
+    public async Task<bool> DeleteSettingAsync(int id)
+    {
+        AttachToken();
+        var response = await _http.DeleteAsync($"api/admin/settings/{id}");
+        return response.IsSuccessStatusCode;
+    }
 }

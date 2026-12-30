@@ -359,4 +359,70 @@ public class AdminService : IAdminService
 
         return sb.ToString();
     }
+
+    public async Task<List<SystemSettingDTO>> GetSettingsAsync()
+    {
+        return await _db.SystemSettings
+            .AsNoTracking()
+            .OrderBy(s => s.Key)
+            .Select(s => new SystemSettingDTO
+            {
+                Id = s.Id,
+                Key = s.Key,
+                Value = s.Value,
+                Description = s.Description,
+                UpdatedAt = s.UpdatedAt
+            })
+            .ToListAsync();
+    }
+
+    public async Task<SystemSettingDTO> UpsertSettingAsync(SystemSettingUpsertDTO dto, string actorUserId)
+    {
+        var key = dto.Key.Trim();
+        var existing = await _db.SystemSettings.FirstOrDefaultAsync(s => s.Key == key);
+        if (existing == null)
+        {
+            existing = new SystemSetting
+            {
+                Key = key,
+                Value = dto.Value.Trim(),
+                Description = dto.Description?.Trim(),
+                UpdatedAt = DateTime.UtcNow
+            };
+            _db.SystemSettings.Add(existing);
+            await _db.SaveChangesAsync();
+            await _auditLogService.LogAsync(actorUserId, "CreateSetting", "SystemSetting", existing.Id.ToString(), $"Created setting {existing.Key}={existing.Value}");
+        }
+        else
+        {
+            existing.Value = dto.Value.Trim();
+            if (dto.Description != null)
+            {
+                existing.Description = dto.Description.Trim();
+            }
+            existing.UpdatedAt = DateTime.UtcNow;
+            await _db.SaveChangesAsync();
+            await _auditLogService.LogAsync(actorUserId, "UpdateSetting", "SystemSetting", existing.Id.ToString(), $"Updated setting {existing.Key}={existing.Value}");
+        }
+
+        return new SystemSettingDTO
+        {
+            Id = existing.Id,
+            Key = existing.Key,
+            Value = existing.Value,
+            Description = existing.Description,
+            UpdatedAt = existing.UpdatedAt
+        };
+    }
+
+    public async Task<bool> DeleteSettingAsync(int id, string actorUserId)
+    {
+        var entity = await _db.SystemSettings.FindAsync(id);
+        if (entity == null) return false;
+
+        _db.SystemSettings.Remove(entity);
+        await _db.SaveChangesAsync();
+        await _auditLogService.LogAsync(actorUserId, "DeleteSetting", "SystemSetting", id.ToString(), $"Deleted setting {entity.Key}");
+        return true;
+    }
 }

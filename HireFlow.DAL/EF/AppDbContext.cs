@@ -21,6 +21,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<Department> Departments { get; set; }
     public DbSet<Skill> Skills { get; set; }
     public DbSet<AuditLog> AuditLogs { get; set; }
+    public DbSet<SystemSetting> SystemSettings { get; set; }
     public DbSet<Interview> Interviews { get; set; }
     public DbSet<CandidateEvaluation> CandidateEvaluations { get; set; }
     public DbSet<JobOffer> JobOffers { get; set; }
@@ -66,6 +67,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             .HasOne(n => n.User)
             .WithMany()
             .HasForeignKey(n => n.UserId);
+
+        modelBuilder.Entity<SystemSetting>()
+            .HasIndex(s => s.Key)
+            .IsUnique();
 
         modelBuilder.Entity<Interview>()
             .HasOne(i => i.JobApplication)

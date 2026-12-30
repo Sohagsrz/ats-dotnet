@@ -155,4 +155,23 @@ public class AdminController : ControllerBase
     {
         return Ok(await _aiService.GenerateTextAsync(request, cancellationToken));
     }
+
+    [HttpGet("settings")]
+    public async Task<IActionResult> GetSettings()
+    {
+        return Ok(await _adminService.GetSettingsAsync());
+    }
+
+    [HttpPost("settings")]
+    public async Task<IActionResult> UpsertSetting([FromBody] SystemSettingUpsertDTO dto)
+    {
+        return Ok(await _adminService.UpsertSettingAsync(dto, ActorUserId));
+    }
+
+    [HttpDelete("settings/{id:int}")]
+    public async Task<IActionResult> DeleteSetting(int id)
+    {
+        var deleted = await _adminService.DeleteSettingAsync(id, ActorUserId);
+        return deleted ? Ok(new { message = "Setting deleted." }) : NotFound();
+    }
 }

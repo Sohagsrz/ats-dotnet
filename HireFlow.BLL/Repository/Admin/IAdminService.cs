@@ -24,4 +24,8 @@ public interface IAdminService
 
     Task<AdminAnalyticsDTO> GetAnalyticsAsync();
     Task<string> ExportHiringReportCsvAsync();
+
+    Task<List<SystemSettingDTO>> GetSettingsAsync();
+    Task<SystemSettingDTO> UpsertSettingAsync(SystemSettingUpsertDTO dto, string actorUserId);
+    Task<bool> DeleteSettingAsync(int id, string actorUserId);
 }
