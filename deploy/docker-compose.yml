@@ -29,6 +29,7 @@ services:
       ASPNETCORE_URLS: "http://+:8080"
       ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=AtsRecruter;User Id=sa;Password=${MSSQL_SA_PASSWORD:-HireFlow@2026!};TrustServerCertificate=True;"
       Jwt__Key: "${JWT_KEY:-HireFlowProductionSecretKey_ChangeMe_2026_32Chars!}"
+      Gemini__ApiKey: "${GEMINI_API_KEY:-}"
     ports:
       - "127.0.0.1:5174:8080"
     volumes:
