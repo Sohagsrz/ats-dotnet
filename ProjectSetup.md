@@ -39,7 +39,7 @@ In each project that requires references, right-click **Dependencies** and selec
 
 ## 5. Create the database context
 
-Create `HireFlowDbContext.cs` in the `EF` folder of `HireFlow.DAL`.
+Create `AppDbContext.cs` in the `EF` folder of `HireFlow.DAL`.
 
 ## 6. Configure the connection string in User Secrets
 
@@ -51,7 +51,7 @@ In `HireFlow.API/appsettings.json`, add `DefaultConnection` under `ConnectionStr
 
 ## 8. Register the database context in Program.cs
 
-In `HireFlow.API/Program.cs`, import `HireFlow.DAL.EF` and `Microsoft.EntityFrameworkCore`. Register `HireFlowDbContext` with `AddDbContext` and configure SQL Server to use `DefaultConnection`.
+In `HireFlow.API/Program.cs`, import `HireFlow.DAL.EF` and `Microsoft.EntityFrameworkCore`. Register `AppDbContext` with `AddDbContext` and configure SQL Server to use `DefaultConnection`.
 
 ## 9. Configure the startup projects
 

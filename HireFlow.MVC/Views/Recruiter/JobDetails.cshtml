@@ -1,0 +1,116 @@
+@model HireFlow.Common.DTOs.JobPostingDTO
+@using HireFlow.Common.DTOs
+@using HireFlow.Common.Enums
+@using HireFlow.MVC.Models
+
+@{
+    ViewData["Title"] = Model.Title;
+    var applicants = ViewBag.Applicants as List<ApplicantDTO> ?? new List<ApplicantDTO>();
+    var skills = (ViewBag.Skills as List<SkillReadDTO> is { Count: > 0 } sList) ? sList : SkillCatalog.GetAll();
+    var skillMap = skills.ToDictionary(s => s.Id, s => s.Name);
+    var deptName = DepartmentCatalog.GetName(Model.DepartmentId);
+    var jtName = JobTypeCatalog.GetDisplayName(Model.JobType);
+    var stName = JobStatusCatalog.GetDisplayName(Model.Status);
+    var badgeClass = Model.Status switch
+    {
+        JobStatus.Active => "badge-soft badge-success",
+        JobStatus.Closed => "badge-soft badge-warning",
+        JobStatus.Archived => "badge-ghost",
+        _ => "badge-soft badge-primary"
+    };
+}
+
+<div class="space-y-4">
+    <div class="flex items-start justify-between gap-3 flex-wrap">
+        <div>
+            <h1 class="text-xl font-bold text-ink">@Model.Title</h1>
+            <div class="flex items-center gap-2 mt-1 text-xs text-ink-secondary">
+                <span class="badge badge-xs @badgeClass font-semibold py-2 px-2">@stName</span>
+                <span>&bull;</span>
+                <span>@applicants.Count Applicants</span>
+                <span>&bull;</span>
+                <span>@applicants.Count(a => a.MatchPercentage >= 70) Matched (70%+)</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <a asp-action="Jobs" class="btn btn-sm btn-ghost h-8 min-h-8 text-xs">&larr; Back to Jobs</a>
+            <a asp-action="EditJob" asp-route-id="@Model.Id" class="btn btn-sm btn-outline border-base-300 bg-base-100 h-8 min-h-8 text-xs">Edit Job</a>
+            <a asp-action="Pipeline" asp-route-jobId="@Model.Id" class="btn btn-sm btn-outline border-base-300 bg-base-100 h-8 min-h-8 text-xs">Pipeline</a>
+            <a asp-action="Applicants" asp-route-id="@Model.Id" class="btn btn-sm btn-primary h-8 min-h-8 text-xs">View Applicants</a>
+        </div>
+    </div>
+
+    <div class="hf-meta-strip">
+        <div class="hf-meta-cell">
+            <div class="text-[11px] text-ink-muted mb-0.5">Posted date</div>
+            <div class="text-sm font-semibold text-ink">@Model.CreatedAt.ToString("dd MMM, yy")</div>
+        </div>
+        <div class="hf-meta-cell">
+            <div class="text-[11px] text-ink-muted mb-0.5">Department</div>
+            <div class="text-sm font-semibold text-ink truncate">@deptName</div>
+        </div>
+        <div class="hf-meta-cell">
+            <div class="text-[11px] text-ink-muted mb-0.5">Location</div>
+            <div class="text-sm font-semibold text-ink truncate">@Model.Location</div>
+        </div>
+        <div class="hf-meta-cell">
+            <div class="text-[11px] text-ink-muted mb-0.5">Job Type</div>
+            <div class="text-sm font-semibold text-ink truncate">@jtName</div>
+        </div>
+        <div class="hf-meta-cell">
+            <div class="text-[11px] text-ink-muted mb-0.5">Salary range</div>
+            <div class="text-sm font-semibold text-ink truncate">
+                @(Model.SalaryMin.HasValue || Model.SalaryMax.HasValue ? $"BDT {(Model.SalaryMin ?? 0):N0}–{(Model.SalaryMax ?? 0):N0}" : "Negotiable")
+            </div>
+        </div>
+        <div class="hf-meta-cell">
+            <div class="text-[11px] text-ink-muted mb-0.5">Deadline</div>
+            <div class="text-sm font-semibold text-ink">@(Model.Deadline?.ToString("dd MMM, yy") ?? "Open")</div>
+        </div>
+    </div>
+
+    <div class="hf-seg-tabs">
+        <span class="hf-seg-tab is-active">Details</span>
+        <a asp-action="Applicants" asp-route-id="@Model.Id" class="hf-seg-tab">Candidates (@applicants.Count)</a>
+        <a asp-action="Pipeline" asp-route-jobId="@Model.Id" class="hf-seg-tab">Pipeline Board</a>
+    </div>
+
+    <div class="card bg-base-100 border border-base-300 rounded-xl">
+        <div class="card-body p-5 gap-4 text-sm">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <div class="lg:col-span-2 space-y-4">
+                    <div>
+                        <h2 class="text-sm font-semibold text-ink mb-1">Description</h2>
+                        <p class="m-0 text-ink-secondary leading-relaxed">@Model.Description</p>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-semibold text-ink mb-1">Requirements</h2>
+                        <p class="m-0 text-ink-secondary leading-relaxed">@Model.Requirements</p>
+                    </div>
+                </div>
+                <div class="space-y-3 bg-[var(--hf-bg-canvas)] rounded-xl p-4 border border-base-200">
+                    <div>
+                        <div class="text-xs text-ink-muted">Assigned Hiring Manager</div>
+                        <div class="font-semibold text-ink mt-0.5">@HiringManagerCatalog.GetDisplayName(Model.HiringManagerId)</div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-ink-muted mb-1.5">Required Skills</div>
+                        @if (Model.RequiredSkillIds.Count > 0)
+                        {
+                            <div class="flex flex-wrap gap-1.5">
+                                @foreach (var skillId in Model.RequiredSkillIds)
+                                {
+                                    <span class="badge badge-sm badge-soft badge-primary">@(skillMap.TryGetValue(skillId, out var name) ? name : $"Skill #{skillId}")</span>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <span class="text-xs text-ink-muted">No required skills specified.</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

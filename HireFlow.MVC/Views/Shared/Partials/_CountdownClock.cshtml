@@ -1,0 +1,35 @@
+@model HireFlow.MVC.Models.CountdownViewModel
+
+<div class="space-y-1.5" data-hf-countdown="@Model.TargetIso">
+    @if (!string.IsNullOrWhiteSpace(Model.Label))
+    {
+        <div class="text-xs text-ink-muted font-medium">@Model.Label</div>
+    }
+    <div class="grid grid-flow-col gap-2 text-center auto-cols-max" data-hf-countdown-values>
+        <div class="flex flex-col px-2.5 py-1.5 bg-base-200 border border-base-300 rounded-box text-ink min-w-[52px]">
+            <span class="countdown font-mono text-xl font-semibold justify-center">
+                <span data-hf-cd-d style="--value:0; --digits:2;" aria-live="polite">00</span>
+            </span>
+            <span class="text-[11px] text-ink-muted">days</span>
+        </div>
+        <div class="flex flex-col px-2.5 py-1.5 bg-base-200 border border-base-300 rounded-box text-ink min-w-[52px]">
+            <span class="countdown font-mono text-xl font-semibold justify-center">
+                <span data-hf-cd-h style="--value:0; --digits:2;" aria-live="polite">00</span>
+            </span>
+            <span class="text-[11px] text-ink-muted">hours</span>
+        </div>
+        <div class="flex flex-col px-2.5 py-1.5 bg-base-200 border border-base-300 rounded-box text-ink min-w-[52px]">
+            <span class="countdown font-mono text-xl font-semibold justify-center">
+                <span data-hf-cd-m style="--value:0; --digits:2;" aria-live="polite">00</span>
+            </span>
+            <span class="text-[11px] text-ink-muted">min</span>
+        </div>
+        <div class="flex flex-col px-2.5 py-1.5 bg-base-200 border border-base-300 rounded-box text-ink min-w-[52px]">
+            <span class="countdown font-mono text-xl font-semibold justify-center">
+                <span data-hf-cd-s style="--value:0; --digits:2;" aria-live="polite">00</span>
+            </span>
+            <span class="text-[11px] text-ink-muted">sec</span>
+        </div>
+    </div>
+    <span class="badge badge-sm badge-soft badge-warning hidden" data-hf-countdown-done>Started</span>
+</div>

@@ -1,0 +1,17 @@
+@{
+    var active = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b border-base-300">
+    <div>
+        <h1 class="text-xl font-bold text-ink m-0">Admin Console</h1>
+        <p class="text-xs text-ink-secondary m-0">System-wide analytics, user RBAC, master data, and audit trail</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-1.5">
+        <a asp-action="Index" class="btn btn-xs @(active == "Index" ? "btn-primary" : "btn-ghost border border-base-300")">Analytics</a>
+        <a asp-action="Users" class="btn btn-xs @(active == "Users" ? "btn-primary" : "btn-ghost border border-base-300")">Users &amp; Roles</a>
+        <a asp-action="Departments" class="btn btn-xs @(active == "Departments" ? "btn-primary" : "btn-ghost border border-base-300")">Departments</a>
+        <a asp-action="Skills" class="btn btn-xs @(active == "Skills" ? "btn-primary" : "btn-ghost border border-base-300")">Skills</a>
+        <a asp-action="AuditLogs" class="btn btn-xs @(active == "AuditLogs" ? "btn-primary" : "btn-ghost border border-base-300")">Audit Logs</a>
+        <a asp-action="ExportReport" class="btn btn-xs btn-outline btn-primary">Export CSV</a>
+    </div>
+</div>

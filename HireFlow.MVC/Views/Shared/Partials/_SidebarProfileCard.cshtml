@@ -1,0 +1,62 @@
+@model HireFlow.MVC.Models.SidebarViewModel
+@if (string.IsNullOrWhiteSpace(Model.UserId))
+{
+    return;
+}
+
+<div class="card bg-base-100 border border-base-300">
+    <div class="card-body p-3.5 gap-2">
+        @if (Model.Profile == null || Model.Profile.Id == null)
+        {
+            <h3 class="text-base font-semibold text-ink">@(Model.Profile?.FullName ?? "Candidate")</h3>
+            <p class="text-[13px] text-ink-secondary m-0">Set up your profile to apply for roles.</p>
+            <a asp-controller="CandidateProfile" asp-action="Create" asp-route-userId="@Model.UserId" class="btn btn-sm btn-primary w-full mt-1">
+                Create Profile
+            </a>
+        }
+        else
+        {
+            var initials = string.Join("", Model.Profile.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(s => char.ToUpperInvariant(s[0])));
+            <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-3 min-w-0">
+                    <img src="@Url.Action("Photo", "CandidateProfile", new { userId = Model.UserId })"
+                         alt="@Model.Profile.FullName"
+                         class="w-14 h-14 rounded-full object-cover shrink-0 border border-base-300"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+                    <span class="w-14 h-14 rounded-full bg-primary text-primary-content text-base font-semibold items-center justify-center shrink-0 hidden">@initials</span>
+                    <div class="min-w-0">
+                        <a asp-controller="CandidateProfile" asp-action="Index" asp-route-userId="@Model.UserId"
+                           class="text-base font-semibold text-ink hover:underline block truncate">
+                            @Model.Profile.FullName
+                        </a>
+                        @if (!string.IsNullOrWhiteSpace(Model.Profile.ProfileSummary))
+                        {
+                            <div class="text-xs font-medium text-ink leading-snug mt-0.5">
+                                @Model.Profile.ProfileSummary
+                            </div>
+                        }
+                        <div class="text-[13px] text-ink-secondary truncate">
+                            @(Model.Profile.ExperienceYears == 0 ? "Fresher" : $"{Model.Profile.ExperienceYears} yrs exp")
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(Model.Profile.Address))
+                        {
+                            <div class="text-xs text-ink-muted truncate">@Model.Profile.Address</div>
+                        }
+                    </div>
+                </div>
+                <a asp-controller="CandidateProfile" asp-action="Edit" asp-route-userId="@Model.UserId"
+                   class="btn btn-ghost btn-sm text-xs main-blue shrink-0">Edit</a>
+            </div>
+
+            @if (Model.SkillNames.Count > 0)
+            {
+                <div class="flex flex-wrap gap-1.5 pt-2.5 border-t border-base-200">
+                    @foreach (var skill in Model.SkillNames)
+                    {
+                        <span class="badge badge-sm badge-soft badge-primary">@skill</span>
+                    }
+                </div>
+            }
+        }
+    </div>
+</div>

@@ -1,0 +1,127 @@
+﻿@model List<HireFlow.Common.DTOs.CandidateEvaluationDto>
+@using HireFlow.Common.DTOs
+@using HireFlow.Common.Enums
+@using HireFlow.MVC.Models
+@using System.Linq
+
+@{
+    ViewData["Title"] = "Candidate Evaluations";
+    var interviewId = ViewBag.InterviewId as int?;
+    var deptOptions = DepartmentCatalog.GetOptions(valueAsName: true);
+    var locOptions = LocationCatalog.GetAll();
+    var skillOptions = SkillCatalog.GetAll().Select(s => new SelectOptionDTO { Value = s.Name, Label = s.Name, Category = s.Category }).ToList();
+    var recOptions = new List<SelectOptionDTO>
+    {
+        new SelectOptionDTO { Value = "Strong Hire", Label = "Strong Hire", Category = "Recommendation" },
+        new SelectOptionDTO { Value = "Hire", Label = "Hire", Category = "Recommendation" },
+        new SelectOptionDTO { Value = "Hold", Label = "Hold", Category = "Recommendation" },
+        new SelectOptionDTO { Value = "Reject", Label = "Reject", Category = "Recommendation" }
+    };
+}
+
+<div class="space-y-4" data-hf-toolbar-root data-page-size="10">
+    <div class="flex items-start justify-between gap-3 flex-wrap">
+        <div>
+            <div class="flex items-center gap-2">
+                <h1 class="text-xl font-bold text-ink">Candidate Evaluations</h1>
+                <span data-hf-toolbar-count class="badge badge-sm badge-soft badge-primary font-semibold">@Model.Count</span>
+            </div>
+            <p class="text-xs text-ink-secondary m-0 mt-0.5">Compare technical, communication, problem-solving, and cultural fit scores.</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <a asp-controller="Interview" asp-action="Index" class="btn btn-sm btn-outline border-base-300 bg-base-100 h-8 min-h-8 text-xs">Interviews</a>
+            <a asp-action="Create" asp-route-interviewId="@interviewId" class="btn btn-sm btn-primary h-8 min-h-8 text-xs">+ New Evaluation</a>
+        </div>
+    </div>
+
+    <div class="flex items-center justify-between gap-2 flex-wrap overflow-visible">
+        <div class="flex items-center gap-2 flex-wrap overflow-visible">
+            <div class="relative w-52">
+                <svg class="w-3.5 h-3.5 text-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" data-hf-toolbar-search placeholder="Search candidate, job..." class="input input-sm bg-base-100 border-base-300 rounded-lg pl-8 w-full h-8 min-h-8 text-xs" autocomplete="off" />
+            </div>
+            <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "ev-dept", Placeholder = "Department", SearchPlaceholder = "Search department...", Options = deptOptions, IsMultiSelect = true, FilterGroup = "department", Compact = true })" />
+            <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "ev-loc", Placeholder = "Location", SearchPlaceholder = "Search location...", Options = locOptions, IsMultiSelect = true, FilterGroup = "location", Compact = true })" />
+            <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "ev-rec", Placeholder = "Recommendation", SearchPlaceholder = "Search recommendation...", Options = recOptions, IsMultiSelect = true, FilterGroup = "rec", Compact = true })" />
+            <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "ev-skills", Placeholder = "Skills", SearchPlaceholder = "Search skills...", Options = skillOptions, IsMultiSelect = true, FilterGroup = "skills", MatchMode = "contains", Compact = true })" />
+        </div>
+        <div class="flex items-center gap-2">
+            <select data-hf-toolbar-sort class="select select-sm bg-base-100 border-base-300 rounded-lg h-8 min-h-8 text-xs pr-7 w-auto">
+                <option value="score-desc">Sort: Score (High)</option>
+                <option value="date-desc">Sort: Newest</option>
+                <option value="name-asc">Sort: Name (A–Z)</option>
+            </select>
+            <button type="button" data-hf-toolbar-reset class="btn btn-sm btn-ghost h-8 min-h-8 px-2 text-xs text-ink-muted hover:text-error">Reset</button>
+        </div>
+    </div>
+
+    <div class="card bg-base-100 border border-base-300 rounded-xl overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="table table-sm w-full">
+                <thead>
+                    <tr class="text-[11px] font-medium text-ink-muted bg-[var(--hf-bg-canvas)] border-b border-base-200">
+                        <th class="pl-4">Candidate</th>
+                        <th>Job / Dept</th>
+                        <th>Evaluator</th>
+                        <th>Tech</th>
+                        <th>Comm</th>
+                        <th>Problem</th>
+                        <th>Culture</th>
+                        <th>Overall</th>
+                        <th>Recommendation</th>
+                        <th class="text-right pr-4">Next</th>
+                    </tr>
+                </thead>
+                <tbody data-hf-toolbar-list>
+                    @foreach (var item in Model)
+                    {
+                        var recPill = item.Recommendation switch
+                        {
+                            "Strong Hire" or "Hire" => "hf-stage-pill is-hired",
+                            "Hold" => "hf-stage-pill is-screening",
+                            _ => "hf-stage-pill is-rejected"
+                        };
+                        <tr data-hf-toolbar-item
+                            data-department="@item.DepartmentName"
+                            data-location="@item.Location"
+                            data-rec="@item.Recommendation"
+                            data-skills="@item.Skills"
+                            data-sort-score="@item.OverallScore"
+                            data-sort-date="@item.EvaluatedAt.Ticks"
+                            data-sort-name="@item.CandidateName"
+                            data-search="@($"{item.CandidateName} {item.JobTitle} {item.DepartmentName} {item.Location} {item.EvaluatorId} {item.Recommendation} {item.Skills}")"
+                            class="border-b border-base-200 hover:bg-[var(--hf-bg-canvas)]">
+                            <td class="pl-4 font-semibold text-sm text-ink">
+                                @(string.IsNullOrWhiteSpace(item.CandidateName) ? $"Interview #{item.InterviewId}" : item.CandidateName)
+                            </td>
+                            <td class="text-xs">
+                                <div class="font-medium text-ink">@item.JobTitle</div>
+                                <div class="text-[11px] text-ink-muted">@item.DepartmentName</div>
+                            </td>
+                            <td class="text-xs text-ink-secondary">@item.EvaluatorId</td>
+                            <td class="text-xs">@item.TechnicalScore</td>
+                            <td class="text-xs">@item.CommunicationScore</td>
+                            <td class="text-xs">@item.ProblemSolvingScore</td>
+                            <td class="text-xs">@item.CulturalFitScore</td>
+                            <td>
+                                <span class="inline-flex items-center gap-1 text-xs font-semibold text-ink">
+                                    <svg class="w-3.5 h-3.5 hf-star-gold" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+                                    <span>@item.OverallScore.ToString("0.00")</span>
+                                </span>
+                            </td>
+                            <td><span class="@recPill">@item.Recommendation</span></td>
+                            <td class="text-right pr-4">
+                                @if (item.JobApplicationId > 0)
+                                {
+                                    <a asp-controller="CandidateDecision" asp-action="Create" asp-route-applicationId="@item.JobApplicationId" class="btn btn-xs btn-outline border-base-300 h-7 min-h-7">Decide</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div data-hf-toolbar-empty class="hidden py-8 text-center text-sm text-ink-muted">No evaluations match your filters.</div>
+        <div data-hf-toolbar-pagination class="px-4 py-3 border-t border-base-200"></div>
+    </div>
+</div>

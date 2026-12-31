@@ -1,8 +1,50 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model HireFlow.MVC.Models.HomeFeedViewModel
+@using HireFlow.MVC.Models
+
+@{
+    ViewData["Title"] = "Home";
+    var crumbs = new BreadcrumbViewModel
+    {
+        Items = new List<BreadcrumbItem>
+        {
+            new BreadcrumbItem { Label = "Home" }
+        }
+    };
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<partial name="Partials/_Breadcrumb" model="crumbs" />
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    <section class="lg:col-span-8 space-y-3">
+        <div class="flex items-center justify-between">
+            <h1>Recommended Roles</h1>
+            <a asp-controller="Jobs" asp-action="Browse" asp-route-userId="@Model.UserId" class="btn btn-sm btn-primary">
+                Browse All
+            </a>
+        </div>
+
+        <div data-hf-feed class="space-y-3">
+            @if (Model.IsLoadingOrOffline)
+            {
+                <partial name="Partials/_SkeletonCard" model="@(new SkeletonViewModel { Variant = "list", Count = 2 })" />
+            }
+            else if (Model.RecommendedJobs.Count == 0)
+            {
+                <div class="card bg-base-100 border border-base-300">
+                    <div class="card-body p-4 text-sm text-ink-secondary">No job postings available.</div>
+                </div>
+            }
+            else
+            {
+                @foreach (var card in Model.RecommendedJobs)
+                {
+                    <partial name="Partials/_JobCard" model="card" />
+                }
+            }
+        </div>
+    </section>
+
+    <div class="lg:col-span-4">
+        @await Component.InvokeAsync("CandidateSidebar")
+    </div>
 </div>

@@ -1,0 +1,111 @@
+@model HireFlow.Common.DTOs.UpdateJobPosting
+@using HireFlow.Common.DTOs
+@using HireFlow.Common.Enums
+@using HireFlow.MVC.Models
+
+@{
+    ViewData["Title"] = "Edit Job Posting";
+    var jobId = (int)(ViewBag.JobId ?? 0);
+    var deptOptions = DepartmentCatalog.GetOptions(valueAsName: false);
+    var locOptions = (ViewBag.Locations as List<SelectOptionDTO> is { Count: > 0 } lList) ? lList : LocationCatalog.GetAll();
+    var jobTypeOptions = JobTypeCatalog.GetOptionsByEnumValue();
+    var statusOptions = JobStatusCatalog.GetOptions(valueAsName: false)
+        .Select(o => new SelectOptionDTO { Value = Enum.GetName(typeof(JobStatus), int.Parse(o.Value)) ?? o.Value, Label = o.Label, Category = o.Category })
+        .ToList();
+    var hmOptions = HiringManagerCatalog.GetOptions();
+    var skills = (ViewBag.Skills as List<SkillReadDTO> is { Count: > 0 } sList) ? sList : SkillCatalog.GetAll();
+}
+
+<div class="space-y-4 max-w-4xl">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-xl font-bold text-ink">@ViewData["Title"]</h1>
+            <p class="text-xs text-ink-secondary m-0 mt-0.5">Update posting details, required skills, and assigned hiring manager.</p>
+        </div>
+        <a asp-action="Jobs" class="btn btn-sm btn-outline border-base-300 bg-base-100 h-8 min-h-8 text-xs">Cancel</a>
+    </div>
+
+    <div class="card bg-base-100 border border-base-300 rounded-xl overflow-visible">
+        <div class="card-body p-5 overflow-visible">
+            <form asp-action="EditJob" asp-route-id="@jobId" method="post" class="hf-default-form space-y-3">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger text-sm"></div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                    <div class="md:col-span-8">
+                        <label asp-for="Title" class="form-label"></label>
+                        <input asp-for="Title" class="form-control" />
+                        <span asp-validation-for="Title" class="text-danger text-xs"></span>
+                    </div>
+                    <div class="md:col-span-4">
+                        <label class="form-label">Location</label>
+                        <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "edit-job-location", InputName = "Location", Placeholder = "Select location...", SearchPlaceholder = "Search location...", Options = locOptions, SelectedValues = string.IsNullOrWhiteSpace(Model.Location) ? new List<string>() : new List<string> { Model.Location }, IsMultiSelect = false, MenuWidthClass = "w-full" })" />
+                        <span asp-validation-for="Location" class="text-danger text-xs"></span>
+                    </div>
+                </div>
+
+                <div>
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description" rows="3" class="form-control"></textarea>
+                    <span asp-validation-for="Description" class="text-danger text-xs"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Requirements" class="form-label"></label>
+                    <textarea asp-for="Requirements" rows="3" class="form-control"></textarea>
+                    <span asp-validation-for="Requirements" class="text-danger text-xs"></span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div>
+                        <label class="form-label">Department</label>
+                        <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "edit-job-dept", InputName = "DepartmentId", Placeholder = "Select department...", SearchPlaceholder = "Search department...", Options = deptOptions, SelectedValues = new List<string> { Model.DepartmentId.ToString() }, IsMultiSelect = false, MenuWidthClass = "w-full" })" />
+                    </div>
+                    <div>
+                        <label class="form-label">Job Type</label>
+                        <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "edit-job-type", InputName = "JobType", Placeholder = "Select job type...", SearchPlaceholder = "Search job type...", Options = jobTypeOptions, SelectedValues = new List<string> { Model.JobType.ToString() }, IsMultiSelect = false, MenuWidthClass = "w-full" })" />
+                    </div>
+                    <div>
+                        <label class="form-label">Status</label>
+                        <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "edit-job-status", InputName = "Status", Placeholder = "Select status...", SearchPlaceholder = "Search status...", Options = statusOptions, SelectedValues = new List<string> { Model.Status.ToString() }, IsMultiSelect = false, MenuWidthClass = "w-full" })" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                    <div>
+                        <label asp-for="SalaryMin" class="form-label">Min Salary (BDT)</label>
+                        <input asp-for="SalaryMin" type="number" class="form-control" />
+                    </div>
+                    <div>
+                        <label asp-for="SalaryMax" class="form-label">Max Salary (BDT)</label>
+                        <input asp-for="SalaryMax" type="number" class="form-control" />
+                    </div>
+                    <div>
+                        <label asp-for="Deadline" class="form-label"></label>
+                        <partial name="Partials/_DatePicker"
+                                 model="@(new DatePickerViewModel { Id = "Deadline", Name = "Deadline", Value = Model.Deadline?.ToString("yyyy-MM-dd"), Placeholder = "Select deadline" })" />
+                    </div>
+                    <div>
+                        <label class="form-label">Hiring Manager</label>
+                        <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "edit-job-hm", InputName = "HiringManagerId", Placeholder = "Unassigned", SearchPlaceholder = "Search manager...", Options = hmOptions, SelectedValues = Model.HiringManagerId.HasValue ? new List<string> { Model.HiringManagerId.Value.ToString() } : new List<string>(), IsMultiSelect = false, MenuWidthClass = "w-full" })" />
+                    </div>
+                </div>
+
+                <fieldset>
+                    <legend>Required Skills</legend>
+                    <partial name="Partials/_SkillSelector"
+                             model="@(new SkillSelectorViewModel { Id = "edit-job-skills", InputName = "RequiredSkillIds", Skills = skills, SelectedIds = Model.RequiredSkillIds, Placeholder = "Search and select required skills..." })" />
+                </fieldset>
+
+                <div class="flex items-center gap-2 pt-2">
+                    <button type="submit" class="btn btn-sm btn-primary h-8 min-h-8 px-4 rounded-lg text-xs">Save Changes</button>
+                    <a asp-action="Jobs" class="btn btn-sm btn-outline border-base-300 h-8 min-h-8 px-4 rounded-lg text-xs">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

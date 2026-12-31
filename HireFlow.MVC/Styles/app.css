@@ -1,0 +1,7 @@
+@layer theme, base, bootstrap, components, utilities;
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: false;
+}
+@import "./theme.css";
+@import "./components.css";

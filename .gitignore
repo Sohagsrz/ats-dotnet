@@ -1,0 +1,7 @@
+﻿.vs/
+**/bin/
+**/obj/
+HireFlow.API/wwwroot/uploads/photos/*
+!HireFlow.API/wwwroot/uploads/photos/.gitignore
+HireFlow.API/wwwroot/uploads/resumes/*
+!HireFlow.API/wwwroot/uploads/resumes/.gitignore

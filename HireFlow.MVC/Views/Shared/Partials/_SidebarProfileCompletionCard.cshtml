@@ -1,0 +1,21 @@
+@model HireFlow.MVC.Models.ProfileCompletionViewModel
+
+<div class="card bg-base-100 border border-base-300">
+    <div class="card-body p-3.5 gap-2">
+        <div class="flex items-center justify-between gap-2">
+            <h3 class="text-[15px] font-semibold text-ink">Profile Completion</h3>
+            <span class="text-sm font-semibold text-success">@Model.Percentage%</span>
+        </div>
+        <progress class="progress progress-success w-full h-2" value="@Model.Percentage" max="100"></progress>
+        @if (!Model.IsComplete && Model.MissingItems.Count > 0)
+        {
+            <div class="text-xs text-ink-muted">
+                Missing: @string.Join(", ", Model.MissingItems)
+            </div>
+        }
+        else if (Model.IsComplete)
+        {
+            <div class="text-xs text-ink-secondary">Your profile is complete.</div>
+        }
+    </div>
+</div>

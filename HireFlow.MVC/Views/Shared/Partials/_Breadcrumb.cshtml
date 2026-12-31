@@ -1,0 +1,24 @@
+@model HireFlow.MVC.Models.BreadcrumbViewModel
+
+@if (Model?.Items != null && Model.Items.Count > 0)
+{
+    <div class="breadcrumbs text-sm py-0 mb-2.5 text-ink-secondary">
+        <ul>
+            @for (int i = 0; i < Model.Items.Count; i++)
+            {
+                var item = Model.Items[i];
+                var isLast = i == Model.Items.Count - 1;
+                <li>
+                    @if (!isLast && !string.IsNullOrWhiteSpace(item.Url))
+                    {
+                        <a href="@item.Url" class="text-ink-secondary hover:text-ink">@item.Label</a>
+                    }
+                    else
+                    {
+                        <span class="font-medium text-ink">@item.Label</span>
+                    }
+                </li>
+            }
+        </ul>
+    </div>
+}

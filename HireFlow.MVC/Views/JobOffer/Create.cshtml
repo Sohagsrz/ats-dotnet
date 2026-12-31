@@ -1,0 +1,70 @@
+﻿@model HireFlow.Common.DTOs.CreateJobOfferDto
+@using HireFlow.Common.DTOs
+@using HireFlow.Common.Enums
+@using HireFlow.MVC.Models
+@using System.Linq
+
+@{
+    ViewData["Title"] = "Create Job Offer";
+    var applicants = ViewBag.Applicants as List<ApplicantDTO> ?? new List<ApplicantDTO>();
+    var appOptions = applicants.Select(a => new SelectOptionDTO
+    {
+        Value = a.Id.ToString(),
+        Label = $"{a.ApplicantName} — {a.JobTitle} ({StageCatalog.GetDisplayName(a.Stage)})",
+        Category = a.DepartmentName
+    }).ToList();
+}
+
+<div class="space-y-4 max-w-3xl">
+    <div class="flex items-center justify-between">
+        <h1 class="text-xl font-bold text-ink">@ViewData["Title"]</h1>
+        <a asp-action="Index" class="btn btn-sm btn-outline border-base-300 bg-base-100 h-8 min-h-8 text-xs">Cancel</a>
+    </div>
+
+    <div class="card bg-base-100 border border-base-300 rounded-xl overflow-visible">
+        <div class="card-body p-5 overflow-visible">
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-error alert-soft text-sm mb-3">@ViewBag.Error</div>
+            }
+
+            <form asp-action="Create" method="post" class="hf-default-form space-y-3">
+                @Html.AntiForgeryToken()
+
+                <div>
+                    <label class="form-label">Candidate Application</label>
+                    @if (appOptions.Count > 0)
+                    {
+                        <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "of-create-app", InputName = "JobApplicationId", Placeholder = "Search and select candidate...", SearchPlaceholder = "Search candidate or job...", Options = appOptions, SelectedValues = Model?.JobApplicationId > 0 ? new List<string> { Model.JobApplicationId.ToString() } : new List<string>(), IsMultiSelect = false, MenuWidthClass = "w-full" })" />
+                    }
+                    else
+                    {
+                        <input asp-for="JobApplicationId" type="number" min="1" class="form-control" required />
+                    }
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                        <label asp-for="OfferedSalary" class="form-label">Offered Salary (BDT)</label>
+                        <input asp-for="OfferedSalary" type="number" step="0.01" min="0.01" class="form-control" required />
+                    </div>
+                    <div>
+                        <label asp-for="JoiningDate" class="form-label">Joining Date</label>
+                        <partial name="Partials/_DatePicker"
+                                 model="@(new DatePickerViewModel { Id = "JoiningDate", Name = "JoiningDate", Value = (Model?.JoiningDate ?? DateTime.Today.AddDays(30)).ToString("yyyy-MM-dd"), Placeholder = "Select joining date" })" />
+                    </div>
+                </div>
+
+                <div>
+                    <label asp-for="OfferTerms" class="form-label">Offer Terms</label>
+                    <textarea asp-for="OfferTerms" rows="4" class="form-control" placeholder="Benefits, probation period, working hours..."></textarea>
+                </div>
+
+                <div class="flex items-center gap-2 pt-2">
+                    <button type="submit" class="btn btn-sm btn-primary h-8 min-h-8 px-4 rounded-lg text-xs">Send Job Offer</button>
+                    <a asp-action="Index" class="btn btn-sm btn-outline border-base-300 h-8 min-h-8 px-4 rounded-lg text-xs">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

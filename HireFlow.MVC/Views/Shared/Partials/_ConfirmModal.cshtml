@@ -1,0 +1,15 @@
+<dialog id="hf-confirm-modal" class="modal modal-top">
+    <div class="modal-box hf-confirm-box glossy-blur max-w-sm mx-auto mt-14 p-4 rounded-xl">
+        <h3 id="hf-confirm-modal-title" class="text-base font-semibold text-ink m-0">Confirm Action</h3>
+        <p id="hf-confirm-modal-message" class="pt-1.5 pb-3 m-0 text-sm text-ink-secondary leading-snug">Are you sure you want to continue?</p>
+        <div class="flex justify-end gap-2">
+            <form method="dialog" class="m-0">
+                <button type="submit" class="btn btn-sm btn-outline">Cancel</button>
+            </form>
+            <button type="button" id="hf-confirm-modal-accept" class="btn btn-sm btn-error">Confirm</button>
+        </div>
+    </div>
+    <form method="dialog" class="hf-confirm-backdrop">
+        <button type="submit" aria-label="Close"></button>
+    </form>
+</dialog>

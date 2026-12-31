@@ -1,0 +1,112 @@
+/*
+ * HireFlow Shared Theme Tokens (for Applicant, Recruiter, Hiring Manager & Admin UIs)
+ * Configures both DaisyUI v5 semantic tokens and HireFlow CSS variables.
+ * Do not hardcode hex colors in Razor views.
+ */
+
+:root,
+[data-theme="hireflow"] {
+  color-scheme: light;
+
+  /* Core HireFlow Palette (Deep Emerald-Teal brand + crisp neutral surfaces) */
+  --hf-bg-canvas: #F6F8F9;
+  --hf-bg-sidebar: #F8F9FA;
+  --hf-bg-surface: #FFFFFF;
+  --hf-bg-surface-glass: rgba(255, 255, 255, 0.94);
+  --hf-bg-navbar-glass: rgba(255, 255, 255, 0.94);
+  --hf-bg-subtle: #F2F4F7;
+  --hf-border-card: #E4E7EC;
+  --hf-border-subtle: #EAECF0;
+  --hf-border-input: #D0D5DD;
+
+  --hf-text-primary: #101828;
+  --hf-text-secondary: #475467;
+  --hf-text-muted: #667085;
+  --hf-text-on-brand: #FFFFFF;
+
+  --hf-primary: #0F6E66;
+  --hf-primary-hover: #0B5650;
+  --hf-primary-soft: #E6F4F1;
+
+  --hf-success: #15803D;
+  --hf-success-hover: #166534;
+  --hf-success-soft: #E8F8EE;
+
+  --hf-danger: #BE123C;
+  --hf-danger-hover: #9F1239;
+  --hf-danger-soft: #FFE4E8;
+
+  --hf-warning: #D97706;
+  --hf-warning-soft: #FEF3C7;
+
+  --hf-star-gold: #F59E0B;
+
+  --hf-ai-violet: #6941C6;
+  --hf-ai-violet-hover: #53389E;
+  --hf-ai-violet-soft: #F4EBFF;
+
+  /* Pipeline Stage Accents */
+  --hf-stage-applied: #475467;
+  --hf-stage-applied-soft: #F2F4F7;
+  --hf-stage-screening: #D97706;
+  --hf-stage-screening-soft: #FEF6E7;
+  --hf-stage-shortlisted: #C11574;
+  --hf-stage-shortlisted-soft: #FDF2FA;
+  --hf-stage-interview: #6941C6;
+  --hf-stage-interview-soft: #F4EBFF;
+  --hf-stage-evaluated: #175CD3;
+  --hf-stage-evaluated-soft: #EFF8FF;
+  --hf-stage-offer: #0E7090;
+  --hf-stage-offer-soft: #ECFDFF;
+  --hf-stage-hired: #0F6E66;
+  --hf-stage-hired-soft: #E6F4F1;
+  --hf-stage-rejected: #BE123C;
+  --hf-stage-rejected-soft: #FFF1F3;
+
+  /* DaisyUI v5 Theme Tokens */
+  --color-base-100: var(--hf-bg-surface);
+  --color-base-200: var(--hf-bg-subtle);
+  --color-base-300: var(--hf-border-card);
+  --color-base-content: var(--hf-text-primary);
+
+  --color-primary: var(--hf-primary);
+  --color-primary-content: var(--hf-text-on-brand);
+  --color-secondary: #475467;
+  --color-secondary-content: #FFFFFF;
+  --color-accent: var(--hf-primary);
+  --color-accent-content: var(--hf-text-on-brand);
+  --color-neutral: #1D2939;
+  --color-neutral-content: #F9FAFB;
+
+  --color-info: var(--hf-primary);
+  --color-info-content: var(--hf-text-on-brand);
+  --color-success: var(--hf-success);
+  --color-success-content: var(--hf-text-on-brand);
+  --color-warning: var(--hf-warning);
+  --color-warning-content: var(--hf-text-on-brand);
+  --color-error: var(--hf-danger);
+  --color-error-content: var(--hf-text-on-brand);
+
+  --radius-selector: 0.375rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-sans: "Google Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --color-main-blue: var(--hf-primary);
+  --color-brand: var(--hf-primary);
+  --color-brand-soft: var(--hf-primary-soft);
+  --color-canvas: var(--hf-bg-canvas);
+  --color-sidebar: var(--hf-bg-sidebar);
+  --color-surface: var(--hf-bg-surface);
+  --color-subtle: var(--hf-bg-subtle);
+  --color-ink: var(--hf-text-primary);
+  --color-ink-secondary: var(--hf-text-secondary);
+  --color-ink-muted: var(--hf-text-muted);
+}

@@ -1,0 +1,31 @@
+@{
+    var successMsg = (TempData["ProfileMessage"] ?? TempData["ApplicationMessage"]) as string;
+    var errorMsg = TempData["ApplicationError"] as string;
+}
+
+@if (!string.IsNullOrWhiteSpace(successMsg) || !string.IsNullOrWhiteSpace(errorMsg))
+{
+    <div id="hf-toast-container" class="toast toast-bottom toast-end z-80 p-4 gap-2" data-hf-toast-auto-dismiss="4500">
+        @if (!string.IsNullOrWhiteSpace(successMsg))
+        {
+            <div role="status" class="alert alert-success shadow-md text-sm py-2.5 px-3.5 flex items-center gap-2.5" data-hf-toast>
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm3.7-9.3a1 1 0 0 0-1.4-1.4L9 10.6 7.7 9.3a1 1 0 0 0-1.4 1.4l2 2a1 1 0 0 0 1.4 0l4-4z" clip-rule="evenodd" />
+                </svg>
+                <span>@successMsg</span>
+                <button type="button" class="btn btn-ghost btn-xs btn-circle ml-1" data-hf-toast-close aria-label="Dismiss">&times;</button>
+            </div>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(errorMsg))
+        {
+            <div role="alert" class="alert alert-error shadow-md text-sm py-2.5 px-3.5 flex items-center gap-2.5" data-hf-toast>
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM8.7 7.3a1 1 0 0 0-1.4 1.4L8.6 10l-1.3 1.3a1 1 0 1 0 1.4 1.4L10 11.4l1.3 1.3a1 1 0 0 0 1.4-1.4L11.4 10l1.3-1.3a1 1 0 0 0-1.4-1.4L10 8.6 8.7 7.3z" clip-rule="evenodd" />
+                </svg>
+                <span>@errorMsg</span>
+                <button type="button" class="btn btn-ghost btn-xs btn-circle ml-1" data-hf-toast-close aria-label="Dismiss">&times;</button>
+            </div>
+        }
+    </div>
+}

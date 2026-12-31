@@ -1,0 +1,94 @@
+﻿@model HireFlow.Common.DTOs.CreateInterviewDto
+@using HireFlow.Common.DTOs
+@using HireFlow.Common.Enums
+@using HireFlow.MVC.Models
+@using System.Linq
+
+@{
+    ViewData["Title"] = "Schedule Interview";
+    var applicants = ViewBag.Applicants as List<ApplicantDTO> ?? new List<ApplicantDTO>();
+    var appOptions = applicants.Select(a => new SelectOptionDTO
+    {
+        Value = a.Id.ToString(),
+        Label = $"{a.ApplicantName} — {a.JobTitle} ({StageCatalog.GetDisplayName(a.Stage)})",
+        Category = a.DepartmentName
+    }).ToList();
+    var modeOptions = InterviewModeCatalog.GetOptions();
+}
+
+<div class="space-y-4 max-w-3xl">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-xl font-bold text-ink">@ViewData["Title"]</h1>
+            <p class="text-xs text-ink-secondary m-0 mt-0.5">Conflict detection automatically prevents overlapping interviewer or candidate schedules.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-sm btn-outline border-base-300 bg-base-100 h-8 min-h-8 text-xs">Cancel</a>
+    </div>
+
+    <div class="card bg-base-100 border border-base-300 rounded-xl overflow-visible">
+        <div class="card-body p-5 overflow-visible">
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-error alert-soft text-sm mb-3">@ViewBag.Error</div>
+            }
+
+            <form asp-action="Create" method="post" class="hf-default-form space-y-3">
+                @Html.AntiForgeryToken()
+
+                <div>
+                    <label class="form-label">Candidate Application</label>
+                    @if (appOptions.Count > 0)
+                    {
+                        <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "iv-create-app", InputName = "JobApplicationId", Placeholder = "Search and select candidate...", SearchPlaceholder = "Search candidate or job...", Options = appOptions, SelectedValues = Model?.JobApplicationId > 0 ? new List<string> { Model.JobApplicationId.ToString() } : new List<string>(), IsMultiSelect = false, MenuWidthClass = "w-full" })" />
+                    }
+                    else
+                    {
+                        <input asp-for="JobApplicationId" type="number" min="1" class="form-control" required />
+                    }
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                        <label asp-for="InterviewerId" class="form-label">Interviewer Name / ID</label>
+                        <input asp-for="InterviewerId" class="form-control" placeholder="e.g. Mahmudul Hasan" required />
+                    </div>
+                    <div>
+                        <label class="form-label">Mode</label>
+                        <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "iv-create-mode", InputName = "Mode", Placeholder = "Select mode...", SearchPlaceholder = "Search mode...", Options = modeOptions, SelectedValues = string.IsNullOrWhiteSpace(Model?.Mode) ? new List<string> { InterviewModeType.Online.ToString() } : new List<string> { Model.Mode }, IsMultiSelect = false, MenuWidthClass = "w-full" })" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div>
+                        <label asp-for="ScheduledDate" class="form-label">Date</label>
+                        <partial name="Partials/_DatePicker"
+                                 model="@(new DatePickerViewModel { Id = "ScheduledDate", Name = "ScheduledDate", Value = (Model?.ScheduledDate ?? DateTime.Today.AddDays(2)).ToString("yyyy-MM-dd"), Placeholder = "Select date" })" />
+                    </div>
+                    <div>
+                        <label for="StartTime" class="form-label">Start Time</label>
+                        <input id="StartTime" name="StartTime" type="time" class="form-control" value="@(Model?.StartTime.ToString(@"hh\:mm") ?? "10:00")" required />
+                    </div>
+                    <div>
+                        <label for="EndTime" class="form-label">End Time</label>
+                        <input id="EndTime" name="EndTime" type="time" class="form-control" value="@(Model?.EndTime.ToString(@"hh\:mm") ?? "11:00")" required />
+                    </div>
+                </div>
+
+                <div>
+                    <label asp-for="MeetingLinkOrLocation" class="form-label">Meeting Link / Location</label>
+                    <input asp-for="MeetingLinkOrLocation" class="form-control" placeholder="https://meet.google.com/... or Office room" />
+                </div>
+
+                <div>
+                    <label asp-for="Notes" class="form-label">Notes</label>
+                    <textarea asp-for="Notes" rows="3" class="form-control"></textarea>
+                </div>
+
+                <div class="flex items-center gap-2 pt-2">
+                    <button type="submit" class="btn btn-sm btn-primary h-8 min-h-8 px-4 rounded-lg text-xs">Schedule Interview</button>
+                    <a asp-action="Index" class="btn btn-sm btn-outline border-base-300 h-8 min-h-8 px-4 rounded-lg text-xs">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

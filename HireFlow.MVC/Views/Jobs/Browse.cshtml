@@ -1,0 +1,95 @@
+@model List<HireFlow.Common.DTOs.JobPostingReadDTO>
+@using HireFlow.Common.DTOs
+@using HireFlow.Common.Enums
+@using HireFlow.MVC.Models
+@using System.Linq
+
+@{
+    ViewData["Title"] = "Jobs";
+    var userId = ViewBag.UserId as string;
+    var deptOptions = DepartmentCatalog.GetOptions(valueAsName: true);
+    var locOptions = (ViewBag.Locations as List<SelectOptionDTO> is { Count: > 0 } lList) ? lList : LocationCatalog.GetAll();
+    var jobTypeOptions = (ViewBag.JobTypes as List<SelectOptionDTO> is { Count: > 0 } jtList) ? jtList : JobTypeCatalog.GetOptions(valueAsName: true);
+    var skillOptions = ((ViewBag.Skills as List<SkillReadDTO> is { Count: > 0 } sList) ? sList : SkillCatalog.GetAll())
+        .Select(s => new SelectOptionDTO { Value = s.Name, Label = s.Name, Category = s.Category })
+        .ToList();
+
+    var crumbs = new BreadcrumbViewModel
+    {
+        Items = new List<BreadcrumbItem>
+        {
+            new BreadcrumbItem { Label = "Home", Url = Url.Action("Index", "Home", new { userId }) },
+            new BreadcrumbItem { Label = "Jobs" }
+        }
+    };
+}
+
+<partial name="Partials/_Breadcrumb" model="crumbs" />
+
+<section class="space-y-4" data-hf-toolbar-root data-page-size="6">
+    <div class="flex items-center justify-between gap-3 flex-wrap">
+        <div class="flex items-center gap-2.5">
+            <h1 class="text-xl font-bold text-ink">Open Positions</h1>
+            <span data-hf-toolbar-count class="badge badge-sm badge-soft badge-primary font-semibold">@Model.Count</span>
+        </div>
+    </div>
+
+    <!-- Horizontal Search, Searchable Dropdowns & Sort Bar -->
+    <div class="card bg-base-100 border border-base-300 rounded-xl p-3 overflow-visible">
+        <div class="flex items-center justify-between gap-2 flex-wrap overflow-visible">
+            <div class="flex items-center gap-2 flex-wrap overflow-visible flex-1 min-w-0">
+                <div class="relative w-full sm:w-60">
+                    <svg class="w-3.5 h-3.5 text-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input type="text"
+                           data-hf-toolbar-search
+                           value="@(ViewBag.Search as string)"
+                           placeholder="Search jobs, skills, location..."
+                           class="input input-sm bg-base-100 border-base-300 rounded-lg pl-8 w-full h-8 min-h-8 text-xs"
+                           autocomplete="off" />
+                </div>
+
+                <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "jb-dept", Placeholder = "Department", SearchPlaceholder = "Search department...", Options = deptOptions, IsMultiSelect = true, FilterGroup = "department", Compact = true })" />
+                <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "jb-loc", Placeholder = "Location", SearchPlaceholder = "Search location...", Options = locOptions, SelectedValues = !string.IsNullOrWhiteSpace(ViewBag.Location as string) ? new List<string> { (string)ViewBag.Location } : new List<string>(), IsMultiSelect = true, FilterGroup = "location", Compact = true })" />
+                <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "jb-type", Placeholder = "Job Type", SearchPlaceholder = "Search job type...", Options = jobTypeOptions, SelectedValues = !string.IsNullOrWhiteSpace(ViewBag.JobType as string) ? new List<string> { (string)ViewBag.JobType } : new List<string>(), IsMultiSelect = true, FilterGroup = "jobtype", Compact = true })" />
+                <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "jb-skills", Placeholder = "Skills", SearchPlaceholder = "Search skills...", Options = skillOptions, IsMultiSelect = true, FilterGroup = "skills", MatchMode = "contains", Compact = true })" />
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <select data-hf-toolbar-sort class="select select-sm bg-base-100 border-base-300 rounded-lg h-8 min-h-8 text-xs pr-7 w-auto" aria-label="Sort jobs">
+                    <option value="date-desc">Sort: Newest</option>
+                    <option value="salary-desc">Sort: Salary (High)</option>
+                    <option value="deadline-asc">Sort: Deadline (Soonest)</option>
+                    <option value="title-asc">Sort: Title (A–Z)</option>
+                </select>
+                <button type="button" data-hf-toolbar-reset class="btn btn-sm btn-ghost h-8 min-h-8 px-2 text-xs text-ink-muted hover:text-error">Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <div data-hf-toolbar-list data-hf-feed class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        @foreach (var job in Model)
+        {
+            var skillNames = string.Join(",", job.RequiredSkills.Select(s => s.SkillName));
+            <div data-hf-toolbar-item
+                 data-search="@($"{job.Title} {job.Description} {job.DepartmentName} {job.Location} {job.JobType} {skillNames}")"
+                 data-department="@job.DepartmentName"
+                 data-location="@job.Location"
+                 data-jobtype="@job.JobType"
+                 data-skills="@skillNames"
+                 data-sort-date="@job.CreatedAt.Ticks"
+                 data-sort-salary="@job.SalaryMax"
+                 data-sort-deadline="@job.Deadline.Ticks"
+                 data-sort-title="@job.Title">
+                <partial name="Partials/_JobCard" model="@(new JobCardViewModel { Job = job, UserId = userId })" />
+            </div>
+        }
+    </div>
+
+    <div data-hf-toolbar-empty class="hidden card bg-base-100 border border-base-300 rounded-xl">
+        <div class="card-body p-6 text-center text-sm text-ink-secondary">
+            No roles matched your search or filters.
+        </div>
+    </div>
+
+    <div data-hf-toolbar-pagination class="pt-2"></div>
+</section>

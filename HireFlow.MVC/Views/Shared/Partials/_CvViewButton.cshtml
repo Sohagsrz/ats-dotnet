@@ -1,0 +1,14 @@
+@model HireFlow.MVC.Models.CvViewButtonViewModel
+
+<button type="button"
+        data-hf-cv-view
+        data-hf-cv-url="@Model.Url"
+        data-hf-cv-title="@(Model.FileName ?? "Document")"
+        class="@Model.CssClass gap-1.5"
+        title="View @(Model.FileName ?? Model.Label)">
+    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2.06 12.35a1 1 0 0 1 0-.7C3.42 7.5 7.36 4.5 12 4.5s8.58 3 9.94 7.15a1 1 0 0 1 0 .7C20.58 16.5 16.64 19.5 12 19.5s-8.58-3-9.94-7.15Z" />
+        <circle cx="12" cy="12" r="3" />
+    </svg>
+    <span>@Model.Label</span>
+</button>

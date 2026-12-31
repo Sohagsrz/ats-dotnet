@@ -1,0 +1,8 @@
+@model List<HireFlow.Common.DTOs.ApplicantDTO>
+
+@{
+    ViewData["Title"] = "Recruitment Pipeline";
+    ViewBag.DefaultPipelineView = "kanban";
+}
+
+<partial name="_PipelineWorkspace" model="Model" />

@@ -1,0 +1,20 @@
+{
+  "FileStorage": {
+    "BaseRootPath": "../HireFlow.API/wwwroot",
+    "TimestampFormat": "yyyyMMdd_HHmmss",
+    "Categories": {
+      "Resume": {
+        "SubFolder": "uploads/resumes",
+        "FilePrefix": "cv",
+        "MaxSizeInMb": 5,
+        "AllowedExtensions": [ ".pdf" ]
+      },
+      "ProfilePhoto": {
+        "SubFolder": "uploads/photos",
+        "FilePrefix": "profilephoto",
+        "MaxSizeInMb": 2,
+        "AllowedExtensions": [ ".jpg", ".jpeg", ".png" ]
+      }
+    }
+  }
+}

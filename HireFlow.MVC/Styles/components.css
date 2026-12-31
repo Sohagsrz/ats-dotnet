@@ -1,0 +1,677 @@
+/*
+ * HireFlow Compact Layout & Bootstrap-Coexistence Helpers
+ * Uses native device font and DaisyUI components.
+ */
+
+@layer components {
+  body.hf-body {
+    background-color: var(--hf-bg-canvas);
+    color: var(--hf-text-primary);
+    font-family: "Google Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  /* Professional LinkedIn-scale headings */
+  body.hf-body h1 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.3;
+    margin: 0;
+  }
+
+  body.hf-body h2 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.35;
+    margin: 0;
+  }
+
+  body.hf-body h3,
+  body.hf-body h4 {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.35;
+    margin: 0;
+  }
+
+  /* Prevent Bootstrap reboot from adding list padding/margins or underline inside DaisyUI components */
+  .timeline,
+  .steps,
+  .breadcrumbs > ul,
+  .breadcrumbs > ol,
+  .menu {
+    list-style: none;
+    margin: 0;
+    padding-left: 0;
+  }
+
+  /* Clean DaisyUI-themed horizontal & vertical steps (immune to Bootstrap/layer conflicts) */
+  .hf-steps-horizontal {
+    display: flex;
+    width: 100%;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .hf-steps-horizontal .hf-step {
+    position: relative;
+    flex: 1 1 0%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    min-width: 0;
+  }
+
+  .hf-steps-horizontal .hf-step::before {
+    content: "";
+    position: absolute;
+    top: 11px;
+    right: 50%;
+    width: 100%;
+    height: 3px;
+    background-color: var(--color-base-300);
+    z-index: 0;
+  }
+
+  .hf-steps-horizontal .hf-step:first-child::before {
+    display: none;
+  }
+
+  .hf-steps-horizontal .hf-step.step-success::before,
+  .hf-steps-horizontal .hf-step.step-primary::before {
+    background-color: var(--color-success);
+  }
+
+  .hf-steps-horizontal .hf-step-dot {
+    position: relative;
+    z-index: 1;
+    width: 24px;
+    height: 24px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    background-color: var(--color-base-100);
+    border: 2px solid var(--color-base-300);
+    color: var(--hf-text-muted);
+    margin-bottom: 6px;
+  }
+
+  .hf-steps-horizontal .hf-step-label {
+    font-size: 0.75rem;
+    line-height: 1.25;
+    padding: 0 2px;
+    word-break: break-word;
+  }
+
+  .hf-steps-vertical {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .hf-steps-vertical .hf-step {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding-bottom: 12px;
+  }
+
+  .hf-steps-vertical .hf-step:last-child {
+    padding-bottom: 0;
+  }
+
+  .hf-steps-vertical .hf-step::before {
+    content: "";
+    position: absolute;
+    left: 10px;
+    top: 20px;
+    bottom: 0;
+    width: 2px;
+    background-color: var(--color-base-300);
+    z-index: 0;
+  }
+
+  .hf-steps-vertical .hf-step:last-child::before {
+    display: none;
+  }
+
+  .hf-steps-vertical .hf-step.step-success::before {
+    background-color: var(--color-success);
+  }
+
+  .hf-steps-vertical .hf-step-dot {
+    position: relative;
+    z-index: 1;
+    width: 22px;
+    height: 22px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 0.68rem;
+    font-weight: 700;
+    background-color: var(--color-base-100);
+    border: 2px solid var(--color-base-300);
+    color: var(--hf-text-muted);
+  }
+
+  .hf-steps-vertical .hf-step-label {
+    font-size: 0.8125rem;
+    line-height: 22px;
+  }
+
+  .hf-step.step-success .hf-step-dot {
+    background-color: var(--color-success);
+    border-color: var(--color-success);
+    color: var(--color-success-content);
+  }
+
+  .hf-step.step-primary .hf-step-dot {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-primary-content);
+    box-shadow: 0 0 0 3px var(--hf-primary-soft);
+  }
+
+  .timeline hr {
+    margin: 0;
+    opacity: 1;
+  }
+
+  .tab,
+  .btn,
+  .menu a,
+  .breadcrumbs a {
+    text-decoration: none;
+  }
+
+  /* Default Bootstrap form sizing */
+  .hf-default-form .form-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-bottom: 0.3rem;
+    color: var(--hf-text-primary);
+  }
+
+  .hf-default-form .form-control,
+  .hf-default-form .form-select {
+    font-size: 0.875rem;
+    padding: 0.35rem 0.6rem;
+  }
+
+  .hf-default-form fieldset {
+    border: 1px solid var(--hf-border-subtle);
+    border-radius: 0.5rem;
+    padding: 0.65rem 0.8rem;
+  }
+
+  .hf-default-form legend {
+    float: none;
+    width: auto;
+    padding: 0 0.4rem;
+    margin-bottom: 0.35rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--hf-text-primary);
+  }
+}
+
+.main-blue { color: var(--hf-primary) !important; }
+.bg-main-blue { background-color: var(--hf-primary) !important; }
+
+.btn-ai-violet {
+  --btn-fg: var(--hf-ai-violet);
+  color: var(--hf-ai-violet) !important;
+}
+
+.btn-ai-violet:hover:not(:disabled) {
+  --btn-fg: var(--hf-ai-violet-hover);
+  color: var(--hf-ai-violet-hover) !important;
+}
+
+.btn-ai-violet:disabled {
+  color: var(--hf-ai-violet) !important;
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.text-ai-violet { color: var(--hf-ai-violet) !important; }
+.stroke-ai-violet { stroke: var(--hf-ai-violet); }
+
+/* Reusable glossy frosted glass utility (navbar, dropdowns, slide-over sidebar) */
+.glossy-blur {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.60) 100%
+  ) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 8px 24px -8px rgba(15, 23, 42, 0.16);
+}
+
+.hf-navbar {
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 1px solid var(--hf-border-card);
+}
+
+.hf-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 3.25rem;
+  padding: 0 0.5rem;
+  font-size: 0.84375rem;
+  font-weight: 500;
+  color: var(--hf-text-secondary);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.hf-nav-link:hover {
+  color: var(--hf-text-primary);
+}
+
+.hf-nav-link.is-active {
+  color: var(--hf-primary);
+  font-weight: 600;
+  border-bottom-color: var(--hf-primary);
+}
+
+/* Recruiter / Hiring Manager Left Sidebar Workspace Shell */
+.hf-workspace-shell {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--hf-bg-canvas);
+}
+
+.hf-sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background-color: var(--hf-bg-sidebar);
+  border-right: 1px solid var(--hf-border-card);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.hf-sidebar-section-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--hf-text-muted);
+  padding: 0 0.65rem;
+  margin-bottom: 0.25rem;
+}
+
+.hf-sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.425rem 0.65rem;
+  border-radius: 0.5rem;
+  font-size: 0.84375rem;
+  font-weight: 500;
+  color: var(--hf-text-secondary);
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.hf-sidebar-link:hover {
+  background-color: var(--hf-bg-subtle);
+  color: var(--hf-text-primary);
+}
+
+.hf-sidebar-link.is-active {
+  background-color: var(--hf-primary-soft);
+  color: var(--hf-primary);
+  font-weight: 600;
+}
+
+.hf-sidebar-logo-badge {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  background-color: var(--hf-primary);
+  color: var(--hf-text-on-brand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Segmented Tabs (Details | Candidates) */
+.hf-seg-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.2rem;
+  border-radius: 0.625rem;
+  background-color: var(--hf-bg-subtle);
+  border: 1px solid var(--hf-border-subtle);
+}
+
+.hf-seg-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 0.45rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--hf-text-secondary);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.hf-seg-tab:hover {
+  color: var(--hf-text-primary);
+}
+
+.hf-seg-tab.is-active {
+  background-color: var(--hf-bg-surface);
+  color: var(--hf-text-primary);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+}
+
+/* Underline Stage Sub-Tabs (All | Shortlisted | Screened | ...) */
+.hf-subtab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--hf-text-muted);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.hf-subtab:hover {
+  color: var(--hf-text-primary);
+}
+
+.hf-subtab.is-active {
+  color: var(--hf-primary);
+  font-weight: 600;
+  border-bottom-color: var(--hf-primary);
+}
+
+/* View Switcher Buttons (Table / Kanban) */
+.hf-view-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--hf-border-card);
+  background-color: var(--hf-bg-surface);
+  color: var(--hf-text-secondary);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.hf-view-btn:hover {
+  color: var(--hf-text-primary);
+  background-color: var(--hf-bg-subtle);
+}
+
+.hf-view-btn.is-active {
+  border-color: var(--hf-primary);
+  color: var(--hf-primary);
+  background-color: var(--hf-primary-soft);
+}
+
+/* 6-Column Divided Metadata Strip */
+.hf-meta-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background-color: var(--hf-bg-surface);
+  border: 1px solid var(--hf-border-card);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .hf-meta-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .hf-meta-strip {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.hf-meta-cell {
+  padding: 0.7rem 0.9rem;
+  border-right: 1px solid var(--hf-border-subtle);
+  border-bottom: 1px solid var(--hf-border-subtle);
+  min-width: 0;
+}
+
+@media (min-width: 1200px) {
+  .hf-meta-cell {
+    border-bottom: 0;
+  }
+  .hf-meta-cell:last-child {
+    border-right: 0;
+  }
+}
+
+.hf-star-gold {
+  color: var(--hf-star-gold);
+}
+
+/* Stage Dots, Column Headers, and Table Pills */
+.hf-stage-dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.hf-stage-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.hf-stage-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.hf-stage-header.is-applied { color: var(--hf-stage-applied); }
+.hf-stage-dot.is-applied { background-color: var(--hf-stage-applied); }
+.hf-stage-pill.is-applied { color: var(--hf-stage-applied); background-color: var(--hf-stage-applied-soft); }
+
+.hf-stage-header.is-screening { color: var(--hf-stage-screening); }
+.hf-stage-dot.is-screening { background-color: var(--hf-stage-screening); }
+.hf-stage-pill.is-screening { color: var(--hf-stage-screening); background-color: var(--hf-stage-screening-soft); }
+
+.hf-stage-header.is-shortlisted { color: var(--hf-stage-shortlisted); }
+.hf-stage-dot.is-shortlisted { background-color: var(--hf-stage-shortlisted); }
+.hf-stage-pill.is-shortlisted { color: var(--hf-stage-shortlisted); background-color: var(--hf-stage-shortlisted-soft); }
+
+.hf-stage-header.is-interview { color: var(--hf-stage-interview); }
+.hf-stage-dot.is-interview { background-color: var(--hf-stage-interview); }
+.hf-stage-pill.is-interview { color: var(--hf-stage-interview); background-color: var(--hf-stage-interview-soft); }
+
+.hf-stage-header.is-evaluated { color: var(--hf-stage-evaluated); }
+.hf-stage-dot.is-evaluated { background-color: var(--hf-stage-evaluated); }
+.hf-stage-pill.is-evaluated { color: var(--hf-stage-evaluated); background-color: var(--hf-stage-evaluated-soft); }
+
+.hf-stage-header.is-offer { color: var(--hf-stage-offer); }
+.hf-stage-dot.is-offer { background-color: var(--hf-stage-offer); }
+.hf-stage-pill.is-offer { color: var(--hf-stage-offer); background-color: var(--hf-stage-offer-soft); }
+
+.hf-stage-header.is-hired { color: var(--hf-stage-hired); }
+.hf-stage-dot.is-hired { background-color: var(--hf-stage-hired); }
+.hf-stage-pill.is-hired { color: var(--hf-stage-hired); background-color: var(--hf-stage-hired-soft); }
+
+.hf-stage-header.is-rejected { color: var(--hf-stage-rejected); }
+.hf-stage-dot.is-rejected { background-color: var(--hf-stage-rejected); }
+.hf-stage-pill.is-rejected { color: var(--hf-stage-rejected); background-color: var(--hf-stage-rejected-soft); }
+
+/* Kanban drag-and-drop board helpers */
+.hf-kanban-col {
+  min-width: 260px;
+  max-width: 280px;
+  flex: 1 0 260px;
+  background-color: var(--hf-bg-subtle);
+  border: 1px solid var(--hf-border-subtle);
+  border-radius: 1rem;
+}
+
+.hf-kanban-dropzone {
+  min-height: 220px;
+  border: 1.5px dashed transparent;
+  border-radius: 0.75rem;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.hf-kanban-dropzone.is-drag-over {
+  border-color: var(--hf-primary);
+  background-color: var(--hf-primary-soft);
+}
+
+.hf-kanban-card.is-dragging {
+  opacity: 0.5;
+  transform: rotate(1deg);
+}
+
+/* DaisyUI filter accordion styling */
+.hf-filter-section > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.hf-filter-section > summary::-webkit-details-marker {
+  display: none;
+}
+
+.hf-filter-section[open] .hf-filter-chevron {
+  transform: rotate(180deg);
+}
+
+.hf-dropdown-glass {
+  border-radius: var(--radius-box);
+}
+
+/* Reusable right-side slide-over drawer */
+.hf-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(15, 23, 42, 0.16);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hf-drawer-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.hf-drawer-panel {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 70;
+  width: min(390px, calc(100vw - 24px));
+  display: flex;
+  flex-direction: column;
+  border-radius: 1rem;
+  transform: translateX(calc(100% + 24px));
+  transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+.hf-drawer-panel.is-open {
+  transform: translateX(0);
+}
+
+/* Confirmation dialog backdrop (avoids Bootstrap .modal-backdrop solid black conflict) */
+#hf-confirm-modal {
+  background: transparent;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+#hf-confirm-modal::backdrop {
+  background: rgba(15, 23, 42, 0.16);
+  backdrop-filter: blur(3px);
+}
+
+#hf-confirm-modal .hf-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: transparent;
+}
+
+#hf-confirm-modal .hf-confirm-backdrop button {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+
+#hf-confirm-modal[open] .hf-confirm-box {
+  animation: hfModalSlideDown 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes hfModalSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

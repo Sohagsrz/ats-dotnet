@@ -1,0 +1,10 @@
+@model List<HireFlow.Common.DTOs.ApplicantDTO>
+@using HireFlow.Common.DTOs
+
+@{
+    var job = ViewBag.Job as JobPostingDTO;
+    ViewData["Title"] = $"Applicants - {job?.Title ?? "Job"}";
+    ViewBag.DefaultPipelineView = "table";
+}
+
+<partial name="_PipelineWorkspace" model="Model" />

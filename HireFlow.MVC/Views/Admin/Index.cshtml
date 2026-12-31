@@ -1,0 +1,89 @@
+@model HireFlow.Common.DTOs.Admin.AdminAnalyticsDTO
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Admin Analytics";
+    var labelsJson = JsonSerializer.Serialize(Model.PipelineFunnel.Select(x => x.Stage));
+    var countsJson = JsonSerializer.Serialize(Model.PipelineFunnel.Select(x => x.Count));
+}
+
+<partial name="_AdminNav" />
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="card bg-base-100 border border-base-300 shadow-xs">
+        <div class="card-body p-4">
+            <span class="text-xs text-ink-secondary">Total Jobs (Open)</span>
+            <span class="text-2xl font-bold text-ink">@Model.TotalJobs <span class="text-sm font-normal text-primary">(@Model.OpenJobs open)</span></span>
+        </div>
+    </div>
+    <div class="card bg-base-100 border border-base-300 shadow-xs">
+        <div class="card-body p-4">
+            <span class="text-xs text-ink-secondary">Total Applications</span>
+            <span class="text-2xl font-bold text-ink">@Model.TotalApplications</span>
+        </div>
+    </div>
+    <div class="card bg-base-100 border border-base-300 shadow-xs">
+        <div class="card-body p-4">
+            <span class="text-xs text-ink-secondary">Shortlist Rate</span>
+            <span class="text-2xl font-bold text-ink">@Model.ShortlistRate% <span class="text-sm font-normal text-ink-muted">(@Model.ShortlistedCount)</span></span>
+        </div>
+    </div>
+    <div class="card bg-base-100 border border-base-300 shadow-xs">
+        <div class="card-body p-4">
+            <span class="text-xs text-ink-secondary">Hired / Active Users</span>
+            <span class="text-2xl font-bold text-ink">@Model.HiredCount <span class="text-sm font-normal text-ink-muted">hired · @Model.ActiveUsers/@Model.TotalUsers users</span></span>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <div class="card bg-base-100 border border-base-300 shadow-xs lg:col-span-2">
+        <div class="card-body p-5">
+            <h2 class="text-sm font-semibold text-ink mb-3">Pipeline Funnel</h2>
+            <div class="h-64">
+                <canvas id="pipelineFunnelChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="card bg-base-100 border border-base-300 shadow-xs">
+        <div class="card-body p-5">
+            <h2 class="text-sm font-semibold text-ink mb-3">Stage Breakdown</h2>
+            <div class="space-y-2">
+                @foreach (var item in Model.PipelineFunnel)
+                {
+                    <div class="flex items-center justify-between text-xs py-1.5 border-b border-base-200 last:border-0">
+                        <span class="font-medium text-ink">@item.Stage</span>
+                        <span class="badge badge-sm badge-ghost">@item.Count</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const ctx = document.getElementById('pipelineFunnelChart');
+        if (ctx) {
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: @Html.Raw(labelsJson),
+                    datasets: [{
+                        label: 'Candidates',
+                        data: @Html.Raw(countsJson),
+                        backgroundColor: '#2563eb',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                }
+            });
+        }
+    </script>
+}

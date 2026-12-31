@@ -1,0 +1,142 @@
+@model HireFlow.Common.DTOs.DashboardDTO
+@using HireFlow.Common.DTOs
+@using HireFlow.Common.Enums
+@using HireFlow.MVC.Models
+
+@{
+    ViewData["Title"] = "Recruiter Dashboard";
+    var jobs = ViewBag.AllJobs as List<JobPostingDTO> ?? ViewBag.RecentJobs as List<JobPostingDTO> ?? new List<JobPostingDTO>();
+    var deptOptions = DepartmentCatalog.GetOptions(valueAsName: true);
+    var locOptions = (ViewBag.Locations as List<SelectOptionDTO> is { Count: > 0 } lList) ? lList : LocationCatalog.GetAll();
+    var jobTypeOptions = (ViewBag.JobTypes as List<SelectOptionDTO> is { Count: > 0 } jtList) ? jtList : JobTypeCatalog.GetOptions(valueAsName: true);
+    var statusOptions = JobStatusCatalog.GetOptions(valueAsName: true);
+}
+
+<div class="space-y-4">
+    <div class="flex items-start justify-between gap-3 flex-wrap">
+        <div>
+            <h1 class="text-xl font-bold text-ink">Recruiter Dashboard</h1>
+            <p class="text-xs text-ink-secondary m-0 mt-0.5">Manage job postings, screen candidates, and track your recruitment pipeline.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+            <a asp-action="Pipeline" class="btn btn-sm btn-outline border-base-300 bg-base-100 h-8 min-h-8 rounded-lg text-xs">View Pipeline</a>
+            <a asp-action="Jobs" class="btn btn-sm btn-outline border-base-300 bg-base-100 h-8 min-h-8 rounded-lg text-xs">Manage Jobs</a>
+            <a asp-action="CreateJob" class="btn btn-sm btn-primary h-8 min-h-8 rounded-lg text-xs">+ Create Job</a>
+        </div>
+    </div>
+
+    <!-- Divided KPI Summary Strip -->
+    <div class="hf-meta-strip" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));">
+        <div class="hf-meta-cell">
+            <div class="text-[11px] text-ink-muted mb-0.5">Active Jobs</div>
+            <div class="text-2xl font-bold text-ink">@Model.ActiveJobsCount</div>
+        </div>
+        <div class="hf-meta-cell">
+            <div class="text-[11px] text-ink-muted mb-0.5">New Applications</div>
+            <div class="text-2xl font-bold text-primary">@Model.NewApplicationsCount</div>
+        </div>
+        <div class="hf-meta-cell">
+            <div class="text-[11px] text-ink-muted mb-0.5">Pending Screening</div>
+            <div class="text-2xl font-bold text-warning">@Model.PendingScreeningCount</div>
+        </div>
+        <div class="hf-meta-cell">
+            <div class="text-[11px] text-ink-muted mb-0.5">Shortlisted</div>
+            <div class="text-2xl font-bold text-success">@Model.ShortlistedCount</div>
+        </div>
+    </div>
+
+    <!-- Job Postings Table with Horizontal Search, SearchSelect Filters & Sort -->
+    <div data-hf-toolbar-root data-page-size="8" class="space-y-3">
+        <div class="flex items-center justify-between gap-2.5 flex-wrap overflow-visible">
+            <div class="flex items-center gap-2">
+                <h2 class="text-sm font-semibold text-ink">Job Postings</h2>
+                <span data-hf-toolbar-count class="badge badge-xs badge-soft badge-primary font-semibold">@jobs.Count</span>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap overflow-visible">
+                <div class="relative w-48 sm:w-56">
+                    <svg class="w-3.5 h-3.5 text-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input type="text" data-hf-toolbar-search placeholder="Search job title, location..." class="input input-sm bg-base-100 border-base-300 rounded-lg pl-8 w-full h-8 min-h-8 text-xs" autocomplete="off" />
+                </div>
+
+                <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "rd-dept", Placeholder = "Department", SearchPlaceholder = "Search department...", Options = deptOptions, IsMultiSelect = true, FilterGroup = "department", Compact = true })" />
+                <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "rd-loc", Placeholder = "Location", SearchPlaceholder = "Search location...", Options = locOptions, IsMultiSelect = true, FilterGroup = "location", Compact = true })" />
+                <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "rd-type", Placeholder = "Job Type", SearchPlaceholder = "Search job type...", Options = jobTypeOptions, IsMultiSelect = true, FilterGroup = "jobtype", Compact = true })" />
+                <partial name="Partials/_SearchSelect" model="@(new SearchSelectViewModel { Id = "rd-status", Placeholder = "Status", SearchPlaceholder = "Search status...", Options = statusOptions, IsMultiSelect = true, FilterGroup = "status", Compact = true })" />
+
+                <select data-hf-toolbar-sort class="select select-sm bg-base-100 border-base-300 rounded-lg h-8 min-h-8 text-xs pr-7 w-auto" aria-label="Sort jobs">
+                    <option value="date-desc">Sort: Newest</option>
+                    <option value="salary-desc">Sort: Salary (High)</option>
+                    <option value="title-asc">Sort: Title (A–Z)</option>
+                </select>
+
+                <button type="button" data-hf-toolbar-reset class="btn btn-sm btn-ghost h-8 min-h-8 px-2 text-xs text-ink-muted hover:text-error">Reset</button>
+            </div>
+        </div>
+
+        <div class="card bg-base-100 border border-base-300 rounded-xl overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="table table-sm w-full">
+                    <thead>
+                        <tr class="text-[11px] font-medium text-ink-muted bg-[var(--hf-bg-canvas)] border-b border-base-200">
+                            <th class="pl-4">Job Title</th>
+                            <th>Department</th>
+                            <th>Location</th>
+                            <th>Job Type</th>
+                            <th>Salary (BDT)</th>
+                            <th>Status</th>
+                            <th>Deadline</th>
+                            <th class="text-right pr-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody data-hf-toolbar-list>
+                        @foreach (var job in jobs)
+                        {
+                            var deptName = DepartmentCatalog.GetName(job.DepartmentId);
+                            var jtName = JobTypeCatalog.GetDisplayName(job.JobType);
+                            var stName = JobStatusCatalog.GetDisplayName(job.Status);
+                            var badgeClass = job.Status switch
+                            {
+                                JobStatus.Active => "badge-soft badge-success",
+                                JobStatus.Closed => "badge-soft badge-warning",
+                                JobStatus.Archived => "badge-ghost",
+                                _ => "badge-soft badge-primary"
+                            };
+                            <tr data-hf-toolbar-item
+                                data-department="@deptName"
+                                data-location="@job.Location"
+                                data-jobtype="@jtName"
+                                data-status="@stName"
+                                data-sort-date="@job.CreatedAt.Ticks"
+                                data-sort-salary="@(job.SalaryMax ?? 0)"
+                                data-sort-title="@job.Title"
+                                data-search="@($"{job.Title} {deptName} {job.Location} {jtName} {stName}")"
+                                class="border-b border-base-200 hover:bg-[var(--hf-bg-canvas)] transition-colors">
+                                <td class="pl-4">
+                                    <a asp-action="JobDetails" asp-route-id="@job.Id" class="font-semibold text-sm text-ink hover:text-primary no-underline">@job.Title</a>
+                                </td>
+                                <td class="text-xs text-ink-secondary">@deptName</td>
+                                <td class="text-xs text-ink-secondary">@job.Location</td>
+                                <td class="text-xs text-ink-secondary">@jtName</td>
+                                <td class="text-xs font-medium text-ink whitespace-nowrap">
+                                    @(job.SalaryMin.HasValue || job.SalaryMax.HasValue ? $"BDT {(job.SalaryMin ?? 0):N0}–{(job.SalaryMax ?? 0):N0}" : "Negotiable")
+                                </td>
+                                <td><span class="badge badge-xs @badgeClass font-semibold py-2 px-2">@stName</span></td>
+                                <td class="text-xs text-ink-muted whitespace-nowrap">@(job.Deadline?.ToString("dd MMM, yy") ?? "-")</td>
+                                <td class="text-right pr-4">
+                                    <div class="inline-flex items-center gap-1">
+                                        <a asp-action="Applicants" asp-route-id="@job.Id" class="btn btn-xs btn-primary h-7 min-h-7">Applicants</a>
+                                        <a asp-action="Pipeline" asp-route-jobId="@job.Id" class="btn btn-xs btn-outline border-base-300 h-7 min-h-7">Pipeline</a>
+                                        <a asp-action="EditJob" asp-route-id="@job.Id" class="btn btn-xs btn-ghost h-7 min-h-7">Edit</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div data-hf-toolbar-empty class="hidden py-8 text-center text-sm text-ink-muted">No job postings matched your filters.</div>
+            <div data-hf-toolbar-pagination class="px-4 py-3 border-t border-base-200"></div>
+        </div>
+    </div>
+</div>

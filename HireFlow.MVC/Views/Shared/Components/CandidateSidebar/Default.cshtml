@@ -1,0 +1,22 @@
+@model HireFlow.MVC.Models.SidebarViewModel
+@using HireFlow.MVC.Models
+
+<aside class="space-y-3">
+    @if (Model.IsLoadingOrOffline)
+    {
+        <partial name="Partials/_SkeletonCard" model="@(new SkeletonViewModel { Variant = "sidebar" })" />
+    }
+    else
+    {
+        @if (Model.ShowProfileCard && !string.IsNullOrWhiteSpace(Model.UserId))
+        {
+            <partial name="Partials/_SidebarProfileCard" model="Model" />
+        }
+        @if (Model.ShowCompletionCard)
+        {
+            <partial name="Partials/_SidebarProfileSummaryCard" model="Model" />
+            <partial name="Partials/_SidebarProfileCompletionCard" model="Model.ProfileCompletion" />
+        }
+        <partial name="Partials/_SidebarApplicationProgressCard" model="Model.ActiveApplications" />
+    }
+</aside>
